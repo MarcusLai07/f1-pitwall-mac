@@ -19,6 +19,7 @@
 		1EDF1EFC34F1C88689A920B0 /* MapCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E44D3400D7A4B054E79F84 /* MapCamera.swift */; };
 		2372FF204253AA0D122547C5 /* ReplaySource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC75402BD87D530E6F2C945 /* ReplaySource.swift */; };
 		23C5A77E7BB3D7ED44AEEAD7 /* MapScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9B934BA0FEE9F004A46AEC1 /* MapScene.swift */; };
+		2543D0590A48FAB4A43C2BAA /* BriefWeekend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EAF12A6F9761E5E245D1AEF /* BriefWeekend.swift */; };
 		260C4B4B7325040B0586057D /* CalendarPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23357845756EF4E588E2E6FA /* CalendarPanel.swift */; };
 		2614DEEAE9D1563E49167E9A /* Circuits.swift in Sources */ = {isa = PBXBuildFile; fileRef = E604F0EEE1588C2D66CF0ABE /* Circuits.swift */; };
 		2D9418926821E9D2FA181354 /* Archive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5CE1D6DB97B750D106B09F /* Archive.swift */; };
@@ -39,6 +40,7 @@
 		94CA146BD7B8DA38F8503710 /* OpenF1Timing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46DCD3AE3DBD733B8BC61596 /* OpenF1Timing.swift */; };
 		969EAA0362C88B28ACDE8E39 /* MapController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDC47A8B51D2932F47366F99 /* MapController.swift */; };
 		A06148370E10CBE43A3A55A9 /* SeasonSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93CD0216DECC6681B7160E1A /* SeasonSchedule.swift */; };
+		A718DFEC00E6413026835920 /* BriefSources.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B441B96B6A4A7AB4A5C47BC /* BriefSources.swift */; };
 		A8EFC935470EF8E326C9727F /* MapMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D30B8E48AEF07D3315CE5E1 /* MapMath.swift */; };
 		A8F5E49C91F8FD0C17996EFE /* HeaderLookAhead.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DB3ED4EF167866849203DE3 /* HeaderLookAhead.swift */; };
 		A9611BCF12FA2C8079930E92 /* TopBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AF017E407F0FC6D4706EA87 /* TopBar.swift */; };
@@ -46,15 +48,19 @@
 		AA80215069AB19CD6AAF6EE9 /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BF56A092D30FBB5F9526310 /* Account.swift */; };
 		AC529695C5BF2795C2795F6F /* TimingModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EFA8BA659F7B4F004153691 /* TimingModel.swift */; };
 		AE9B96ACDECFC9BF44B9F3E1 /* Championship.swift in Sources */ = {isa = PBXBuildFile; fileRef = C828B6D149BC8D6F8B2D0CE4 /* Championship.swift */; };
+		B4640DEBCEC1762A1862F243 /* BriefTyres.swift in Sources */ = {isa = PBXBuildFile; fileRef = 369B1F1D3208BA12CB697686 /* BriefTyres.swift */; };
 		B675B238F6EB08EFB32B0972 /* PitWallApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B3D868906E703AAF27A0FB2 /* PitWallApp.swift */; };
 		B8ABE46F3380D58EA81EFD02 /* Decode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88E0CCE7A210E55D09F5D62B /* Decode.swift */; };
 		BB99904D7AC0278EF4EB8650 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F60AF91998F75CC0254A989 /* Theme.swift */; };
 		C9F9E8BCE5FBB80EF8343593 /* MapShaders.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5786A85FAB157D076C3A531 /* MapShaders.swift */; };
 		CE52FF5C67C4F53ECD731B09 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1548D1A0E1316706F648FDB6 /* Assets.xcassets */; };
 		DD887F12604BCFC1EBBB6665 /* OpenF1.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C8C93D236A16AF7A44991DB /* OpenF1.swift */; };
+		DD9D7EC72DFF00AE1505CA97 /* RaceBriefPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1C31A44AABC51BCC8E8CFBD /* RaceBriefPanel.swift */; };
 		E3E2F180E2957CFA87B1D510 /* MapBanners.swift in Sources */ = {isa = PBXBuildFile; fileRef = 387D01FF38A518F247B3B73F /* MapBanners.swift */; };
 		E4829F02AA7895A0BD031EF7 /* Catalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 016462DE67447047AACE9B08 /* Catalog.swift */; };
 		E8B7C0F32CDC24F205C7D513 /* SeasonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AC78832B169918FD22E46FA /* SeasonStyle.swift */; };
+		F4228CE387F71C3BD55E96D3 /* BriefCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = A44FCEC65073F88FAC934161 /* BriefCache.swift */; };
+		F7F938B7CC148507BD096AFE /* BriefModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2CB4630299B77CCEA0C3205 /* BriefModel.swift */; };
 		F844B7E2009BCA64457FFD22 /* TimingTower.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4B9934B62369CBC3412AA1E /* TimingTower.swift */; };
 		F891CDBAF84FCF145E97676C /* ChampionshipPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E7414AA5ABACFB01FDCF09A /* ChampionshipPanel.swift */; };
 		F89E403E0188353199F86E19 /* Circuits in Resources */ = {isa = PBXBuildFile; fileRef = 66F00BFA31A1488D50AFF273 /* Circuits */; };
@@ -70,6 +76,7 @@
 		1E7414AA5ABACFB01FDCF09A /* ChampionshipPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChampionshipPanel.swift; sourceTree = "<group>"; };
 		23357845756EF4E588E2E6FA /* CalendarPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarPanel.swift; sourceTree = "<group>"; };
 		2AE2DF3BFED07D26C2D08B8A /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		369B1F1D3208BA12CB697686 /* BriefTyres.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BriefTyres.swift; sourceTree = "<group>"; };
 		387D01FF38A518F247B3B73F /* MapBanners.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapBanners.swift; sourceTree = "<group>"; };
 		3F60AF91998F75CC0254A989 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		46DCD3AE3DBD733B8BC61596 /* OpenF1Timing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenF1Timing.swift; sourceTree = "<group>"; };
@@ -89,6 +96,7 @@
 		7BF56A092D30FBB5F9526310 /* Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account.swift; sourceTree = "<group>"; };
 		7D8E1C64651D301A76667509 /* TeamRadioPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamRadioPanel.swift; sourceTree = "<group>"; };
 		88E0CCE7A210E55D09F5D62B /* Decode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Decode.swift; sourceTree = "<group>"; };
+		8B441B96B6A4A7AB4A5C47BC /* BriefSources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BriefSources.swift; sourceTree = "<group>"; };
 		8EFA8BA659F7B4F004153691 /* TimingModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimingModel.swift; sourceTree = "<group>"; };
 		8F5BAD0A925F64CB269C1041 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 		93CD0216DECC6681B7160E1A /* SeasonSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonSchedule.swift; sourceTree = "<group>"; };
@@ -97,6 +105,8 @@
 		96396E416BBBF71A779DB153 /* RaceControlPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceControlPanel.swift; sourceTree = "<group>"; };
 		98521C58FD17356D45B17570 /* LiveSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSource.swift; sourceTree = "<group>"; };
 		98BB997323E505BD77366C02 /* Snapshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshots.swift; sourceTree = "<group>"; };
+		9EAF12A6F9761E5E245D1AEF /* BriefWeekend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BriefWeekend.swift; sourceTree = "<group>"; };
+		A44FCEC65073F88FAC934161 /* BriefCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BriefCache.swift; sourceTree = "<group>"; };
 		A51EF408F366E76D26E09BF9 /* RadioTranscripts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioTranscripts.swift; sourceTree = "<group>"; };
 		B5786A85FAB157D076C3A531 /* MapShaders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapShaders.swift; sourceTree = "<group>"; };
 		B8BF0A3BC81D70A085E6B92F /* TrackPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackPath.swift; sourceTree = "<group>"; };
@@ -107,6 +117,8 @@
 		C4D18E29734374ADE43402CF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C78BB780944FCF272DEFD5DB /* JSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSON.swift; sourceTree = "<group>"; };
 		C828B6D149BC8D6F8B2D0CE4 /* Championship.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Championship.swift; sourceTree = "<group>"; };
+		D1C31A44AABC51BCC8E8CFBD /* RaceBriefPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceBriefPanel.swift; sourceTree = "<group>"; };
+		D2CB4630299B77CCEA0C3205 /* BriefModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BriefModel.swift; sourceTree = "<group>"; };
 		D3D9446B4854D5DC52267778 /* Buffers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Buffers.swift; sourceTree = "<group>"; };
 		D79F3F65A62F200C857D467A /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		D9265B3A8E89FF14681B8568 /* PitWall.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PitWall.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -151,6 +163,7 @@
 			isa = PBXGroup;
 			children = (
 				0F0296DD758A948A5C979FBC /* Board */,
+				615B4EA0D3C7A12C3E03A3D2 /* Brief */,
 				1656A217B0CBAC680329AEF6 /* Radio */,
 				4A49E0FC256564651C66F569 /* Season */,
 			);
@@ -187,6 +200,19 @@
 				B8BF0A3BC81D70A085E6B92F /* TrackPath.swift */,
 			);
 			path = Map;
+			sourceTree = "<group>";
+		};
+		615B4EA0D3C7A12C3E03A3D2 /* Brief */ = {
+			isa = PBXGroup;
+			children = (
+				A44FCEC65073F88FAC934161 /* BriefCache.swift */,
+				D2CB4630299B77CCEA0C3205 /* BriefModel.swift */,
+				8B441B96B6A4A7AB4A5C47BC /* BriefSources.swift */,
+				369B1F1D3208BA12CB697686 /* BriefTyres.swift */,
+				9EAF12A6F9761E5E245D1AEF /* BriefWeekend.swift */,
+				D1C31A44AABC51BCC8E8CFBD /* RaceBriefPanel.swift */,
+			);
+			path = Brief;
 			sourceTree = "<group>";
 		};
 		74659AFDFC4986065A7113AD = {
@@ -348,6 +374,11 @@
 			files = (
 				AA80215069AB19CD6AAF6EE9 /* Account.swift in Sources */,
 				2D9418926821E9D2FA181354 /* Archive.swift in Sources */,
+				F4228CE387F71C3BD55E96D3 /* BriefCache.swift in Sources */,
+				F7F938B7CC148507BD096AFE /* BriefModel.swift in Sources */,
+				A718DFEC00E6413026835920 /* BriefSources.swift in Sources */,
+				B4640DEBCEC1762A1862F243 /* BriefTyres.swift in Sources */,
+				2543D0590A48FAB4A43C2BAA /* BriefWeekend.swift in Sources */,
 				8D8258E9852311F3E3659F7D /* Buffers.swift in Sources */,
 				260C4B4B7325040B0586057D /* CalendarPanel.swift in Sources */,
 				E4829F02AA7895A0BD031EF7 /* Catalog.swift in Sources */,
@@ -373,6 +404,7 @@
 				6BF02794680E996EE255FC91 /* OpenF1Stream.swift in Sources */,
 				94CA146BD7B8DA38F8503710 /* OpenF1Timing.swift in Sources */,
 				B675B238F6EB08EFB32B0972 /* PitWallApp.swift in Sources */,
+				DD9D7EC72DFF00AE1505CA97 /* RaceBriefPanel.swift in Sources */,
 				3F4184C20905A6C1595786A1 /* RaceControlPanel.swift in Sources */,
 				7DCB5B2054A7DF14750B5F3E /* RadioPlayer.swift in Sources */,
 				040651E642A8AAFE500468FB /* RadioSpeech.swift in Sources */,

@@ -425,12 +425,20 @@ private struct Builder {
                         line(at(s + 15_000), num, ["PitOut": false])
                     }
                 }
-                // The lap's done when it has a time, or else when the next one starts
+                // The lap's done when it has a time, or else when the next one starts. It can't end
+                // after the next one starts: OpenF1 sometimes times a garage lap to when the car
+                // next crossed the line, which would send the lap count backwards. (A few ms over
+                // is just rounding: the time stands.)
                 let next = i + 1 < list.count ? list[i + 1] : nil
-                guard let end = l.end ?? next?.start else { continue }
+                guard var end = l.end ?? next?.start else { continue }
+                var timed = l.end != nil
+                if let ns = next?.start, end > ns {
+                    if end > ns + 1000 { timed = false }
+                    end = ns
+                }
                 line(at(end), num, ["NumberOfLaps": l.n])
                 emit(at(end), "TimingAppData", ["Lines": [num: ["Stints": stints(num, lapsDone: l.n)]]])
-                if let d = l.duration, l.end != nil, d <= longest {
+                if let d = l.duration, timed, d <= longest {
                     results.append(Result(at: end, kind: .lap, num: num, seconds: d, lap: l.n, part: partAt(l.start ?? end)))
                 }
                 // Practice and qualifying: in the garage after the last lap of a run

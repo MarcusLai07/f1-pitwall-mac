@@ -24,9 +24,13 @@ struct ContentView: View {
                     TimingTower(store: store)
                         .frame(minHeight: 260, maxHeight: .infinity)
                         .padding(6)
+                        // New race control messages pop up over the tower's foot, above the drawer
+                        .overlay(alignment: .bottomLeading) {
+                            RaceControlToasts(store: store).padding(14)
+                        }
                     if showDrawer {
-                        RaceControlPanel(store: store)
-                            .frame(minHeight: 140, idealHeight: 240, maxHeight: 560)
+                        DrawerPanel(store: store)
+                            .frame(minHeight: 160, idealHeight: 300, maxHeight: 640)
                             .padding(6)
                     }
                 }

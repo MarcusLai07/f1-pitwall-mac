@@ -9,10 +9,13 @@ import SwiftUI
 /// The race brief, for a tab of the board's bottom drawer
 struct RaceBriefPanel: View {
     let store: PitwallStore
+    /// Inside the drawer, which draws the chrome and the title: just the header row and pages
+    let embedded: Bool
     private let model: BriefModel
 
-    init(store: PitwallStore) {
+    init(store: PitwallStore, embedded: Bool = false) {
         self.store = store
+        self.embedded = embedded
         model = BriefModel.shared(for: store)
     }
 
@@ -21,11 +24,13 @@ struct RaceBriefPanel: View {
         // it gives way first
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                Text("RACE BRIEF")
-                    .font(.system(size: 10.5, weight: .semibold))
-                    .tracking(0.8)
-                    .foregroundStyle(Theme.muted)
-                    .fixedSize()
+                if !embedded {
+                    Text("RACE BRIEF")
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .tracking(0.8)
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize()
+                }
                 Spacer(minLength: 8)
                 BriefHeader(model: model)
                     .layoutPriority(1)
@@ -36,9 +41,11 @@ struct RaceBriefPanel: View {
             BriefPages(store: store, model: model)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .background(Theme.panel)
-        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
+        .background(embedded ? Color.clear : Theme.panel)
+        .clipShape(RoundedRectangle(cornerRadius: embedded ? 0 : 8, style: .continuous))
+        .overlay {
+            if !embedded { RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Theme.border, lineWidth: 1) }
+        }
         .onAppear { model.activate(store) }
         .onDisappear { model.deactivate() }
         .onChange(of: store.source) { model.sync(store) }

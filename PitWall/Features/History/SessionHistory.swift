@@ -277,7 +277,7 @@ final class SessionHistory {
 /// The drawer's tabs, in order. To add one, add a case here, its title, and its content in
 /// `DrawerPanel.content(for:)`.
 enum DrawerTab: String, CaseIterable, Identifiable, Sendable {
-    case raceControl, investigations, trackLimits, lapTimes, raceTrace
+    case raceControl, investigations, trackLimits, lapTimes, raceTrace, raceBrief
 
     var id: Self { self }
 
@@ -288,6 +288,7 @@ enum DrawerTab: String, CaseIterable, Identifiable, Sendable {
         case .trackLimits: "Track limits"
         case .lapTimes: "Lap times"
         case .raceTrace: "Race trace"
+        case .raceBrief: "Race brief"
         }
     }
 }

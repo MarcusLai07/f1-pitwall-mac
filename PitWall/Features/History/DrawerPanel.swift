@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The drawer: race control, investigations, track limits, every lap time and the race trace, one
-/// tab at a time. Tabs with something new since they were last open say how much; Investigations
+/// The drawer: race control, investigations, track limits, every lap time, the race trace and the
+/// race brief, one tab at a time. Tabs with something new since they were last open say how much; Investigations
 /// counts the cases still open. A port of src/drawer/Drawer.tsx and Panels.tsx.
 struct DrawerPanel: View {
     let store: PitwallStore
@@ -27,6 +27,7 @@ struct DrawerPanel: View {
         case .trackLimits: TrackLimitsList(store: store)
         case .lapTimes: LapTimesTable(store: store)
         case .raceTrace: RaceTraceChart(store: store)
+        case .raceBrief: RaceBriefPanel(store: store, embedded: true)
         }
     }
 

@@ -38,14 +38,14 @@ struct RaceControlAccessory: View {
         let blue = history.messages.filter { $0.flag == "BLUE" }.count
         HStack(spacing: 8) {
             if all > 0 {
-                Text("\(all) \(all == 1 ? "message" : "messages")").font(.system(size: 10.5)).foregroundStyle(Theme.dim)
+                Text("\(all) \(all == 1 ? "message" : "messages")").font(.f1(size: 10.5)).foregroundStyle(Theme.dim)
             }
             if blue > 0 || drawer.showBlueFlags {
                 Button(drawer.showBlueFlags ? "Hide blue flags" : "Show blue flags (\(blue))") {
                     drawer.showBlueFlags.toggle()
                 }
                 .buttonStyle(.borderless)
-                .font(.system(size: 10.5, weight: .semibold))
+                .font(.f1(size: 10.5, weight: .semibold))
                 .foregroundStyle(drawer.showBlueFlags ? Color(hex: "93c5fd") : Theme.muted)
             }
         }
@@ -64,7 +64,7 @@ private struct MessageRow: View, Equatable {
                 .padding(.top, 4)
             VStack(alignment: .leading, spacing: 2) {
                 Text(message.message)
-                    .font(.system(size: 12.5, weight: .semibold))
+                    .font(.f1(size: 12.5, weight: .semibold))
                     .foregroundStyle(Color(hex: "f4f4f5"))
                     .fixedSize(horizontal: false, vertical: true)
                 Text(meta)
@@ -92,7 +92,7 @@ struct EmptyNote: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 13))
+            .font(.f1(size: 13))
             .foregroundStyle(Theme.dim)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
@@ -109,7 +109,7 @@ struct DriverChip: View {
         let d = store.driver(num)
         let hex = d?.colorHex ?? "808080"
         Text(d?.tla ?? num)
-            .font(.system(size: 11, weight: .bold))
+            .font(.f1(size: 11, weight: .bold))
             .foregroundStyle(Theme.isLight(hex) ? .black : .white)
             .frame(width: 40)
             .padding(.vertical, 1)
@@ -125,7 +125,7 @@ struct TyreDot: View {
     var body: some View {
         ZStack {
             Circle().strokeBorder(Theme.tyre(compound), lineWidth: max(1.5, size * 0.14))
-            Text(Theme.tyreShort(compound)).font(.system(size: size * 0.5, weight: .heavy))
+            Text(Theme.tyreShort(compound)).font(.f1(size: size * 0.5, weight: .heavy))
         }
         .frame(width: size, height: size)
     }

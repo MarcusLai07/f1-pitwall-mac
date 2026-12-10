@@ -34,7 +34,7 @@ private struct ToastCard: View {
             Rectangle().fill(m.color).frame(width: 6)
             VStack(alignment: .leading, spacing: 2) {
                 Text(m.message)
-                    .font(.system(size: 12.5, weight: .semibold))
+                    .font(.f1(size: 12.5, weight: .semibold))
                     .foregroundStyle(Color(hex: "f4f4f5"))
                     .fixedSize(horizontal: false, vertical: true)
                 (Text(meta).foregroundColor(Theme.muted) + Text((meta.isEmpty ? "" : " · ") + toast.tab.title).foregroundColor(Theme.dim))

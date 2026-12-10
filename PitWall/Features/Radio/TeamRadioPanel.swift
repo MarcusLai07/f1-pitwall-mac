@@ -28,7 +28,7 @@ private struct RadioList: View {
         let clips = model.origin == current && store.status != .loading ? model.clips : []
         if clips.isEmpty {
             Text(emptyText)
-                .font(.system(size: 13))
+                .font(.f1(size: 13))
                 .foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
                 .padding()
@@ -110,7 +110,7 @@ private struct ClipRow: View, Equatable {
             HStack(spacing: 8) {
                 Button(action: toggle) {
                     Image(systemName: cantPlay ? "xmark" : isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 9, weight: .bold))
+                        .font(.f1(size: 9, weight: .bold))
                         .foregroundStyle(cantPlay ? Color(hex: "52525b") : isPlaying ? .white : Color(hex: "e4e4e7"))
                         .frame(width: 24, height: 24)
                         .background(Circle().fill(cantPlay ? Color(hex: "18181b") : isPlaying ? Theme.red : Theme.border))
@@ -139,7 +139,7 @@ private struct ClipRow: View, Equatable {
             if let label = line?.label {
                 let quoted: Bool = { if case .text = line { return true } else { return false } }()
                 Text(label)
-                    .font(.system(size: 12.5))
+                    .font(.f1(size: 12.5))
                     .italic(!quoted)
                     .foregroundStyle(quoted ? Color(hex: "f4f4f5") : Theme.dim)
                     .fixedSize(horizontal: false, vertical: true)
@@ -174,7 +174,7 @@ private struct TranscriptSwitch: View {
         HStack(spacing: 8) {
             if let status {
                 Text(status.text)
-                    .font(.system(size: 10.5))
+                    .font(.f1(size: 10.5))
                     .foregroundStyle(status.isError ? Color(hex: "f87171") : Theme.dim)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -183,7 +183,7 @@ private struct TranscriptSwitch: View {
             Toggle("Transcripts", isOn: Binding(get: { transcripts.enabled }, set: { transcripts.setEnabled($0) }))
                 .toggleStyle(.switch)
                 .controlSize(.mini)
-                .font(.system(size: 10.5))
+                .font(.f1(size: 10.5))
                 .foregroundStyle(Theme.muted)
                 .help("Transcribes radio on this Mac with Apple's speech recognition. The speech model downloads once.")
         }

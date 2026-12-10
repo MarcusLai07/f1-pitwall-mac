@@ -58,8 +58,8 @@ final class LabelAtlas {
         var pixels = [UInt8](repeating: 0, count: width * height)
         var cells: [Key: (Int, Float)] = [:]
 
-        let numberFont = NSFont.monospacedDigitSystemFont(ofSize: Self.fontPx, weight: .black)
-        let labelFont = NSFont.systemFont(ofSize: Self.fontPx, weight: .bold)
+        let numberFont = NSFont(name: "TitilliumWeb-Black", size: Self.fontPx) ?? .monospacedDigitSystemFont(ofSize: Self.fontPx, weight: .black)
+        let labelFont = NSFont(name: "TitilliumWeb-Bold", size: Self.fontPx) ?? .systemFont(ofSize: Self.fontPx, weight: .bold)
 
         pixels.withUnsafeMutableBytes { buf in
             guard let ctx = CGContext(data: buf.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,

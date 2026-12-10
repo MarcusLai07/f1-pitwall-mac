@@ -69,13 +69,6 @@ enum Theme {
     }
 }
 
-extension Font {
-    /// Times and gaps: tabular digits so columns don't jitter
-    static func timing(_ size: CGFloat, weight: Font.Weight = .medium) -> Font {
-        .system(size: size, weight: weight).monospacedDigit()
-    }
-}
-
 enum Format {
     /// ms → "1:02:03" / "02:03"
     static func duration(_ ms: Double?) -> String {
@@ -120,13 +113,13 @@ enum Format {
     }
 }
 
-/// A rounded dark panel with a small caps title, like the extension's widgets
+/// A rounded dark panel. Most panels have no title: their own column headers say what they are.
 struct Panel<Content: View, Accessory: View>: View {
-    let title: String
+    let title: String?
     @ViewBuilder var accessory: () -> Accessory
     @ViewBuilder var content: () -> Content
 
-    init(_ title: String, @ViewBuilder accessory: @escaping () -> Accessory = { EmptyView() }, @ViewBuilder content: @escaping () -> Content) {
+    init(_ title: String? = nil, @ViewBuilder accessory: @escaping () -> Accessory = { EmptyView() }, @ViewBuilder content: @escaping () -> Content) {
         self.title = title
         self.accessory = accessory
         self.content = content
@@ -134,23 +127,35 @@ struct Panel<Content: View, Accessory: View>: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                Text(title.uppercased())
-                    .font(.system(size: 10.5, weight: .semibold))
-                    .tracking(0.8)
-                    .foregroundStyle(Theme.muted)
-                Spacer(minLength: 0)
-                accessory()
+            if let title {
+                HStack(spacing: 8) {
+                    Text(title.uppercased())
+                        .font(.f1(size: 10.5, weight: .bold))
+                        .tracking(1.1)
+                        .foregroundStyle(Theme.muted)
+                    Spacer(minLength: 0)
+                    accessory()
+                }
+                .padding(.horizontal, 12)
+                .frame(height: 30)
+                Rectangle().fill(Theme.line).frame(height: 1)
             }
-            .padding(.horizontal, 10)
-            .frame(height: 26)
-            Divider().overlay(Theme.border)
             content()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .background(Theme.panel)
-        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
+        .background(PanelBackground())
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.border.opacity(0.9), lineWidth: 1))
+    }
+}
+
+/// A panel's fill: a faint fall from top to bottom and a lit top edge
+struct PanelBackground: View {
+    var body: some View {
+        LinearGradient(colors: [Theme.panelTop, Theme.panelBottom], startPoint: .top, endPoint: .bottom)
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [Color.white.opacity(0.05), .clear], startPoint: .top, endPoint: .bottom).frame(height: 1)
+            }
     }
 }
 
@@ -162,10 +167,11 @@ struct DriverBadge: View {
 
     var body: some View {
         Text(tla)
-            .font(.system(size: size, weight: .bold))
+            .font(.f1(size: size, weight: .bold))
+            .tracking(0.3)
             .foregroundStyle(Theme.isLight(colorHex) ? .black : .white)
             .padding(.horizontal, 5)
-            .padding(.vertical, 1)
-            .background(Color(hex: colorHex), in: RoundedRectangle(cornerRadius: 3))
+            .padding(.vertical, 0.5)
+            .background(Color(hex: colorHex).gradient, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
     }
 }

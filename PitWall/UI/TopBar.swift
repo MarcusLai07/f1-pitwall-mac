@@ -12,7 +12,7 @@ struct TopBar: View {
         HStack(spacing: 18) {
             HStack(spacing: 7) {
                 RoundedRectangle(cornerRadius: 1.5).fill(Theme.red).frame(width: 4, height: 16)
-                Text("PIT WALL").font(.system(size: 13, weight: .heavy)).tracking(1)
+                Text("PIT WALL").font(.f1(size: 13, weight: .heavy)).tracking(1)
             }
 
             if let next { NextSessionTitle(next: next) } else { sessionTitle }
@@ -38,7 +38,7 @@ struct TopBar: View {
                 showSessions = true
             } label: {
                 Label("Sessions", systemImage: "list.bullet.rectangle")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.f1(size: 12, weight: .semibold))
             }
             .buttonStyle(.bordered)
             .keyboardShortcut("o", modifiers: .command)
@@ -56,8 +56,8 @@ struct TopBar: View {
         let name = store.header.name ?? store.session?.name
         if let meeting {
             VStack(alignment: .leading, spacing: 0) {
-                Text(meeting).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                if let name { Text(name).font(.system(size: 11)).foregroundStyle(Theme.muted).lineLimit(1) }
+                Text(meeting).font(.f1(size: 13, weight: .semibold)).lineLimit(1)
+                if let name { Text(name).font(.f1(size: 11)).foregroundStyle(Theme.muted).lineLimit(1) }
             }
         }
     }
@@ -82,7 +82,7 @@ private struct SessionClock: View {
                 }
                 if let status = Theme.trackStatus(h.trackStatus) {
                     Text(status.label.uppercased())
-                        .font(.system(size: 10.5, weight: .bold))
+                        .font(.f1(size: 10.5, weight: .bold))
                         .tracking(0.6)
                         .foregroundStyle(status.color)
                         .padding(.horizontal, 7).padding(.vertical, 3)
@@ -101,7 +101,7 @@ private struct Field: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(label.uppercased()).font(.system(size: 9, weight: .semibold)).tracking(0.5).foregroundStyle(Theme.dim)
+            Text(label.uppercased()).font(.f1(size: 9, weight: .semibold)).tracking(0.5).foregroundStyle(Theme.dim)
             Text(value).font(.timing(14, weight: .semibold))
         }
     }
@@ -141,7 +141,7 @@ private struct SourceChip: View {
         Button { open.toggle() } label: {
             HStack(spacing: 6) {
                 Circle().fill(dotColor).frame(width: 7, height: 7)
-                Text(label).font(.system(size: 11.5, weight: .medium)).lineLimit(1)
+                Text(label).font(.f1(size: 11.5, weight: .medium)).lineLimit(1)
             }
             .padding(.horizontal, 9).padding(.vertical, 4)
             .background(Theme.secondary, in: Capsule())
@@ -181,25 +181,25 @@ private struct SourceChip: View {
 
     @ViewBuilder private var details: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(label).font(.system(size: 13, weight: .semibold))
+            Text(label).font(.f1(size: 13, weight: .semibold))
             if let error = store.error {
-                Text(error).font(.system(size: 12)).foregroundStyle(Color(hex: "f87171")).fixedSize(horizontal: false, vertical: true)
+                Text(error).font(.f1(size: 12)).foregroundStyle(Color(hex: "f87171")).fixedSize(horizontal: false, vertical: true)
             }
             if store.source == .live || store.source == .none {
                 VStack(alignment: .leading, spacing: 4) {
                     Stepper(value: Binding(get: { store.liveDelay }, set: { store.liveDelay = $0 }), in: 0...300, step: 1) {
-                        Text("Live delay: \(Int(store.liveDelay)) s").font(.system(size: 12))
+                        Text("Live delay: \(Int(store.liveDelay)) s").font(.f1(size: 12))
                     }
                     Text("Hold live data back to match the stream you're watching.")
-                        .font(.system(size: 11)).foregroundStyle(Theme.muted)
+                        .font(.f1(size: 11)).foregroundStyle(Theme.muted)
                 }
             }
             if let feed = store.feed {
                 Divider()
                 Text(feed.withToken ? "Sent with your F1 TV sign-in" : "F1's free feed (sign in for car data and radio)")
-                    .font(.system(size: 11)).foregroundStyle(Theme.muted)
+                    .font(.f1(size: 11)).foregroundStyle(Theme.muted)
                 Text(feed.topics.sorted().joined(separator: " · "))
-                    .font(.system(size: 10.5)).foregroundStyle(Theme.dim)
+                    .font(.f1(size: 10.5)).foregroundStyle(Theme.dim)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

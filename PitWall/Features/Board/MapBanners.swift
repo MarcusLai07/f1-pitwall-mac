@@ -105,7 +105,7 @@ struct MapBannerView: View {
                     Text(b.kind == .leader ? "P1" : "⏱")
                     Text(b.label.uppercased())
                 }
-                .font(.system(size: 12, weight: .black))
+                .font(.f1(size: 12, weight: .black))
                 .tracking(0.8)
                 .foregroundStyle(.white)
                 .padding(.horizontal, 12)
@@ -116,14 +116,14 @@ struct MapBannerView: View {
 
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text((d?.name ?? b.num).uppercased()).font(.system(size: 14, weight: .black)).lineLimit(1)
-                        Text((d?.team ?? "").uppercased()).font(.system(size: 10)).tracking(0.6).foregroundStyle(Theme.muted).lineLimit(1)
+                        Text((d?.name ?? b.num).uppercased()).font(.f1(size: 14, weight: .black)).lineLimit(1)
+                        Text((d?.team ?? "").uppercased()).font(.f1(size: 10)).tracking(0.6).foregroundStyle(Theme.muted).lineLimit(1)
                     }
                     if let time = b.time {
                         Text(time).font(.timing(16, weight: .black)).foregroundStyle(b.kind == .leader ? .white : Color(hex: "d8b4fe"))
                     }
                     if let lap = b.lap, lap > 0 {
-                        Text("LAP \(lap)").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
+                        Text("LAP \(lap)").font(.f1(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
                     }
                     DriverBadge(tla: d?.tla ?? b.num, colorHex: d?.colorHex ?? "808080")
                 }

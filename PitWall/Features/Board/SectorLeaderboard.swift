@@ -10,7 +10,7 @@ struct SectorLeaderboard: View {
         Panel("Sector leaderboard") {
             if rows == 0 {
                 Text(store.source == .none ? "No session" : "No sector times yet")
-                    .font(.system(size: 13))
+                    .font(.f1(size: 13))
                     .foregroundStyle(Theme.muted)
             } else {
                 GeometryReader { geo in
@@ -19,7 +19,7 @@ struct SectorLeaderboard: View {
                         HStack(spacing: 0) {
                             ForEach(1...3, id: \.self) { n in
                                 Text("SECTOR \(n)")
-                                    .font(.system(size: 10.5, weight: .semibold)).tracking(0.5)
+                                    .font(.f1(size: 10.5, weight: .semibold)).tracking(0.5)
                                     .foregroundStyle(Theme.muted)
                                     .padding(.horizontal, narrow ? 6 : 10)
                                     .frame(maxWidth: .infinity, alignment: .leading)

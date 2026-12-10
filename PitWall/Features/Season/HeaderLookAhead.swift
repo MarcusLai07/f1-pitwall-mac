@@ -12,7 +12,7 @@ struct NextSessionTitle: View {
     var body: some View {
         HStack(spacing: 9) {
             Text(next.live ? "NOW" : "NEXT")
-                .font(.system(size: 10, weight: .black))
+                .font(.f1(size: 10, weight: .black))
                 .tracking(0.6)
                 .fixedSize()
                 .foregroundStyle(next.live ? .white : SeasonStyle.sky300)
@@ -21,8 +21,8 @@ struct NextSessionTitle: View {
                 .background(next.live ? Theme.red : SeasonStyle.sky500.opacity(0.2), in: RoundedRectangle(cornerRadius: 4))
                 .help(next.live ? "On now by the schedule; F1's feed hasn't started it yet" : "The next session on the calendar")
             VStack(alignment: .leading, spacing: 0) {
-                Text(next.meeting.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                Text(next.session.name).font(.system(size: 11)).foregroundStyle(Theme.muted).lineLimit(1)
+                Text(next.meeting.name).font(.f1(size: 13, weight: .semibold)).lineLimit(1)
+                Text(next.session.name).font(.f1(size: 11)).foregroundStyle(Theme.muted).lineLimit(1)
             }
         }
     }
@@ -96,7 +96,7 @@ private struct LookAheadField: View {
                 Text(label.uppercased()).tracking(0.5).foregroundStyle(Theme.dim)
                 if let zone { Text(zone).foregroundStyle(Theme.faint) }
             }
-            .font(.system(size: 9, weight: .semibold))
+            .font(.f1(size: 9, weight: .semibold))
             Text(value).font(.timing(14, weight: .semibold)).foregroundStyle(accent)
         }
         .fixedSize() // in a narrow window the title gives way, not the clocks

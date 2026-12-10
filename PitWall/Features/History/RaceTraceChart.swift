@@ -106,7 +106,7 @@ private struct TraceDrawing {
         .sorted { $0.y < $1.y }
         for i in labels.indices.dropFirst() { labels[i].y = max(labels[i].y, labels[i - 1].y + 11) }
         for l in labels {
-            ctx.draw(Text(l.s.tla).font(.system(size: 10, weight: .bold)).foregroundColor(l.s.color),
+            ctx.draw(Text(l.s.tla).font(.f1(size: 10, weight: .bold)).foregroundColor(l.s.color),
                      at: CGPoint(x: min(l.x + 5, w - Self.right + 6), y: l.y), anchor: .leading)
         }
     }

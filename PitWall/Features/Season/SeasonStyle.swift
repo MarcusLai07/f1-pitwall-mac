@@ -37,11 +37,11 @@ struct SeasonPopoverHeader<Trailing: View>: View {
     var body: some View {
         HStack(spacing: 10) {
             Text(title.uppercased())
-                .font(.system(size: 12, weight: .bold))
+                .font(.f1(size: 12, weight: .bold))
                 .tracking(0.8)
                 .fixedSize()
             if let detail {
-                Text(detail).font(.system(size: 11.5)).foregroundStyle(SeasonStyle.zinc400).lineLimit(1)
+                Text(detail).font(.f1(size: 11.5)).foregroundStyle(SeasonStyle.zinc400).lineLimit(1)
             }
             Spacer(minLength: 8)
             trailing()

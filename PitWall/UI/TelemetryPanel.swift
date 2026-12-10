@@ -11,20 +11,20 @@ struct TelemetryPanel: View {
 
     var body: some View {
         let nums = shown
-        Panel("Telemetry") {
+        Panel {
             if nums.isEmpty {
                 Text(store.source == .none ? "No session" : "Waiting for car data")
-                    .font(.system(size: 13))
+                    .font(.f1(size: 13))
                     .foregroundStyle(Theme.muted)
             } else if !store.hasCarData && store.source == .live && store.feed?.withToken != true {
                 Text("Telemetry comes with your F1 TV sign-in (Sessions → Sign in)")
-                    .font(.system(size: 12.5))
+                    .font(.f1(size: 12.5))
                     .foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)
                     .padding()
             } else if !store.hasCarData && store.source == .replay && store.replay?.origin == "OpenF1" {
                 Text("Loading telemetry from OpenF1…")
-                    .font(.system(size: 12.5))
+                    .font(.f1(size: 12.5))
                     .foregroundStyle(Theme.muted)
                     .padding()
             } else {
@@ -65,10 +65,10 @@ private struct TelemetryCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 DriverBadge(tla: driver?.tla ?? num, colorHex: driver?.colorHex ?? "808080")
-                Text("#\(num)").font(.system(size: 11)).foregroundStyle(Theme.muted)
+                Text("#\(num)").font(.f1(size: 11)).foregroundStyle(Theme.muted)
                 if isLeaderFallback {
                     Text("LEADER")
-                        .font(.system(size: 9, weight: .semibold))
+                        .font(.f1(size: 9, weight: .semibold))
                         .tracking(0.6)
                         .foregroundStyle(Theme.muted)
                         .padding(.horizontal, 5).padding(.vertical, 1)
@@ -76,7 +76,7 @@ private struct TelemetryCard: View {
                         .help("Click drivers in the timing tower to choose")
                 }
                 Spacer(minLength: 0)
-                Text(driver?.team ?? "").font(.system(size: 10)).foregroundStyle(Theme.dim).lineLimit(1)
+                Text(driver?.team ?? "").font(.f1(size: 10)).foregroundStyle(Theme.dim).lineLimit(1)
             }
 
             Gauges(store: store, num: num, color: driver?.colorHex ?? "ffffff")
@@ -146,9 +146,9 @@ final class GaugesView: NSView {
     }
 
     // Fonts and colours, made once
-    private static let big = NSFont.monospacedDigitSystemFont(ofSize: 30, weight: .bold)
-    private static let label = NSFont.systemFont(ofSize: 9, weight: .semibold)
-    private static let small = NSFont.monospacedDigitSystemFont(ofSize: 9.5, weight: .medium)
+    private static let big = F1Font.ns(30, .bold)
+    private static let label = F1Font.ns(9, .semibold)
+    private static let small = F1Font.ns(9.5, .semibold)
     private static let dim = NSColor(Theme.dim)
     private static let muted = NSColor(Theme.muted)
     private static let faint = NSColor(Theme.faint).withAlphaComponent(0.6)

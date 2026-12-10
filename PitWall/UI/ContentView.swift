@@ -13,79 +13,46 @@ struct ContentView: View {
     @AppStorage(BoardPanel.telemetry.key) private var showTelemetry = true
     @AppStorage(BoardPanel.sectors.key) private var showSectors = true
     @AppStorage(BoardPanel.radio.key) private var showRadio = true
+    /// The drawer folds down to its tab bar (click the open tab)
+    @AppStorage(DrawerPanel.expandedKey) private var drawerExpanded = true
+    // Where the gutters are, as each first pane's share
+    @AppStorage("split.columns") private var columnsSplit = 0.44
+    @AppStorage("split.left") private var leftSplit = 0.64
+    @AppStorage("split.right") private var rightSplit = 0.58
+    @AppStorage("split.lower") private var lowerSplit = 0.6
+    @AppStorage("split.side") private var sideSplit = 0.42
 
     var body: some View {
         VStack(spacing: 0) {
             TopBar(store: store, showSessions: $showSessions)
 
-            HSplitView {
-                // Left: the tower over the drawer (race control and the session's records)
-                VSplitView {
-                    TimingTower(store: store)
-                        .frame(minHeight: 260, maxHeight: .infinity)
-                        .padding(6)
-                        // New race control messages pop up over the tower's foot, above the drawer
-                        .overlay(alignment: .bottomLeading) {
-                            RaceControlToasts(store: store).padding(14)
-                        }
-                    if showDrawer {
-                        DrawerPanel(store: store)
-                            .frame(minHeight: 160, idealHeight: 300, maxHeight: 640)
-                            .padding(6)
-                    }
-                }
-                .frame(minWidth: 360, idealWidth: 620, maxWidth: 980)
-
-                // Right: the map over telemetry, the sector leaderboard and team radio
-                VSplitView {
-                    Panel("Track") {
-                        TrackMapView(store: store)
-                            .overlay(alignment: .top) { MapBannerView(store: store) }
-                            .animation(.easeOut(duration: 0.25), value: store.banners.current)
-                    }
-                    .frame(minHeight: 240, maxHeight: .infinity)
-                    .padding(6)
-
-                    if showTelemetry || showSectors || showRadio {
-                        HSplitView {
-                            if showTelemetry {
-                                TelemetryPanel(store: store)
-                                    .frame(minWidth: 300, maxWidth: .infinity)
-                                    .padding(6)
-                            }
-                            if showSectors || showRadio {
-                                VSplitView {
-                                    if showSectors {
-                                        SectorLeaderboard(store: store)
-                                            .frame(minHeight: 110, idealHeight: 150, maxHeight: .infinity)
-                                            .padding(6)
-                                    }
-                                    if showRadio {
-                                        TeamRadioPanel(store: store)
-                                            .frame(minHeight: 110, idealHeight: 200, maxHeight: .infinity)
-                                            .padding(6)
-                                    }
-                                }
-                                .frame(minWidth: 240, idealWidth: 340, maxWidth: showTelemetry ? 560 : .infinity)
-                            }
-                        }
-                        .frame(minHeight: 230, idealHeight: 360, maxHeight: 640)
-                    }
-                }
-                .frame(minWidth: 480)
+            BoardSplit(direction: .horizontal, fraction: $columnsSplit, defaultFraction: 0.44, minFirst: 360, minSecond: 480, maxFirst: 1000) {
+                leftColumn
+            } second: {
+                rightColumn
             }
+            .padding(8)
             .background(Theme.background)
 
             if store.source == .replay {
                 ReplayBar(store: store)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+        .font(.f1(size: 13))
         .background(Theme.background)
+        .animation(Theme.glide, value: showDrawer)
+        .animation(Theme.glide, value: drawerExpanded)
+        .animation(Theme.glide, value: showTelemetry)
+        .animation(Theme.glide, value: showSectors)
+        .animation(Theme.glide, value: showRadio)
+        .animation(Theme.glide, value: store.source)
         // The header shares the title bar's row, beside the window buttons
         .ignoresSafeArea(.container, edges: .top)
         .overlay {
             if store.source == .none {
                 StartCard(store: store, showSessions: $showSessions)
+                    .transition(.scale(scale: 0.96).combined(with: .opacity))
             }
         }
         .sheet(isPresented: $showSessions) {
@@ -97,6 +64,53 @@ struct ContentView: View {
         }
         .onDisappear {
             if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
+        }
+    }
+
+    /// The tower over the drawer (race control and the session's records)
+    private var leftColumn: some View {
+        BoardSplit(
+            direction: .vertical, fraction: $leftSplit, defaultFraction: 0.64,
+            showSecond: showDrawer, minFirst: 220, minSecond: 150,
+            secondFixed: drawerExpanded ? nil : DrawerPanel.barHeight
+        ) {
+            TimingTower(store: store)
+                // New race control messages pop up over the tower's foot, above the drawer
+                .overlay(alignment: .bottomLeading) {
+                    RaceControlToasts(store: store).padding(10)
+                }
+        } second: {
+            DrawerPanel(store: store)
+        }
+    }
+
+    /// The map over telemetry, the sector leaderboard and team radio
+    private var rightColumn: some View {
+        BoardSplit(
+            direction: .vertical, fraction: $rightSplit, defaultFraction: 0.58,
+            showSecond: showTelemetry || showSectors || showRadio, minFirst: 220, minSecond: 200
+        ) {
+            Panel {
+                TrackMapView(store: store)
+                    .overlay(alignment: .top) { MapBannerView(store: store) }
+                    .animation(.easeOut(duration: 0.25), value: store.banners.current)
+            }
+        } second: {
+            BoardSplit(
+                direction: .horizontal, fraction: $lowerSplit, defaultFraction: 0.6,
+                showFirst: showTelemetry, showSecond: showSectors || showRadio, minFirst: 260, minSecond: 230
+            ) {
+                TelemetryPanel(store: store)
+            } second: {
+                BoardSplit(
+                    direction: .vertical, fraction: $sideSplit, defaultFraction: 0.42,
+                    showFirst: showSectors, showSecond: showRadio, minFirst: 110, minSecond: 110
+                ) {
+                    SectorLeaderboard(store: store)
+                } second: {
+                    TeamRadioPanel(store: store)
+                }
+            }
         }
     }
 
@@ -146,10 +160,10 @@ private struct StartCard: View {
         VStack(spacing: 14) {
             HStack(spacing: 8) {
                 RoundedRectangle(cornerRadius: 2).fill(Theme.red).frame(width: 5, height: 24)
-                Text("PIT WALL").font(.system(size: 24, weight: .heavy)).tracking(1.5)
+                Text("PIT WALL").font(.f1(size: 24, weight: .heavy)).tracking(1.5)
             }
             Text("F1 live timing, track map and telemetry")
-                .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                .font(.f1(size: 13)).foregroundStyle(Theme.muted)
             HStack(spacing: 10) {
                 Button {
                     store.startLive()
@@ -168,7 +182,7 @@ private struct StartCard: View {
             .controlSize(.large)
             if !store.account.isSignedIn {
                 Text("Replays work without an account, from OpenF1. Sign in to F1 TV (in Sessions) for cars and telemetry live.")
-                    .font(.system(size: 11.5)).foregroundStyle(Theme.dim)
+                    .font(.f1(size: 11.5)).foregroundStyle(Theme.dim)
             }
         }
         .padding(28)

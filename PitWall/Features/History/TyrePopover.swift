@@ -43,7 +43,7 @@ struct TyrePopover: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 DriverBadge(tla: row.tla, colorHex: row.colorHex, size: 13)
-                Text("Tyre history").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(hex: "d4d4d8"))
+                Text("Tyre history").font(.f1(size: 13, weight: .semibold)).foregroundStyle(Color(hex: "d4d4d8"))
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 12)
@@ -61,7 +61,7 @@ struct TyrePopover: View {
 
             if sets.isEmpty {
                 Text("No stints yet")
-                    .font(.system(size: 12))
+                    .font(.f1(size: 12))
                     .foregroundStyle(Theme.muted)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
@@ -193,12 +193,12 @@ private struct SetRow: View {
                 .opacity(set.isNew ? 1 : 0.75)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(TyreSet.name(set.compound)).font(.system(size: 13, weight: .bold)).foregroundStyle(Color(hex: "f4f4f5"))
+                    Text(TyreSet.name(set.compound)).font(.f1(size: 13, weight: .bold)).foregroundStyle(Color(hex: "f4f4f5"))
                     Text(set.isNew ? "new" : set.usedLaps > 0 ? "used +\(set.usedLaps)" : "used")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.f1(size: 11, weight: .semibold))
                         .foregroundStyle(set.isNew ? Color(hex: "4ade80") : Theme.muted)
                     if set.current {
-                        Text("now").font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(hex: "38bdf8"))
+                        Text("now").font(.f1(size: 11, weight: .semibold)).foregroundStyle(Color(hex: "38bdf8"))
                     }
                 }
                 Text((set.laps == 0 ? "No laps yet" : set.from == set.to ? "Lap \(set.from)" : "Laps \(set.from)–\(set.to)") + (set.best.map { " · best \($0)" } ?? ""))
@@ -208,7 +208,7 @@ private struct SetRow: View {
             Spacer(minLength: 0)
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text("\(set.laps)").font(.timing(14, weight: .bold)).foregroundStyle(Color(hex: "f4f4f5"))
-                Text(set.laps == 1 ? "lap" : "laps").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.dim)
+                Text(set.laps == 1 ? "lap" : "laps").font(.f1(size: 10, weight: .semibold)).foregroundStyle(Theme.dim)
             }
         }
         .padding(.horizontal, 8)
@@ -229,7 +229,7 @@ private struct PitRow: View {
         HStack(spacing: 6) {
             Rectangle().fill(Theme.faint).frame(width: 10, height: 1)
             Text("PIT")
-                .font(.system(size: 10, weight: .bold))
+                .font(.f1(size: 10, weight: .bold))
                 .tracking(0.6)
                 .foregroundStyle(Color(hex: "d4d4d8"))
                 .padding(.horizontal, 5)
@@ -271,7 +271,7 @@ private struct Stat: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(label.uppercased()).font(.system(size: 10)).tracking(0.5).foregroundStyle(Theme.dim)
+            Text(label.uppercased()).font(.f1(size: 10)).tracking(0.5).foregroundStyle(Theme.dim)
             Text(value).font(.timing(12, weight: .bold)).foregroundStyle(Color(hex: "f4f4f5"))
         }
         .lineLimit(1)

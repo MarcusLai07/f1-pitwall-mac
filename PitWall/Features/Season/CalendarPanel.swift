@@ -42,7 +42,7 @@ struct CalendarPanel: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 12))
+            .font(.f1(size: 12))
             .foregroundStyle(SeasonStyle.zinc500)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
@@ -134,7 +134,7 @@ private struct CalendarMonthGrid: View {
                 Button { shift(-1) } label: { Image(systemName: "chevron.left") }
                     .buttonStyle(.borderless).help("Previous month")
                 Text(month.formatted(.dateTime.month(.wide).year()))
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.f1(size: 12, weight: .bold))
                     .foregroundStyle(SeasonStyle.zinc200)
                     .frame(maxWidth: .infinity)
                 Button { shift(1) } label: { Image(systemName: "chevron.right") }
@@ -146,7 +146,7 @@ private struct CalendarMonthGrid: View {
             HStack(spacing: 3) {
                 ForEach(CalendarMath.weekdays, id: \.self) { d in
                     Text(d.uppercased())
-                        .font(.system(size: 9, weight: .bold))
+                        .font(.f1(size: 9, weight: .bold))
                         .tracking(0.6)
                         .foregroundStyle(SeasonStyle.zinc500)
                         .frame(maxWidth: .infinity)
@@ -178,7 +178,7 @@ private struct CalendarMonthGrid: View {
     private func legend(_ mark: some View, _ text: String) -> some View {
         HStack(spacing: 4) {
             mark
-            Text(text).font(.system(size: 10)).foregroundStyle(SeasonStyle.zinc500)
+            Text(text).font(.f1(size: 10)).foregroundStyle(SeasonStyle.zinc500)
         }
     }
 
@@ -247,7 +247,7 @@ private struct CalendarRoundDetail: View {
                         Button { pick(meetings[i - 1]) } label: { Image(systemName: "chevron.left") }
                             .buttonStyle(.borderless).disabled(i == 0).help("Previous round")
                         Text("ROUND \(i + 1)")
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.f1(size: 10, weight: .bold))
                             .tracking(0.8)
                             .foregroundStyle(SeasonStyle.zinc500)
                         Button { pick(meetings[i + 1]) } label: { Image(systemName: "chevron.right") }
@@ -258,19 +258,19 @@ private struct CalendarRoundDetail: View {
                     .foregroundStyle(SeasonStyle.zinc400)
 
                     Text(meeting.name)
-                        .font(.system(size: 15, weight: .black))
+                        .font(.f1(size: 15, weight: .black))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .padding(.top, 8)
                     Text(subtitle(meeting))
-                        .font(.system(size: 11))
+                        .font(.f1(size: 11))
                         .foregroundStyle(SeasonStyle.zinc400)
                         .lineLimit(1)
                         .padding(.top, 1)
 
                     if let next, isNext, !next.live, let start = next.session.start {
                         Text("\(next.session.name) \(Self.until(start.timeIntervalSince(now)))")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.f1(size: 11, weight: .bold))
                             .foregroundStyle(SeasonStyle.amber300)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 8)
@@ -282,7 +282,7 @@ private struct CalendarRoundDetail: View {
                     VStack(spacing: 4) {
                         ForEach(meeting.sessions) { CalendarSessionRow(session: $0, now: now) }
                         if meeting.sessions.isEmpty {
-                            Text("No sessions listed yet.").font(.system(size: 11)).foregroundStyle(SeasonStyle.zinc500)
+                            Text("No sessions listed yet.").font(.f1(size: 11)).foregroundStyle(SeasonStyle.zinc500)
                         }
                     }
                     .padding(.top, 8)
@@ -290,7 +290,7 @@ private struct CalendarRoundDetail: View {
             }
         } else {
             Text("Pick a race weekend.")
-                .font(.system(size: 12))
+                .font(.f1(size: 12))
                 .foregroundStyle(SeasonStyle.zinc500)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 24)
@@ -329,7 +329,7 @@ private struct CalendarRoundState: View {
             : isNext ? ("Next", SeasonStyle.sky500.opacity(0.2), SeasonStyle.sky300)
             : ("Upcoming", SeasonStyle.zinc800, SeasonStyle.zinc300)
         Text(label.uppercased())
-            .font(.system(size: 9.5, weight: .black))
+            .font(.f1(size: 9.5, weight: .black))
             .tracking(0.6)
             .foregroundStyle(text)
             .padding(.horizontal, 6)
@@ -353,7 +353,7 @@ private struct CalendarSessionRow: View {
         HStack(spacing: 6) {
             badge
             Text(session.name)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.f1(size: 12, weight: .semibold))
                 .foregroundStyle(SeasonStyle.zinc200)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
@@ -369,12 +369,12 @@ private struct CalendarSessionRow: View {
                     .frame(width: 38, alignment: .trailing)
                 Group {
                     switch phase {
-                    case .live: Text("LIVE").font(.system(size: 10.5, weight: .bold)).foregroundStyle(Theme.red)
+                    case .live: Text("LIVE").font(.f1(size: 10.5, weight: .bold)).foregroundStyle(Theme.red)
                     case .past: Text("✓ done")
                     case .upcoming: Text(CalendarRoundDetail.until(start.timeIntervalSince(now)))
                     }
                 }
-                .font(.system(size: 10.5))
+                .font(.f1(size: 10.5))
                 .foregroundStyle(SeasonStyle.zinc500)
                 .frame(width: 58, alignment: .trailing)
             }
@@ -396,7 +396,7 @@ private struct CalendarSessionRow: View {
             : name.hasPrefix("Race") ? ("Race", Theme.red, SeasonStyle.red200)
             : (SeasonSchedule.shortName(name), SeasonStyle.zinc700, SeasonStyle.zinc300)
         return Text(label.uppercased())
-            .font(.system(size: 9.5, weight: .black))
+            .font(.f1(size: 9.5, weight: .black))
             .tracking(0.6)
             .foregroundStyle(text)
             .frame(width: 54, height: 17)

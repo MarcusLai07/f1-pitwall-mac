@@ -16,7 +16,7 @@ struct TimingTower: View {
                 let cols = Columns(width: geo.size.width, isRace: kind == .race)
                 if rows.isEmpty {
                     Text(store.source == .none ? "No session" : "Waiting for timing data")
-                        .font(.system(size: 13))
+                        .font(.f1(size: 13))
                         .foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
@@ -84,7 +84,7 @@ private struct TowerHeader: View {
             }
             Spacer(minLength: 0)
         }
-        .font(.system(size: 10.5, weight: .semibold))
+        .font(.f1(size: 10.5, weight: .semibold))
         .foregroundStyle(Theme.muted)
         .padding(.horizontal, 8)
         .frame(height: 22)
@@ -112,13 +112,13 @@ private struct TowerRow: View, Equatable {
                     .fill(Color(hex: row.colorHex))
                     .frame(width: 4, height: 18)
                 Text(row.tla)
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.f1(size: 13, weight: .bold))
                     .foregroundStyle(eliminated ? Theme.dim : .white)
                 if isRace, let grid = row.grid, grid > 0, row.status == .run {
                     let gained = grid - row.position
                     if gained != 0 {
                         Text(gained > 0 ? "▲\(gained)" : "▼\(-gained)")
-                            .font(.system(size: 9, weight: .bold))
+                            .font(.f1(size: 9, weight: .bold))
                             .foregroundStyle(gained > 0 ? Theme.green : Color(hex: "ef4444"))
                             .help("Started P\(grid)")
                     }
@@ -185,7 +185,7 @@ private struct TowerRow: View, Equatable {
             HStack(spacing: 5) {
                 ZStack {
                     Circle().strokeBorder(Theme.tyre(t.compound), lineWidth: 2.5)
-                    Text(Theme.tyreShort(t.compound)).font(.system(size: 9, weight: .heavy))
+                    Text(Theme.tyreShort(t.compound)).font(.f1(size: 9, weight: .heavy))
                 }
                 .frame(width: 18, height: 18)
                 .opacity(t.isNew ? 1 : 0.75)

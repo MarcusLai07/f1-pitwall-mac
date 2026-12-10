@@ -9,7 +9,7 @@ struct ReplayBar: View {
             if let replay = store.replay {
                 if let progress = replay.loadProgress {
                     ProgressView(value: progress) {
-                        Text("Loading \(replay.name)…").font(.system(size: 11.5)).foregroundStyle(Theme.muted)
+                        Text("Loading \(replay.name)…").font(.f1(size: 11.5)).foregroundStyle(Theme.muted)
                     }
                     .progressViewStyle(.linear)
                     .tint(Theme.red)
@@ -17,11 +17,11 @@ struct ReplayBar: View {
                     controls(replay)
                 }
             } else if store.status == .error {
-                Text(store.error ?? "Couldn't load the session").font(.system(size: 12)).foregroundStyle(Color(hex: "f87171"))
+                Text(store.error ?? "Couldn't load the session").font(.f1(size: 12)).foregroundStyle(Color(hex: "f87171"))
                 Spacer()
             } else {
                 ProgressView().controlSize(.small)
-                Text("Loading…").font(.system(size: 11.5)).foregroundStyle(Theme.muted)
+                Text("Loading…").font(.f1(size: 11.5)).foregroundStyle(Theme.muted)
                 Spacer()
             }
         }

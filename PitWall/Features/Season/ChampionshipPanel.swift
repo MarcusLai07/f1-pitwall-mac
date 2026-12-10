@@ -84,7 +84,7 @@ struct ChampionshipPanel: View {
 
             Divider().overlay(Theme.border)
             Text("Standings from Jolpica (Ergast) · the title race is an estimate (max points left, no tie-breaks)")
-                .font(.system(size: 10))
+                .font(.f1(size: 10))
                 .foregroundStyle(SeasonStyle.zinc500)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -124,7 +124,7 @@ struct ChampionshipPanel: View {
 
     private func message(_ text: String, color: Color) -> some View {
         Text(text)
-            .font(.system(size: 12))
+            .font(.f1(size: 12))
             .foregroundStyle(color)
             .multilineTextAlignment(.center)
             .padding(20)
@@ -146,7 +146,7 @@ private struct TitleRaceLine: View {
             if race.clinched {
                 Image(systemName: "trophy.fill").foregroundStyle(SeasonStyle.amber400)
                 Text("Title decided — the leader can't be caught.")
-                    .font(.system(size: 11.5, weight: .bold))
+                    .font(.f1(size: 11.5, weight: .bold))
                     .foregroundStyle(SeasonStyle.amber300)
             } else {
                 let n = race.canWin.count
@@ -156,7 +156,7 @@ private struct TitleRaceLine: View {
                 let left = Text(verbatim: "\(race.remaining)").bold().foregroundStyle(SeasonStyle.zinc100)
                 let which = Text(verbatim: "(\(detail))").foregroundStyle(SeasonStyle.zinc500)
                 Text("\(count) \(what)\(n == 1 ? "" : "s") can still win · \(left) pts left \(which)")
-                    .font(.system(size: 11.5))
+                    .font(.f1(size: 11.5))
                     .foregroundStyle(SeasonStyle.zinc300)
             }
             Spacer(minLength: 0)
@@ -202,17 +202,17 @@ private struct StandingsDriverRow: View {
                         .background(color, in: RoundedRectangle(cornerRadius: 4))
                         .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(.white.opacity(0.08)))
                     Text(d.code)
-                        .font(.system(size: 12.5, weight: .bold))
+                        .font(.f1(size: 12.5, weight: .bold))
                         .foregroundStyle(SeasonStyle.zinc100)
                         .frame(width: StandingsColumns.code, alignment: .leading)
                     Text(d.name)
-                        .font(.system(size: 12))
+                        .font(.f1(size: 12))
                         .foregroundStyle(SeasonStyle.zinc400)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     HStack(spacing: 6) {
                         RoundedRectangle(cornerRadius: 1).fill(color).frame(width: 2, height: 12)
-                        Text(d.team).font(.system(size: 11)).foregroundStyle(SeasonStyle.zinc500).lineLimit(1)
+                        Text(d.team).font(.f1(size: 11)).foregroundStyle(SeasonStyle.zinc500).lineLimit(1)
                     }
                     .frame(width: StandingsColumns.team, alignment: .leading)
                     Text(d.wins > 0 ? "\(d.wins)W" : "")
@@ -222,7 +222,7 @@ private struct StandingsDriverRow: View {
                     HStack(spacing: 4) {
                         Text(Championship.points(d.points)).font(.timing(13, weight: .heavy)).foregroundStyle(SeasonStyle.zinc100)
                         Image(systemName: "chevron.down")
-                            .font(.system(size: 7, weight: .bold))
+                            .font(.f1(size: 7, weight: .bold))
                             .foregroundStyle(SeasonStyle.zinc600)
                             .rotationEffect(.degrees(open ? 180 : 0))
                     }
@@ -270,7 +270,7 @@ private struct SeasonResultChips: View {
 
     private func note(_ text: String, _ color: Color) -> some View {
         Text(text)
-            .font(.system(size: 11))
+            .font(.f1(size: 11))
             .foregroundStyle(color)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
@@ -287,7 +287,7 @@ private struct SeasonResultChips: View {
         let finish = r.dnf ? r.status : "P\(r.position.map(String.init) ?? "–") (from \(r.grid > 0 ? "P\(r.grid)" : "the pit lane"))"
         return VStack(spacing: 0) {
             Text(String(r.name.prefix(3)).uppercased())
-                .font(.system(size: 8, weight: .medium))
+                .font(.f1(size: 8, weight: .medium))
                 .foregroundStyle(SeasonStyle.zinc500)
             Text(r.dnf ? "DNF" : "P\(r.position.map(String.init) ?? "–")")
                 .font(.timing(11, weight: .bold))
@@ -313,7 +313,7 @@ private struct StandingsConstructorRow: View {
                 .frame(width: StandingsColumns.position, alignment: .trailing)
             RoundedRectangle(cornerRadius: 2).fill(Color(hex: c.color)).frame(width: 4, height: 16)
             Text(c.name)
-                .font(.system(size: 12.5, weight: .semibold))
+                .font(.f1(size: 12.5, weight: .semibold))
                 .foregroundStyle(SeasonStyle.zinc100)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -345,12 +345,12 @@ private struct TeamRosterList: View {
                     .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(.white.opacity(0.08)))
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(t.name).font(.system(size: 13, weight: .bold)).foregroundStyle(SeasonStyle.zinc100)
-                        Text(t.engine).font(.system(size: 10)).foregroundStyle(SeasonStyle.zinc500)
+                        Text(t.name).font(.f1(size: 13, weight: .bold)).foregroundStyle(SeasonStyle.zinc100)
+                        Text(t.engine).font(.f1(size: 10)).foregroundStyle(SeasonStyle.zinc500)
                     }
                     let base = Text(verbatim: "· \(t.base)").foregroundStyle(SeasonStyle.zinc600)
                     Text("\(t.drivers.joined(separator: " · ")) \(base)")
-                        .font(.system(size: 11))
+                        .font(.f1(size: 11))
                         .foregroundStyle(SeasonStyle.zinc400)
                         .lineLimit(1)
                 }
@@ -358,7 +358,7 @@ private struct TeamRosterList: View {
                 if let p = standing[t.name] {
                     VStack(alignment: .trailing, spacing: 1) {
                         Text(Championship.points(p.points)).font(.timing(13, weight: .heavy)).foregroundStyle(SeasonStyle.zinc100)
-                        Text("P\(p.position)").font(.system(size: 9, weight: .semibold)).tracking(0.6).foregroundStyle(SeasonStyle.zinc500)
+                        Text("P\(p.position)").font(.f1(size: 9, weight: .semibold)).tracking(0.6).foregroundStyle(SeasonStyle.zinc500)
                     }
                 }
             }

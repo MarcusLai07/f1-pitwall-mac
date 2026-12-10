@@ -4,6 +4,10 @@ import SwiftUI
 struct PitWallApp: App {
     @State private var store = PitwallStore()
 
+    init() {
+        F1Font.register()
+    }
+
     var body: some Scene {
         Window("Pit Wall", id: "board") {
             ContentView(store: store)

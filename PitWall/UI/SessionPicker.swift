@@ -15,7 +15,7 @@ struct SessionPicker: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Sessions").font(.system(size: 17, weight: .bold))
+                Text("Sessions").font(.f1(size: 17, weight: .bold))
                 Spacer()
                 Picker("Season", selection: $year) {
                     ForEach((Self.thisYear - 2)...Self.thisYear, id: \.self) { Text(String($0)).tag($0) }
@@ -45,7 +45,7 @@ struct SessionPicker: View {
                 .buttonStyle(.borderedProminent)
                 .tint(Theme.red)
                 Text("F1's live feed, for whatever session is running now")
-                    .font(.system(size: 11.5)).foregroundStyle(Theme.muted)
+                    .font(.f1(size: 11.5)).foregroundStyle(Theme.muted)
                 Spacer()
             }
             .padding(.horizontal, 16)
@@ -57,12 +57,12 @@ struct SessionPicker: View {
                 if loading && meetings.isEmpty {
                     ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if let error, meetings.isEmpty {
-                    Text(error).font(.system(size: 12.5)).foregroundStyle(Theme.muted)
+                    Text(error).font(.f1(size: 12.5)).foregroundStyle(Theme.muted)
                         .multilineTextAlignment(.center).padding(30)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if meetings.isEmpty {
                     Text("No sessions in F1's archive for \(String(year)) yet")
-                        .font(.system(size: 12.5)).foregroundStyle(Theme.muted)
+                        .font(.f1(size: 12.5)).foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     let started = meetings.filter { $0.sessions.contains { $0.phase() != .upcoming } }
@@ -119,11 +119,11 @@ private struct MeetingRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(meeting.name).font(.system(size: 13.5, weight: .semibold))
-                Text(meeting.location).font(.system(size: 11.5)).foregroundStyle(Theme.muted)
+                Text(meeting.name).font(.f1(size: 13.5, weight: .semibold))
+                Text(meeting.location).font(.f1(size: 11.5)).foregroundStyle(Theme.muted)
                 Spacer()
                 if let start = meeting.start {
-                    Text(start.formatted(.dateTime.day().month(.abbreviated))).font(.system(size: 11)).foregroundStyle(Theme.dim)
+                    Text(start.formatted(.dateTime.day().month(.abbreviated))).font(.f1(size: 11)).foregroundStyle(Theme.dim)
                 }
             }
             HStack(spacing: 6) {
@@ -133,7 +133,7 @@ private struct MeetingRow: View {
                         HStack(spacing: 4) {
                             if phase == .live { Circle().fill(Theme.red).frame(width: 6, height: 6) }
                             Text(short(s.name))
-                                .font(.system(size: 11.5, weight: s.isRace ? .bold : .medium))
+                                .font(.f1(size: 11.5, weight: s.isRace ? .bold : .medium))
                         }
                         .padding(.horizontal, 4)
                     }
@@ -181,9 +181,9 @@ private struct SignInSection: View {
                 HStack(spacing: 8) {
                     Image(systemName: "checkmark.seal.fill").foregroundStyle(Theme.green)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("Signed in to F1 TV").font(.system(size: 12.5, weight: .semibold))
+                        Text("Signed in to F1 TV").font(.f1(size: 12.5, weight: .semibold))
                         Text([account.email, account.expires.map { "until \($0.formatted(date: .abbreviated, time: .omitted))" }].compactMap { $0 }.joined(separator: " · "))
-                            .font(.system(size: 11)).foregroundStyle(Theme.muted)
+                            .font(.f1(size: 11)).foregroundStyle(Theme.muted)
                     }
                     Spacer()
                     Button("Sign out") {
@@ -195,10 +195,10 @@ private struct SignInSection: View {
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     if let problem = account.problem {
-                        Text(problem).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Theme.amber)
+                        Text(problem).font(.f1(size: 11.5, weight: .semibold)).foregroundStyle(Theme.amber)
                     }
                     Text("Replays work without signing in, from OpenF1. Sign in to F1 TV for cars and telemetry live, and F1's fuller archive for replays. Your password goes only to F1.")
-                        .font(.system(size: 11.5)).foregroundStyle(Theme.muted)
+                        .font(.f1(size: 11.5)).foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 8) {
                         TextField("Email", text: $email)
@@ -213,7 +213,7 @@ private struct SignInSection: View {
                     }
                     .textFieldStyle(.roundedBorder)
                     if let error {
-                        Text(error).font(.system(size: 11.5)).foregroundStyle(Color(hex: "f87171"))
+                        Text(error).font(.f1(size: 11.5)).foregroundStyle(Color(hex: "f87171"))
                     }
                 }
             }

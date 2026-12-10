@@ -146,7 +146,7 @@ private struct MapOverlayView: View {
                 HStack(alignment: .top) {
                     if let on = overlay.overtakeEnabled {
                         Text("Overtake \(on ? "enabled" : "disabled")")
-                            .font(.system(size: 10, weight: .bold)).tracking(1.2)
+                            .font(.f1(size: 10, weight: .bold)).tracking(1.2)
                             .textCase(.uppercase)
                             .foregroundStyle(on ? Color(hex: "22C55E") : Color.secondary)
                             .padding(.horizontal, 8).padding(.vertical, 3)
@@ -155,7 +155,7 @@ private struct MapOverlayView: View {
                     }
                     Spacer()
                     Text("drag to move · right-drag to rotate · scroll to zoom")
-                        .font(.system(size: 9, weight: .medium)).tracking(1.1).textCase(.uppercase)
+                        .font(.f1(size: 9, weight: .medium)).tracking(1.1).textCase(.uppercase)
                         .foregroundStyle(Color.white.opacity(0.3))
                 }
                 Spacer()
@@ -171,7 +171,7 @@ private struct MapOverlayView: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 11))
+            .font(.f1(size: 11))
             .foregroundStyle(Color.white.opacity(0.75))
             .padding(.horizontal, 12).padding(.vertical, 6)
             .background(Color.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 6))
@@ -208,7 +208,7 @@ private struct MapOverlayView: View {
                     .foregroundStyle(Color.white.opacity(0.3))
             }
         }
-        .font(.system(size: 10, weight: .medium)).tracking(1.2).textCase(.uppercase)
+        .font(.f1(size: 10, weight: .medium)).tracking(1.2).textCase(.uppercase)
         .foregroundStyle(Color.white.opacity(0.55))
     }
 
@@ -250,7 +250,7 @@ private struct MapButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 10, weight: .bold)).tracking(1).textCase(.uppercase)
+                .font(.f1(size: 10, weight: .bold)).tracking(1).textCase(.uppercase)
                 .foregroundStyle(active ? Color.white : Color.white.opacity(0.6))
                 .frame(minWidth: 16)
                 .padding(.horizontal, 8)

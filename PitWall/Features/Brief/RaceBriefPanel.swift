@@ -26,7 +26,7 @@ struct RaceBriefPanel: View {
             HStack(spacing: 8) {
                 if !embedded {
                     Text("RACE BRIEF")
-                        .font(.system(size: 10.5, weight: .semibold))
+                        .font(.f1(size: 10.5, weight: .semibold))
                         .tracking(0.8)
                         .foregroundStyle(Theme.muted)
                         .fixedSize()
@@ -153,10 +153,10 @@ private struct BriefHeader: View {
         HStack(spacing: 10) {
             if let t = model.target {
                 if name {
-                    Text(t.meeting.name).font(.system(size: 12, weight: .bold)).foregroundStyle(Tone.text)
+                    Text(t.meeting.name).font(.f1(size: 12, weight: .bold)).foregroundStyle(Tone.text)
                 }
                 if circuit, let c = t.meeting.circuitShortName {
-                    Text(c).font(.system(size: 11)).foregroundStyle(Theme.muted)
+                    Text(c).font(.f1(size: 11)).foregroundStyle(Theme.muted)
                 }
                 if start, let at = t.race?.start {
                     Text(BriefFormat.day.string(from: at))
@@ -281,7 +281,7 @@ private struct BriefEmpty: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 12.5))
+            .font(.f1(size: 12.5))
             .foregroundStyle(Theme.muted)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 24)
@@ -309,7 +309,7 @@ private struct Card<Content: View, Aside: View>: View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 8) {
                 Text(title.uppercased())
-                    .font(.system(size: 9.5, weight: .bold))
+                    .font(.f1(size: 9.5, weight: .bold))
                     .tracking(1.2)
                     .foregroundStyle(special ? Tone.amber400 : Theme.muted)
                 Spacer(minLength: 0)
@@ -359,7 +359,7 @@ private struct Note: View {
 
     var body: some View {
         text
-            .font(.system(size: 10))
+            .font(.f1(size: 10))
             .foregroundStyle(Theme.dim)
             .fixedSize(horizontal: false, vertical: true)
             .tint(Tone.amber300)
@@ -372,7 +372,7 @@ private struct Message: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 12))
+            .font(.f1(size: 12))
             .foregroundStyle(Theme.muted)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -455,7 +455,7 @@ private struct Chip: View {
 
     var body: some View {
         Text(caps ? text.uppercased() : text)
-            .font(.system(size: caps ? 9 : 10.5, weight: .bold))
+            .font(.f1(size: caps ? 9 : 10.5, weight: .bold))
             .tracking(caps ? 1 : 0)
             .foregroundStyle(ink)
             .padding(.horizontal, 6)
@@ -501,12 +501,12 @@ private struct WeatherCard: View {
             case .ready(let w):
                 HStack(spacing: 16) {
                     HStack(alignment: .firstTextBaseline, spacing: 1) {
-                        Text("\(w.temp)").font(.system(size: 26, weight: .black)).foregroundStyle(Tone.text)
-                        Text("°C").font(.system(size: 14)).foregroundStyle(Theme.muted)
+                        Text("\(w.temp)").font(.f1(size: 26, weight: .black)).foregroundStyle(Tone.text)
+                        Text("°C").font(.f1(size: 14)).foregroundStyle(Theme.muted)
                     }
                     VStack(alignment: .leading, spacing: 1) {
                         Text(w.dry ? "Likely dry" : "Rain possible")
-                            .font(.system(size: 12, weight: .bold))
+                            .font(.f1(size: 12, weight: .bold))
                             .foregroundStyle(w.dry ? Tone.green400 : Tone.sky300)
                         Text("\(w.rain)% rain · \(w.wind) km/h wind")
                             .font(.timing(12, weight: .regular))
@@ -536,7 +536,7 @@ private struct StakeCard: View {
                         lineView(line)
                     }
                     Text("\(s.maxThisRound) pts on offer this round\(s.sprint ? " (sprint weekend)" : "").")
-                        .font(.system(size: 10))
+                        .font(.f1(size: 10))
                         .foregroundStyle(Theme.dim)
                         .padding(.top, 1)
                 }
@@ -551,14 +551,14 @@ private struct StakeCard: View {
             } icon: {
                 Image(systemName: "trophy.fill")
             }
-            .font(.system(size: 12))
+            .font(.f1(size: 12))
             .foregroundStyle(Tone.amber300)
         } else {
             let tail = l.clinchable
                 ? Text("Can clinch it this weekend.").fontWeight(.semibold).foregroundStyle(Tone.amber300)
                 : Text("\(l.stillIn) still in it · \(l.remaining) pts left.").foregroundStyle(Theme.muted)
             Text("\(Text(l.leader).bold().foregroundStyle(Tone.text)) leads the \(l.what) title by \(Text(BriefFormat.points(l.lead)).bold().foregroundStyle(Tone.text)). \(tail)")
-                .font(.system(size: 12))
+                .font(.f1(size: 12))
                 .foregroundStyle(Tone.body)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -626,11 +626,11 @@ private struct Tile: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 1) {
                 Text("\(label.uppercased()) ›")
-                    .font(.system(size: 9, weight: .bold))
+                    .font(.f1(size: 9, weight: .bold))
                     .tracking(1)
                     .foregroundStyle(tone == .amber ? Tone.amber400 : tone == .orange ? Tone.orange400 : Theme.muted)
-                Text(title).font(.system(size: 12.5, weight: .bold)).foregroundStyle(Tone.text)
-                Text(sub).font(.system(size: 11)).foregroundStyle(Theme.muted)
+                Text(title).font(.f1(size: 12.5, weight: .bold)).foregroundStyle(Tone.text)
+                Text(sub).font(.f1(size: 11)).foregroundStyle(Theme.muted)
             }
             .lineLimit(1)
             .padding(.horizontal, 8)
@@ -676,9 +676,9 @@ private struct Fact: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(label.uppercased()).font(.system(size: 9)).tracking(0.8).foregroundStyle(Theme.muted)
+            Text(label.uppercased()).font(.f1(size: 9)).tracking(0.8).foregroundStyle(Theme.muted)
             Text(value ?? "—").font(.timing(12.5, weight: .bold)).foregroundStyle(Tone.text)
-            if let sub { Text(sub).font(.system(size: 10)).foregroundStyle(Theme.muted) }
+            if let sub { Text(sub).font(.f1(size: 10)).foregroundStyle(Theme.muted) }
         }
         .fixedSize()
     }
@@ -718,7 +718,7 @@ private struct CompoundsCard: View {
         Card("Pirelli compounds", aside: {
             if compounds?.source == .fia {
                 Text("● FIA")
-                    .font(.system(size: 9, weight: .bold))
+                    .font(.f1(size: 9, weight: .bold))
                     .tracking(0.8)
                     .foregroundStyle(Tone.green400)
                     .help("Read from the FIA's copy of Pirelli's prescriptions")
@@ -731,17 +731,17 @@ private struct CompoundsCard: View {
                         HStack(spacing: 6) {
                             ZStack {
                                 Circle().strokeBorder(Tone.compound(key), lineWidth: 3)
-                                Text(number).font(.system(size: 10, weight: .black)).foregroundStyle(Tone.compound(key))
+                                Text(number).font(.f1(size: 10, weight: .black)).foregroundStyle(Tone.compound(key))
                             }
                             .frame(width: 28, height: 28)
-                            Text(role).font(.system(size: 11.5)).foregroundStyle(Tone.body)
+                            Text(role).font(.f1(size: 11.5)).foregroundStyle(Tone.body)
                         }
                     }
                 }
                 if let rules, !rules.mandatory.isEmpty {
                     let q3 = rules.q3.map { Text(" · Q3 tyre \(Text($0).bold().foregroundStyle(Tone.text))") } ?? Text("")
                     Text("Mandatory race tyres \(Text(rules.mandatory.joined(separator: " · ")).bold().foregroundStyle(Tone.text))\(q3)")
-                        .font(.system(size: 11))
+                        .font(.f1(size: 11))
                         .foregroundStyle(Theme.muted)
                         .help("Sets Pirelli's prescriptions set aside for the race, and for Q3")
                 }
@@ -766,19 +766,19 @@ private struct StintCapCard: View {
     var body: some View {
         let maths = capMaths(cap, laps: laps)
         Card("Tyre life cap", special: true, aside: {
-            Text("THIS EVENT").font(.system(size: 9, weight: .bold)).tracking(0.8).foregroundStyle(Tone.amber400)
+            Text("THIS EVENT").font(.f1(size: 9, weight: .bold)).tracking(0.8).foregroundStyle(Tone.amber400)
         }) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("\(cap) laps").font(.system(size: 22, weight: .black)).foregroundStyle(Tone.amber300)
-                Text("max per set, all sessions").font(.system(size: 11)).foregroundStyle(Tone.body)
+                Text("\(cap) laps").font(.f1(size: 22, weight: .black)).foregroundStyle(Tone.amber300)
+                Text("max per set, all sessions").font(.f1(size: 11)).foregroundStyle(Tone.body)
             }
             if let maths, let laps {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("\(Text("Forced \(maths.stops)-stop:").bold()) \(laps) laps needs \(maths.stops + 1) stints.")
-                        .font(.system(size: 11.5))
+                        .font(.f1(size: 11.5))
                         .foregroundStyle(Tone.text)
                     Text("First stop no earlier than lap \(maths.firstFrom) · last stop no earlier than lap \(maths.lastFrom).")
-                        .font(.system(size: 11))
+                        .font(.f1(size: 11))
                         .foregroundStyle(Theme.muted)
                 }
             }
@@ -802,7 +802,7 @@ private struct StrategyCard: View {
             case .ready(let s):
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("Typically a \(s.typical)-stop race").font(.system(size: 13, weight: .bold)).foregroundStyle(Tone.text)
+                        Text("Typically a \(s.typical)-stop race").font(.f1(size: 13, weight: .bold)).foregroundStyle(Tone.text)
                         if let pit = s.pitSeconds {
                             Text("~\(pit)s / stop")
                                 .font(.timing(12, weight: .bold))
@@ -810,7 +810,7 @@ private struct StrategyCard: View {
                                 .help("Median pit-lane time lost per stop in the last race here")
                         }
                     }
-                    Text("\(String(s.season)): \(s.summary)").font(.system(size: 11)).foregroundStyle(Theme.muted)
+                    Text("\(String(s.season)): \(s.summary)").font(.f1(size: 11)).foregroundStyle(Theme.muted)
                     Note("From the last race here · Jolpica").padding(.top, 3)
                 }
             }
@@ -829,7 +829,7 @@ private struct TyreSetsCard: View {
         let weekend = sets?.weekend ?? false
         Card(weekend ? "Tyre sets left (this weekend)" : "Tyre sets used (this session)") {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text("WEEKEND ALLOCATION").font(.system(size: 9.5)).tracking(1).foregroundStyle(Theme.muted)
+                Text("WEEKEND ALLOCATION").font(.f1(size: 9.5)).tracking(1).foregroundStyle(Theme.muted)
                 ForEach(alloc.byCompound, id: \.0) { compound, n in
                     Text("\(n)\(Theme.tyreShort(compound))").font(.timing(11, weight: .bold)).foregroundStyle(Tone.compound(compound))
                 }
@@ -866,7 +866,7 @@ private struct TyreSetRow: View {
         let used = BriefWeekendTyres.compounds.compactMap { c in row.used[c].map { "\($0)\(Theme.tyreShort(c))" } }.joined(separator: " ")
         HStack(spacing: 6) {
             Text(row.code)
-                .font(.system(size: 11.5, weight: .bold))
+                .font(.f1(size: 11.5, weight: .bold))
                 .foregroundStyle(Tone.readable(row.colorHex))
                 .frame(width: 34, alignment: .leading)
             HStack(spacing: 5) {
@@ -900,15 +900,15 @@ private struct RulesPage: View {
             PageScroll {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("THIS WEEKEND'S RULES").font(.system(size: 9.5, weight: .bold)).tracking(1.2).foregroundStyle(Theme.muted)
+                        Text("THIS WEEKEND'S RULES").font(.f1(size: 9.5, weight: .bold)).tracking(1.2).foregroundStyle(Theme.muted)
                         Spacer()
-                        Text("From Pirelli's and the Race Director's notes").font(.system(size: 10)).foregroundStyle(Theme.dim)
+                        Text("From Pirelli's and the Race Director's notes").font(.f1(size: 10)).foregroundStyle(Theme.dim)
                     }
                     if rows.isEmpty { Message("Nothing out of the ordinary in this event's notes.") }
                     ForEach(rows) { r in rule(r) }
                     if let notes = event.notes, !event.noteSections.isEmpty {
                         Text(linked("Also in the", notes, label: "Race Director's notes").replacingSeparator() + AttributedString(": " + event.noteSections.joined(separator: " · ")))
-                            .font(.system(size: 11))
+                            .font(.f1(size: 11))
                             .foregroundStyle(Theme.muted)
                             .tint(Tone.amber300)
                             .fixedSize(horizontal: false, vertical: true)
@@ -955,11 +955,11 @@ private struct RulesPage: View {
             Chip(text: r.tag, fill: r.special ? Tone.amber400 : Tone.chip, ink: r.special ? .black : Tone.body, caps: true)
                 .frame(width: 72, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
-                Text(r.title).font(.system(size: 12.5, weight: .bold)).foregroundStyle(Tone.text)
-                Text(r.body).font(.system(size: 11)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+                Text(r.title).font(.f1(size: 12.5, weight: .bold)).foregroundStyle(Tone.text)
+                Text(r.body).font(.f1(size: 11)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            if let doc = r.doc { DocLink(doc: doc).font(.system(size: 10.5)) }
+            if let doc = r.doc { DocLink(doc: doc).font(.f1(size: 10.5)) }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
@@ -1007,10 +1007,10 @@ private struct GridPage: View {
                             HStack(spacing: 8) {
                                 Chip(text: "Power units", caps: true)
                                 Text(drops > 0 ? "\(drops) new-element \(drops == 1 ? "penalty" : "penalties") this weekend." : "No new elements over the season limit so far.")
-                                    .font(.system(size: 11))
+                                    .font(.f1(size: 11))
                                     .foregroundStyle(Theme.muted)
                                 Spacer(minLength: 0)
-                                DocLink(doc: pu, label: "Usage · \(DocLink.name(pu))").font(.system(size: 11))
+                                DocLink(doc: pu, label: "Usage · \(DocLink.name(pu))").font(.f1(size: 11))
                             }
                         }
                     }
@@ -1042,7 +1042,7 @@ private struct GridPage: View {
 
     private func codeChip(_ text: String, _ hex: String) -> some View {
         Text(text)
-            .font(.system(size: 11, weight: .black))
+            .font(.f1(size: 11, weight: .black))
             .foregroundStyle(Theme.isLight(hex) ? .black : .white)
             .frame(width: 40)
             .padding(.vertical, 2)
@@ -1054,17 +1054,17 @@ private struct GridPage: View {
             codeChip(code(g.car, g.code, drivers), color(g.car, drivers))
             VStack(alignment: .leading, spacing: 1) {
                 Text("\(Text(g.driver ?? "Car \(g.car ?? "?")").bold().foregroundStyle(Tone.text))\(Text(g.car.map { " · #\($0)" } ?? "").foregroundStyle(Theme.muted))")
-                    .font(.system(size: 12))
+                    .font(.f1(size: 12))
                     .lineLimit(1)
                 Text(linked([g.fact, g.fromEvent.map { "from the \($0)" }].compactMap { $0 }.joined(separator: " · "), BriefDoc(num: g.num, title: "", url: g.url, published: nil)))
-                    .font(.system(size: 11))
+                    .font(.f1(size: 11))
                     .foregroundStyle(Theme.muted)
                     .tint(Tone.amber300)
                     .fixedSize(horizontal: false, vertical: true)
                     .help(g.decision ?? "")
             }
             Spacer(minLength: 0)
-            Text(g.penaltyText).font(.system(size: 15, weight: .black)).foregroundStyle(Tone.orange400).fixedSize()
+            Text(g.penaltyText).font(.f1(size: 15, weight: .black)).foregroundStyle(Tone.orange400).fixedSize()
         }
     }
 
@@ -1072,10 +1072,10 @@ private struct GridPage: View {
         HStack(spacing: 10) {
             codeChip(code(c.car, nil, drivers), color(c.car, drivers))
             Text("\(c.reason.isEmpty ? "Race control" : c.reason)\(Text(" · race control, not yet filed").foregroundStyle(Theme.dim))")
-                .font(.system(size: 11.5))
+                .font(.f1(size: 11.5))
                 .foregroundStyle(Tone.body)
             Spacer(minLength: 0)
-            Text(c.outcome.lowercased()).font(.system(size: 12, weight: .black)).foregroundStyle(Tone.orange400).fixedSize()
+            Text(c.outcome.lowercased()).font(.f1(size: 12, weight: .black)).foregroundStyle(Tone.orange400).fixedSize()
         }
     }
 
@@ -1093,10 +1093,10 @@ private struct GridPage: View {
 
     private func row(when: String, who: String, hex: String, text: AttributedString, help: String, @ViewBuilder outcome: () -> some View) -> some View {
         HStack(spacing: 8) {
-            Text(when).font(.system(size: 10.5)).foregroundStyle(Theme.muted).frame(width: 44, alignment: .leading)
-            Text(who).font(.system(size: 11, weight: .black)).foregroundStyle(Tone.readable(hex)).frame(width: 40, alignment: .leading)
+            Text(when).font(.f1(size: 10.5)).foregroundStyle(Theme.muted).frame(width: 44, alignment: .leading)
+            Text(who).font(.f1(size: 11, weight: .black)).foregroundStyle(Tone.readable(hex)).frame(width: 40, alignment: .leading)
             Text(text)
-                .font(.system(size: 11.5))
+                .font(.f1(size: 11.5))
                 .foregroundStyle(Tone.body)
                 .tint(Tone.amber300)
                 .lineLimit(1)
@@ -1113,7 +1113,7 @@ private struct GridPage: View {
             who: p.cars.first.map { code($0, nil, drivers) } ?? "—", hex: color(p.cars.first, drivers),
             text: linked(p.doc.title.replacing(#/^Summons\s*-\s*/#.ignoresCase(), with: ""), p.doc), help: p.doc.title) {
             Text("Summoned")
-                .font(.system(size: 10.5, weight: .bold))
+                .font(.f1(size: 10.5, weight: .bold))
                 .foregroundStyle(Tone.orange300)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 1)
@@ -1157,7 +1157,7 @@ private struct GridPage: View {
                     .pointerStyle(.link)
             }
         }
-        .font(.system(size: 10))
+        .font(.f1(size: 10))
         .foregroundStyle(Theme.dim)
     }
 }

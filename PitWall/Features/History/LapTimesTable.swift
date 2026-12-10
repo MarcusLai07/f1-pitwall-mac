@@ -97,7 +97,7 @@ private struct HeaderRow: View {
     var body: some View {
         HStack(spacing: 0) {
             Text("LAP")
-                .font(.system(size: 10.5, weight: .semibold))
+                .font(.f1(size: 10.5, weight: .semibold))
                 .foregroundStyle(Theme.muted)
                 .frame(width: LapTimesTable.lapWidth, height: LapTimesTable.rowHeight)
                 .background(Theme.secondary)
@@ -146,7 +146,7 @@ private struct LapCell: View {
             if let p = cell.point {
                 if let pit = p.pit {
                     Text(pit.rawValue.uppercased())
-                        .font(.system(size: 9, weight: .bold))
+                        .font(.f1(size: 9, weight: .bold))
                         .foregroundStyle(Theme.muted)
                         .padding(.horizontal, 3)
                         .background(Color(hex: "27272a"), in: RoundedRectangle(cornerRadius: 2))

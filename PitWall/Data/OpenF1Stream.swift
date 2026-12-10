@@ -138,6 +138,8 @@ final class OpenF1Stream {
     private var loading = 0
     private var tasks: [Int: Task<Void, Never>] = [:]
     private var stopped = false
+    /// The session is long over: windows are kept on disk once loaded
+    private let settled: Bool
 
     /// A window landed: the track times it covers (rows before the playhead need reading again)
     var onLoaded: ((ClosedRange<Double>) -> Void)?
@@ -145,6 +147,7 @@ final class OpenF1Stream {
     init(plan: OpenF1Plan) {
         key = plan.key
         nums = plan.nums
+        settled = OpenF1.isSettled(end: plan.end)
         slotOf = Dictionary(uniqueKeysWithValues: plan.nums.enumerated().map { ($1, $0) })
         let start = (plan.start / OpenF1Grid.stepMs).rounded(.down) * OpenF1Grid.stepMs
         let count = max(1, Int(((plan.end - start) / OpenF1Grid.stepMs).rounded(.up)) + 1)
@@ -214,12 +217,12 @@ final class OpenF1Stream {
         let lo = k * OpenF1Grid.rowsPerSlot
         let hi = min(times.count, lo + OpenF1Grid.rowsPerSlot)
         let from = times[lo] - Self.marginMs, to = times[hi - 1] + Self.marginMs
-        let key = key, slots = slotOf, cars = nums.count, gridStart = times[lo], rows = hi - lo
+        let key = key, slots = slotOf, cars = nums.count, gridStart = times[lo], rows = hi - lo, settled = settled
         let id = kind.rawValue * 100_000 + k
         tasks[id] = Task { [weak self] in
             do {
                 let table = kind == .location ? "location" : "car_data"
-                let data = try await OpenF1.get(table, session: key, [OpenF1.from(from), OpenF1.to(to)])
+                let data = try await OpenF1.get(table, session: key, [OpenF1.from(from), OpenF1.to(to)], keep: settled)
                 let filled = await Task.detached(priority: .utility) { () -> Filled in
                     kind == .location
                         ? .location(OpenF1Grid.locations(data, slots: slots, cars: cars, gridStart: gridStart, rows: rows))

@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 // OpenF1's free API (api.openf1.org): every session since 2023, no account needed. Free use is
@@ -35,10 +36,22 @@ enum OpenF1 {
     static let limiter = Limiter()
 
     /// One table's rows as JSON. A 404 is OpenF1's "no results", returned as an empty array.
-    /// `filters` are raw query parts, e.g. "date%3E=2026-12-06T13:00:00".
-    static func get(_ table: String, session key: Int, _ filters: [String] = []) async throws -> Data {
+    /// `filters` are raw query parts, e.g. "date%3E=2026-12-06T13:00:00". A session that's over
+    /// doesn't change, so pass `keep` for one: the answer is kept on disk and read back next time.
+    static func get(_ table: String, session key: Int, _ filters: [String] = [], keep: Bool = false) async throws -> Data {
         let query = (["session_key=\(key)"] + filters).joined(separator: "&")
         guard let url = URL(string: "\(base)\(table)?\(query)") else { throw Failure.http(0) }
+        if keep, let kept = await DiskCache.shared.read(url.absoluteString) { return kept }
+        let data = try await fetch(url)
+        if keep { await DiskCache.shared.write(url.absoluteString, data) }
+        return data
+    }
+
+    /// Whether a session scheduled to end at `end` (epoch ms) is over and settled, so its answers
+    /// can be kept. Generous, for red flags and OpenF1 catching up.
+    static func isSettled(end: Double) -> Bool { end < Date().timeIntervalSince1970 * 1000 - 6 * 3_600_000 }
+
+    private static func fetch(_ url: URL) async throws -> Data {
         var wait: Double = 2
         for attempt in 0..<6 {
             try Task.checkCancellation()
@@ -189,6 +202,62 @@ actor Limiter {
             inFlight -= 1
         } else {
             waiters.removeFirst().resume()
+        }
+    }
+}
+
+/// OpenF1 answers for finished sessions, compressed in the app's Caches folder. Kept under
+/// `limit` by dropping the least recently read.
+actor DiskCache {
+    static let shared = DiskCache()
+    private let folder: URL?
+    private let limit = 600 << 20 // bytes
+    private var pruned = false
+
+    init() {
+        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
+        folder = caches?.appendingPathComponent("com.marcuslai.PitWall/openf1", isDirectory: true)
+        if let folder { try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
+    }
+
+    private func file(_ key: String) -> URL? {
+        let name = SHA256.hash(data: Data(key.utf8)).map { String(format: "%02x", $0) }.joined()
+        return folder?.appendingPathComponent(name)
+    }
+
+    func read(_ key: String) -> Data? {
+        guard let url = file(key), let packed = try? Data(contentsOf: url),
+              let data = try? (packed as NSData).decompressed(using: .lzfse) as Data
+        else { return nil }
+        // Mark it as recently used
+        try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: url.path)
+        return data
+    }
+
+    func write(_ key: String, _ data: Data) {
+        guard let url = file(key), let packed = try? (data as NSData).compressed(using: .lzfse) as Data else { return }
+        try? packed.write(to: url, options: .atomic)
+        if !pruned {
+            pruned = true
+            prune()
+        }
+    }
+
+    /// Drop the least recently used answers until the folder is under the limit
+    private func prune() {
+        guard let folder else { return }
+        let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey]
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: keys)) ?? []
+        var entries = files.compactMap { url -> (URL, Date, Int)? in
+            guard let v = try? url.resourceValues(forKeys: Set(keys)) else { return nil }
+            return (url, v.contentModificationDate ?? .distantPast, v.fileSize ?? 0)
+        }
+        var total = entries.reduce(0) { $0 + $1.2 }
+        guard total > limit else { return }
+        entries.sort { $0.1 < $1.1 }
+        for (url, _, size) in entries where total > limit {
+            try? FileManager.default.removeItem(at: url)
+            total -= size
         }
     }
 }

@@ -36,13 +36,14 @@ enum OpenF1Timing {
                 jobs.append(("intervals0", "intervals", [], 9))
             }
         }
+        let settled = session.end.map { OpenF1.isSettled(end: $0.timeIntervalSince1970 * 1000) } ?? false
         let total = jobs.reduce(0) { $0 + $1.weight }
         var data: [String: Data] = [:]
         var done = 0.0
         progress(0.02)
         try await withThrowingTaskGroup(of: (String, Data, Double).self) { group in
             for job in jobs {
-                group.addTask { (job.name, try await OpenF1.get(job.table, session: key, job.filters), job.weight) }
+                group.addTask { (job.name, try await OpenF1.get(job.table, session: key, job.filters, keep: settled), job.weight) }
             }
             for try await (name, d, w) in group {
                 data[name] = d

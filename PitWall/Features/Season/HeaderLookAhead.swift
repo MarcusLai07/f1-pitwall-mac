@@ -21,8 +21,8 @@ struct NextSessionTitle: View {
                 .background(next.live ? Theme.red : SeasonStyle.sky500.opacity(0.2), in: RoundedRectangle(cornerRadius: 4))
                 .help(next.live ? "On now by the schedule; F1's feed hasn't started it yet" : "The next session on the calendar")
             VStack(alignment: .leading, spacing: 0) {
-                Text(next.meeting.name).font(.f1(size: 13, weight: .semibold)).lineLimit(1)
-                Text(next.session.name).font(.f1(size: 11)).foregroundStyle(Theme.muted).lineLimit(1)
+                Text(next.meeting.name).font(.f1(size: 14, weight: .bold)).lineLimit(1)
+                Text(next.session.name).font(.f1(size: 11, weight: .semibold)).foregroundStyle(Theme.muted).lineLimit(1)
             }
         }
     }
@@ -83,23 +83,15 @@ struct NextSessionClock: View {
     }
 }
 
-/// A header field like the session clock's, with an optional time zone beside the label
+/// A header field like the session clock's (TopBar's HeaderField)
 private struct LookAheadField: View {
     let label: String
     var zone: String?
     let value: String
-    var accent: Color = .primary
+    var accent: Color = Theme.text
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 4) {
-                Text(label.uppercased()).tracking(0.5).foregroundStyle(Theme.dim)
-                if let zone { Text(zone).foregroundStyle(Theme.faint) }
-            }
-            .font(.f1(size: 9, weight: .semibold))
-            Text(value).font(.timing(14, weight: .semibold)).foregroundStyle(accent)
-        }
-        .fixedSize() // in a narrow window the title gives way, not the clocks
+        HeaderField(label: label, zone: zone, value: value, accent: accent)
     }
 }
 
@@ -112,18 +104,18 @@ struct SeasonButtons: View {
     var body: some View {
         HStack(spacing: 6) {
             Button { calendar.toggle() } label: {
-                Image(systemName: "calendar").font(.system(size: 12, weight: .semibold))
+                Image(systemName: "calendar")
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(IconButtonStyle(active: calendar))
             .help("Calendar: the season at a glance")
             .popover(isPresented: $calendar, arrowEdge: .bottom) {
                 CalendarPanel(account: store.account)
             }
 
             Button { championship.toggle() } label: {
-                Image(systemName: "trophy").font(.system(size: 12, weight: .semibold))
+                Image(systemName: "trophy")
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(IconButtonStyle(active: championship))
             .help("Championship: standings, the title race, teams and drivers")
             .popover(isPresented: $championship, arrowEdge: .bottom) {
                 ChampionshipPanel(account: store.account)

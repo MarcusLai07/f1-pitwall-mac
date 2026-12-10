@@ -6,48 +6,66 @@ import SwiftUI
 struct TopBar: View {
     let store: PitwallStore
     @Binding var showSessions: Bool
+    static let height: CGFloat = 44
 
     var body: some View {
         let next = store.isBetweenSessions ? SeasonSchedule.shared.next : nil
-        HStack(spacing: 18) {
+        HStack(spacing: 16) {
             HStack(spacing: 7) {
-                RoundedRectangle(cornerRadius: 1.5).fill(Theme.red).frame(width: 4, height: 16)
-                Text("PIT WALL").font(.f1(size: 13, weight: .heavy)).tracking(1)
+                RoundedRectangle(cornerRadius: 1.5)
+                    .fill(LinearGradient(colors: [Color(hex: "ff2a1f"), Theme.red], startPoint: .top, endPoint: .bottom))
+                    .frame(width: 4, height: 18)
+                    .skewed()
+                Text("PIT WALL").font(.f1(size: 13.5, weight: .black)).tracking(1.6)
             }
+            .fixedSize()
 
-            if let next { NextSessionTitle(next: next) } else { sessionTitle }
+            Group {
+                if let next { NextSessionTitle(next: next) } else { sessionTitle }
+            }
+            .transition(.opacity)
+            .layoutPriority(1)
 
             Spacer(minLength: 8)
 
             if let next {
                 NextSessionClock(next: next)
-                Spacer(minLength: 8)
             } else if store.source != .none {
                 SessionClock(store: store)
-                Spacer(minLength: 8)
+                    .transition(.opacity)
             }
-            if store.source != .none {
-                WeatherStrip(weather: store.header.weather)
+
+            Spacer(minLength: 8)
+
+            if store.source != .none, let weather = store.header.weather {
+                WeatherCard(weather: weather)
+                    .transition(.opacity)
             }
 
             SourceChip(store: store)
 
-            SeasonButtons(store: store)
-
-            Button {
-                showSessions = true
-            } label: {
-                Label("Sessions", systemImage: "list.bullet.rectangle")
-                    .font(.f1(size: 12, weight: .semibold))
+            HStack(spacing: 6) {
+                SeasonButtons(store: store)
+                Button {
+                    showSessions = true
+                } label: {
+                    Label("Sessions", systemImage: "list.bullet.rectangle.portrait")
+                        .labelStyle(.titleAndIcon)
+                }
+                .buttonStyle(PillButtonStyle())
+                .keyboardShortcut("o", modifiers: .command)
+                .help("Pick a session to replay, or follow live (⌘O)")
             }
-            .buttonStyle(.bordered)
-            .keyboardShortcut("o", modifiers: .command)
         }
         .padding(.leading, 80) // the window's traffic lights sit over the bar
-        .padding(.trailing, 12)
-        .frame(height: 38)
-        .background(Theme.panel)
-        .overlay(alignment: .bottom) { Rectangle().fill(Theme.border).frame(height: 1) }
+        .padding(.trailing, 10)
+        .frame(height: Self.height)
+        .background(
+            LinearGradient(colors: [Color(hex: "151518"), Color(hex: "0f0f11")], startPoint: .top, endPoint: .bottom)
+        )
+        .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1) }
+        .animation(Theme.fade, value: store.source)
+        .animation(Theme.fade, value: next?.session.name)
         .task { SeasonSchedule.shared.start(account: store.account) }
     }
 
@@ -55,79 +73,172 @@ struct TopBar: View {
         let meeting = store.header.meeting ?? store.session?.meetingName
         let name = store.header.name ?? store.session?.name
         if let meeting {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(meeting).font(.f1(size: 13, weight: .semibold)).lineLimit(1)
-                if let name { Text(name).font(.f1(size: 11)).foregroundStyle(Theme.muted).lineLimit(1) }
+            HStack(spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(meeting).font(.f1(size: 15, weight: .bold)).lineLimit(1)
+                    if let name {
+                        Text("·").foregroundStyle(Theme.faint)
+                        Text(name).font(.f1(size: 15, weight: .semibold)).foregroundStyle(Theme.muted).lineLimit(1)
+                    }
+                }
+                .truncationMode(.tail)
+                TrackStatusPill(code: store.header.trackStatus)
             }
         }
     }
 }
 
-/// Time remaining (and laps in races), the track status, and the track's and your clocks.
-/// Ticks once a second.
+private extension View {
+    /// The logo's red bar leans forward, like F1's
+    func skewed() -> some View {
+        transformEffect(CGAffineTransform(a: 1, b: 0, c: -0.22, d: 1, tx: 2, ty: 0))
+    }
+}
+
+/// Track clear, yellow, safety car, red: solid like the extension's, and it pops when it changes
+private struct TrackStatusPill: View {
+    let code: String?
+
+    var body: some View {
+        ZStack {
+            if let status = Theme.trackStatus(code) {
+                Text(status.label.uppercased())
+                    .font(.f1(size: 11, weight: .black))
+                    .tracking(0.9)
+                    .foregroundStyle(Color.black.opacity(0.88))
+                    .padding(.horizontal, 8)
+                    .frame(height: 22)
+                    .background(
+                        LinearGradient(colors: [status.color, status.color.opacity(0.82)], startPoint: .top, endPoint: .bottom),
+                        in: RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    )
+                    .shadow(color: status.color.opacity(code == "1" ? 0 : 0.45), radius: 8)
+                    .fixedSize()
+                    .id(code)
+                    .transition(.asymmetric(insertion: .scale(scale: 1.25).combined(with: .opacity), removal: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.38, dampingFraction: 0.6), value: code)
+    }
+}
+
+/// Time remaining (and laps in races), and the track's and your clocks. Ticks once a second,
+/// and each digit rolls as it changes.
 private struct SessionClock: View {
     let store: PitwallStore
+
+    private static let zone: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "zzz"
+        return f
+    }()
 
     var body: some View {
         let h = store.header
         TimelineView(.periodic(from: .now, by: 1)) { _ in
             let now = store.trackNow()
             let offset = Format.gmtOffset(h.gmtOffset ?? store.session?.gmtOffset)
-            HStack(spacing: 18) {
-                if let clock = h.clock {
-                    Field(label: "Remaining", value: Format.duration(clock.remaining(at: now)))
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 20) {
+                    remaining(h, now)
+                    HeaderField(label: "Track time", zone: NextSessionClock.utcLabel(offset), value: Format.trackClock(now, offset: offset))
+                    HeaderField(label: "Your time", zone: Self.zone.string(from: Date()), value: Format.localClock(now), accent: Color(hex: "bae6fd"))
                 }
-                if let lap = h.lap, let total = h.totalLaps {
-                    Field(label: "Lap", value: "\(lap) / \(total)")
+                HStack(spacing: 20) {
+                    remaining(h, now)
+                    HeaderField(label: "Track time", value: Format.trackClock(now, offset: offset))
                 }
-                if let status = Theme.trackStatus(h.trackStatus) {
-                    Text(status.label.uppercased())
-                        .font(.f1(size: 10.5, weight: .bold))
-                        .tracking(0.6)
-                        .foregroundStyle(status.color)
-                        .padding(.horizontal, 7).padding(.vertical, 3)
-                        .background(status.color.opacity(0.14), in: RoundedRectangle(cornerRadius: 4))
-                }
-                Field(label: "Track time", value: Format.trackClock(now, offset: offset))
-                Field(label: "Your time", value: Format.localClock(now))
+                remaining(h, now)
+            }
+        }
+    }
+
+    @ViewBuilder private func remaining(_ h: HeaderSnapshot, _ now: Double) -> some View {
+        HStack(spacing: 20) {
+            if let clock = h.clock {
+                HeaderField(label: "Remaining", value: Format.duration(clock.remaining(at: now)))
+            }
+            if let lap = h.lap, let total = h.totalLaps {
+                HeaderField(label: "Lap", value: "\(lap)", suffix: " / \(total)", rolls: true)
             }
         }
     }
 }
 
-private struct Field: View {
+/// A caps label over a bold value whose digits roll when it changes
+struct HeaderField: View {
     let label: String
+    var zone: String?
     let value: String
+    var suffix: String?
+    var accent: Color = Theme.text
+    /// Roll the digits when the value changes. Only for values that change now and then: a
+    /// clock rolling every second would keep the window redrawing.
+    var rolls = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(label.uppercased()).font(.f1(size: 9, weight: .semibold)).tracking(0.5).foregroundStyle(Theme.dim)
-            Text(value).font(.timing(14, weight: .semibold))
+        VStack(alignment: .leading, spacing: -1) {
+            HStack(spacing: 4) {
+                Text(label.uppercased()).tracking(0.9).foregroundStyle(Theme.dim)
+                if let zone { Text(zone).foregroundStyle(Theme.faint) }
+            }
+            .font(.caps(9))
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text(value)
+                    .font(.timing(15.5, weight: .bold))
+                    .foregroundStyle(accent)
+                    .contentTransition(.numericText())
+                    .animation(rolls ? Theme.snappy : nil, value: value)
+                if let suffix {
+                    Text(suffix).font(.timing(12, weight: .semibold)).foregroundStyle(Theme.dim)
+                }
+            }
         }
+        .fixedSize() // in a narrow window the title gives way, not the clocks
     }
 }
 
-private struct WeatherStrip: View {
-    let weather: WeatherSnapshot?
+/// Track and air temperature, humidity, wind and rain, in one card like the extension's
+private struct WeatherCard: View {
+    let weather: WeatherSnapshot
 
     var body: some View {
-        if let w = weather {
-            HStack(spacing: 10) {
-                if let air = w.air { item("thermometer.medium", "\(Int(air.rounded()))°") }
-                if let track = w.track { item("road.lanes", "\(Int(track.rounded()))°") }
-                if let wind = w.wind { item("wind", String(format: "%.1f m/s", wind)) }
-                if w.rain { item("cloud.rain.fill", "Rain") }
-            }
-            .font(.timing(12))
-            .foregroundStyle(Theme.muted)
-            .help("Air · track temperature, wind")
+        let w = weather
+        ViewThatFits(in: .horizontal) {
+            card(full: true)
+            card(full: false)
+            EmptyView()
         }
+        .help("Track and air temperature, humidity, wind and rain")
+        .animation(Theme.snappy, value: w)
     }
 
-    private func item(_ symbol: String, _ text: String) -> some View {
-        HStack(spacing: 3) {
-            Image(systemName: symbol).font(.system(size: 11))
-            Text(text)
+    private func card(full: Bool) -> some View {
+        let w = weather
+        return HStack(spacing: 14) {
+            if let track = w.track { item("Track", String(format: "%.1f°", track), Color(hex: "fdba74")) }
+            if let air = w.air { item("Air", String(format: "%.1f°", air), Color(hex: "7dd3fc")) }
+            if full, let humidity = w.humidity { item("Humidity", String(format: "%.0f%%", humidity), Theme.text) }
+            if let wind = w.wind { item("Wind", String(format: "%.1f", wind), Theme.text, unit: "m/s") }
+            if full || w.rain { item("Rain", w.rain ? "Yes" : "No", w.rain ? Color(hex: "60a5fa") : Theme.text) }
+        }
+        .padding(.horizontal, 11)
+        .frame(height: 34)
+        .background(Theme.secondary.opacity(0.45), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Theme.line, lineWidth: 1))
+        .fixedSize()
+    }
+
+    private func item(_ label: String, _ value: String, _ color: Color, unit: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: -2) {
+            Text(label.uppercased()).font(.caps(8.5)).tracking(0.8).foregroundStyle(Theme.dim)
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text(value)
+                    .font(.timing(13.5, weight: .bold))
+                    .foregroundStyle(color)
+                    .contentTransition(.numericText())
+                if let unit { Text(unit).font(.f1(size: 9.5, weight: .semibold)).foregroundStyle(Theme.dim) }
+            }
         }
     }
 }
@@ -136,17 +247,26 @@ private struct WeatherStrip: View {
 private struct SourceChip: View {
     let store: PitwallStore
     @State private var open = false
+    @State private var hover = false
 
     var body: some View {
         Button { open.toggle() } label: {
-            HStack(spacing: 6) {
-                Circle().fill(dotColor).frame(width: 7, height: 7)
-                Text(label).font(.f1(size: 11.5, weight: .medium)).lineLimit(1)
+            HStack(spacing: 5) {
+                PulseDot(color: dotColor, size: 7, pulsing: pulsing).frame(width: 14, height: 14)
+                Text(label)
+                    .font(.f1(size: 11.5, weight: .bold))
+                    .lineLimit(1)
+                    .contentTransition(.interpolate)
             }
-            .padding(.horizontal, 9).padding(.vertical, 4)
-            .background(Theme.secondary, in: Capsule())
+            .padding(.leading, 6).padding(.trailing, 11)
+            .frame(height: 28)
+            .background(Theme.secondary.opacity(hover ? 0.95 : 0.6), in: Capsule())
+            .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
+            .animation(Theme.fade, value: label)
+            .animation(.easeOut(duration: 0.12), value: hover)
         }
         .buttonStyle(.plain)
+        .onHover { hover = $0 }
         .popover(isPresented: $open, arrowEdge: .bottom) { details.padding(14).frame(width: 300) }
     }
 
@@ -167,6 +287,15 @@ private struct SourceChip: View {
             if let p = store.replay?.loadProgress { return "Loading · \(Int(p * 100))%" }
             guard store.status != .error, let r = store.replay else { return "Replay · error" }
             return (["Replay", r.origin] + [r.note].compactMap { $0 }).joined(separator: " · ")
+        }
+    }
+
+    /// Live, connecting and loading breathe; a replay that's ready holds still
+    private var pulsing: Bool {
+        switch store.status {
+        case .connected: store.source == .live
+        case .connecting, .loading, .waiting: true
+        default: store.replay?.loadProgress != nil || store.replay?.note != nil
         }
     }
 

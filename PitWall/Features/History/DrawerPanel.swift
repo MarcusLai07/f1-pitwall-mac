@@ -168,7 +168,8 @@ private struct TabLabel: View {
             if isOpen {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(brief ? Theme.gold.opacity(0.16) : Theme.secondary.opacity(expanded ? 1 : 0.55))
-                    .matchedGeometryEffect(id: "pill", in: pill)
+                    // Each layout ViewThatFits tries has its own pill, or the two would chase each other
+                    .matchedGeometryEffect(id: compact ? "compact" : "full", in: pill)
             } else if hover {
                 RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.hover)
             }

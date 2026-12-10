@@ -24,7 +24,8 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TopBar(store: store, showSessions: $showSessions)
+            Isolated("header") { TopBar(store: store, showSessions: $showSessions) }
+                .frame(height: TopBar.height)
 
             BoardSplit(direction: .horizontal, fraction: $columnsSplit, defaultFraction: 0.44, minFirst: 360, minSecond: 480, maxFirst: 1000) {
                 leftColumn
@@ -35,7 +36,8 @@ struct ContentView: View {
             .background(Theme.background)
 
             if store.source == .replay {
-                ReplayBar(store: store)
+                Isolated("bar") { ReplayBar(store: store) }
+                    .frame(height: 50)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
@@ -74,13 +76,15 @@ struct ContentView: View {
             showSecond: showDrawer, minFirst: 220, minSecond: 150,
             secondFixed: drawerExpanded ? nil : DrawerPanel.barHeight
         ) {
-            TimingTower(store: store)
-                // New race control messages pop up over the tower's foot, above the drawer
-                .overlay(alignment: .bottomLeading) {
-                    RaceControlToasts(store: store).padding(10)
-                }
+            Isolated("tower") {
+                TimingTower(store: store)
+                    // New race control messages pop up over the tower's foot, above the drawer
+                    .overlay(alignment: .bottomLeading) {
+                        RaceControlToasts(store: store).padding(10)
+                    }
+            }
         } second: {
-            DrawerPanel(store: store)
+            Isolated("drawer") { DrawerPanel(store: store) }
         }
     }
 
@@ -90,25 +94,27 @@ struct ContentView: View {
             direction: .vertical, fraction: $rightSplit, defaultFraction: 0.58,
             showSecond: showTelemetry || showSectors || showRadio, minFirst: 220, minSecond: 200
         ) {
-            Panel {
-                TrackMapView(store: store)
-                    .overlay(alignment: .top) { MapBannerView(store: store) }
-                    .animation(.easeOut(duration: 0.25), value: store.banners.current)
+            Isolated {
+                Panel {
+                    TrackMapView(store: store)
+                        .overlay(alignment: .top) { MapBannerView(store: store) }
+                        .animation(.easeOut(duration: 0.25), value: store.banners.current)
+                }
             }
         } second: {
             BoardSplit(
                 direction: .horizontal, fraction: $lowerSplit, defaultFraction: 0.6,
                 showFirst: showTelemetry, showSecond: showSectors || showRadio, minFirst: 260, minSecond: 230
             ) {
-                TelemetryPanel(store: store)
+                Isolated { TelemetryPanel(store: store) }
             } second: {
                 BoardSplit(
                     direction: .vertical, fraction: $sideSplit, defaultFraction: 0.42,
                     showFirst: showSectors, showSecond: showRadio, minFirst: 110, minSecond: 110
                 ) {
-                    SectorLeaderboard(store: store)
+                    Isolated { SectorLeaderboard(store: store) }
                 } second: {
-                    TeamRadioPanel(store: store)
+                    Isolated { TeamRadioPanel(store: store) }
                 }
             }
         }
@@ -157,38 +163,44 @@ private struct StartCard: View {
     @Binding var showSessions: Bool
 
     var body: some View {
-        VStack(spacing: 14) {
-            HStack(spacing: 8) {
-                RoundedRectangle(cornerRadius: 2).fill(Theme.red).frame(width: 5, height: 24)
-                Text("PIT WALL").font(.f1(size: 24, weight: .heavy)).tracking(1.5)
+        VStack(spacing: 18) {
+            HStack(spacing: 10) {
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(LinearGradient(colors: [Color(hex: "ff2a1f"), Theme.red], startPoint: .top, endPoint: .bottom))
+                    .frame(width: 7, height: 30)
+                    .transformEffect(CGAffineTransform(a: 1, b: 0, c: -0.22, d: 1, tx: 3, ty: 0))
+                Text("PIT WALL").font(.f1(size: 30, weight: .black)).tracking(3)
             }
             Text("F1 live timing, track map and telemetry")
-                .font(.f1(size: 13)).foregroundStyle(Theme.muted)
+                .font(.f1(size: 14, weight: .semibold)).foregroundStyle(Theme.muted)
             HStack(spacing: 10) {
                 Button {
                     store.startLive()
                 } label: {
-                    Label("Follow live", systemImage: "dot.radiowaves.left.and.right").padding(.horizontal, 6)
+                    Label("Follow live", systemImage: "dot.radiowaves.left.and.right")
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.red)
+                .buttonStyle(PillButtonStyle(prominent: true, height: 36))
                 Button {
                     showSessions = true
                 } label: {
-                    Label("Replay a session…", systemImage: "play.rectangle").padding(.horizontal, 6)
+                    Label("Replay a session…", systemImage: "play.rectangle")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(PillButtonStyle(height: 36))
             }
-            .controlSize(.large)
+            .padding(.top, 4)
             if !store.account.isSignedIn {
                 Text("Replays work without an account, from OpenF1. Sign in to F1 TV (in Sessions) for cars and telemetry live.")
                     .font(.f1(size: 11.5)).foregroundStyle(Theme.dim)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 380)
             }
         }
-        .padding(28)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.border))
-        .shadow(color: .black.opacity(0.5), radius: 30)
+        .padding(.horizontal, 40)
+        .padding(.vertical, 32)
+        .background(PanelBackground().opacity(0.92).clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous)))
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
+        .shadow(color: .black.opacity(0.6), radius: 40, y: 10)
     }
 }
 

@@ -2,6 +2,8 @@ import SwiftUI
 
 /// The timing tower: one row per car in running order. Click a row to pick the driver for
 /// telemetry and the map. Columns drop out as the panel narrows, like the extension's.
+/// Rows glide to their new places when the order changes, a finished lap lights its time up
+/// for a moment, and times roll from one value to the next.
 struct TimingTower: View {
     let store: PitwallStore
 
@@ -11,17 +13,20 @@ struct TimingTower: View {
         let part = store.timing.part
         let zones = kind == .qualifying ? TimingModel.qualifyingZones(part: part, drivers: rows.count) : nil
 
-        Panel(kind == .qualifying && part > 0 ? "Timing · Q\(part)" : "Timing") {
+        Panel {
             GeometryReader { geo in
                 let cols = Columns(width: geo.size.width, isRace: kind == .race)
                 if rows.isEmpty {
-                    Text(store.source == .none ? "No session" : "Waiting for timing data")
-                        .font(.f1(size: 13))
-                        .foregroundStyle(Theme.muted)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    HStack(spacing: 8) {
+                        if store.source != .none { PulseDot(color: Theme.amber, size: 6) }
+                        Text(store.source == .none ? "No session" : "Waiting for timing data")
+                            .font(.f1(size: 13, weight: .semibold))
+                            .foregroundStyle(Theme.muted)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     VStack(spacing: 0) {
-                        TowerHeader(cols: cols)
+                        TowerHeader(cols: cols, part: kind == .qualifying ? part : 0)
                         ScrollView(.vertical) {
                             LazyVStack(spacing: 0) {
                                 ForEach(rows) { row in
@@ -35,9 +40,13 @@ struct TimingTower: View {
                                     )
                                     .equatable()
                                     .contentShape(Rectangle())
-                                    .onTapGesture { store.toggleSelected(row.num) }
+                                    .onTapGesture {
+                                        withAnimation(Theme.snappy) { store.toggleSelected(row.num) }
+                                    }
                                 }
                             }
+                            .padding(.vertical, 3)
+                            .animation(Theme.glide, value: rows.map(\.num))
                         }
                         .scrollIndicators(.never)
                     }
@@ -50,11 +59,11 @@ struct TimingTower: View {
 
 /// Which columns fit, in priority order (src/widgets/TimingTower.tsx columnsFor)
 struct Columns: Equatable {
-    static let driver: CGFloat = 104, gap: CGFloat = 70, interval: CGFloat = 66, last: CGFloat = 80, best: CGFloat = 80, tyre: CGFloat = 56, pits: CGFloat = 34, sector: CGFloat = 64
+    static let driver: CGFloat = 112, gap: CGFloat = 72, interval: CGFloat = 68, last: CGFloat = 80, best: CGFloat = 80, tyre: CGFloat = 58, pits: CGFloat = 34, sector: CGFloat = 66
     var gap = false, interval = false, pits = false, sectors = false
 
     init(width: CGFloat, isRace: Bool) {
-        var used: CGFloat = 16 + Self.driver + Self.last + Self.best + Self.tyre
+        var used: CGFloat = 20 + Self.driver + Self.last + Self.best + Self.tyre
         func fits(_ px: CGFloat) -> Bool {
             guard width >= used + px else { return false }
             used += px
@@ -69,26 +78,39 @@ struct Columns: Equatable {
 
 private struct TowerHeader: View {
     let cols: Columns
+    let part: Int
 
     var body: some View {
         HStack(spacing: 0) {
-            Text("Driver").frame(width: Columns.driver, alignment: .leading).padding(.leading, 4)
+            HStack(spacing: 6) {
+                Text("Driver")
+                if part > 0 {
+                    Text("Q\(part)")
+                        .font(.f1(size: 9.5, weight: .black))
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 5)
+                        .background(Theme.gold, in: RoundedRectangle(cornerRadius: 3))
+                }
+            }
+            .frame(width: Columns.driver, alignment: .leading).padding(.leading, 4)
             if cols.interval { Text("Int").frame(width: Columns.interval, alignment: .trailing) }
             if cols.gap { Text("Gap").frame(width: Columns.gap, alignment: .trailing) }
             Text("Last").frame(width: Columns.last, alignment: .trailing)
             Text("Best").frame(width: Columns.best, alignment: .trailing)
-            Text("Tyre").frame(width: Columns.tyre, alignment: .leading).padding(.leading, 10)
+            Text("Tyre").frame(width: Columns.tyre, alignment: .leading).padding(.leading, 12)
             if cols.pits { Text("Pit").frame(width: Columns.pits, alignment: .center) }
             if cols.sectors {
-                ForEach(["S1", "S2", "S3"], id: \.self) { Text($0).frame(width: Columns.sector, alignment: .leading).padding(.leading, 8) }
+                ForEach(["S1", "S2", "S3"], id: \.self) { Text($0).frame(width: Columns.sector, alignment: .leading).padding(.leading, 10) }
             }
             Spacer(minLength: 0)
         }
-        .font(.f1(size: 10.5, weight: .semibold))
-        .foregroundStyle(Theme.muted)
-        .padding(.horizontal, 8)
-        .frame(height: 22)
-        .background(Theme.secondary.opacity(0.6))
+        .textCase(.uppercase)
+        .font(.f1(size: 10, weight: .bold))
+        .tracking(1)
+        .foregroundStyle(Theme.dim)
+        .padding(.horizontal, 10)
+        .frame(height: 30)
+        .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1) }
     }
 }
 
@@ -100,71 +122,154 @@ private struct TowerRow: View, Equatable {
     let inDropZone: Bool
     let eliminated: Bool
 
+    @State private var hover = false
+
+    static func == (a: Self, b: Self) -> Bool {
+        a.row == b.row && a.cols == b.cols && a.isRace == b.isRace && a.selected == b.selected
+            && a.inDropZone == b.inDropZone && a.eliminated == b.eliminated
+    }
+
     var body: some View {
         HStack(spacing: 0) {
-            // Position, team bar, TLA
-            HStack(spacing: 6) {
-                Text("\(row.position)")
-                    .font(.timing(13, weight: .bold))
-                    .frame(width: 20, alignment: .trailing)
-                    .foregroundStyle(eliminated ? Theme.dim : .white)
-                RoundedRectangle(cornerRadius: 1.5)
-                    .fill(Color(hex: row.colorHex))
-                    .frame(width: 4, height: 18)
-                Text(row.tla)
-                    .font(.f1(size: 13, weight: .bold))
-                    .foregroundStyle(eliminated ? Theme.dim : .white)
-                if isRace, let grid = row.grid, grid > 0, row.status == .run {
-                    let gained = grid - row.position
-                    if gained != 0 {
-                        Text(gained > 0 ? "▲\(gained)" : "▼\(-gained)")
-                            .font(.f1(size: 9, weight: .bold))
-                            .foregroundStyle(gained > 0 ? Theme.green : Color(hex: "ef4444"))
-                            .help("Started P\(grid)")
-                    }
+            driverCell.frame(width: Columns.driver, alignment: .leading)
+
+            if cols.interval {
+                intervalCell.frame(width: Columns.interval, alignment: .trailing)
+            }
+            if cols.gap {
+                if row.position == 1 && isRace {
+                    Text("LEADER").font(.f1(size: 10, weight: .bold)).tracking(0.8).foregroundStyle(Theme.dim)
+                        .padding(.trailing, 8).frame(width: Columns.gap, alignment: .trailing)
+                } else {
+                    timeText(row.gap, color: Theme.muted).frame(width: Columns.gap, alignment: .trailing)
                 }
             }
-            .frame(width: Columns.driver, alignment: .leading)
-
-            if cols.interval { timeText(statusOr(row.interval), color: row.catching ? Theme.green : .white).frame(width: Columns.interval, alignment: .trailing) }
-            if cols.gap { timeText(row.position == 1 && isRace ? "Leader" : row.gap, color: Theme.muted).frame(width: Columns.gap, alignment: .trailing) }
-            timeText(row.lastLap.value, color: cellColor(row.lastLap, plain: .white)).frame(width: Columns.last, alignment: .trailing)
-            timeText(row.bestLap.value, color: row.bestLap.ob ? Theme.purple : Theme.muted).frame(width: Columns.best, alignment: .trailing)
-            TyreHistoryButton(row: row) { tyre }.frame(width: Columns.tyre, alignment: .leading).padding(.leading, 10)
+            timeText(row.lastLap.value, color: cellColor(row.lastLap, plain: Theme.text), weight: .bold, rolls: true)
+                // A finished lap lights the time up for a moment
+                .background {
+                    FlashBackground(color: cellColor(row.lastLap, plain: .white), count: row.laps)
+                        .padding(.vertical, -3).padding(.leading, -6).padding(.trailing, 2)
+                }
+                .frame(width: Columns.last, alignment: .trailing)
+            timeText(row.bestLap.value, color: row.bestLap.ob ? Theme.purple : Theme.muted, rolls: true)
+                .frame(width: Columns.best, alignment: .trailing)
+            TyreHistoryButton(row: row) { tyre }
+                .frame(width: Columns.tyre, alignment: .leading)
+                .padding(.leading, 12)
             if cols.pits {
                 Text(row.pitStops > 0 ? "\(row.pitStops)" : "")
-                    .font(.timing(12))
+                    .font(.timing(12.5))
                     .foregroundStyle(Theme.muted)
+                    .contentTransition(.numericText(value: Double(row.pitStops)))
+                    .animation(Theme.snappy, value: row.pitStops)
                     .frame(width: Columns.pits)
             }
             if cols.sectors {
                 ForEach(0..<3, id: \.self) { i in
-                    sector(row.sectors[i]).frame(width: Columns.sector, alignment: .leading).padding(.leading, 8)
+                    sector(row.sectors[i]).frame(width: Columns.sector, alignment: .leading).padding(.leading, 10)
                 }
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 8)
-        .frame(height: 30)
-        .background(background)
-        .overlay(alignment: .bottom) { Rectangle().fill(Theme.border.opacity(0.5)).frame(height: 0.5) }
-        .opacity(row.status == .out ? 0.5 : 1)
+        .padding(.horizontal, 10)
+        .frame(height: 32)
+        .background { background }
+        .overlay(alignment: .bottom) {
+            if !selected { Rectangle().fill(Theme.line.opacity(0.6)).frame(height: 1).padding(.horizontal, 10) }
+        }
+        .opacity(row.status == .out ? 0.45 : eliminated ? 0.6 : 1)
+        .onHover { hover = $0 }
+        .animation(.easeOut(duration: 0.12), value: hover)
     }
 
-    private var background: Color {
-        if selected { return Color(hex: row.colorHex).opacity(0.22) }
-        if inDropZone { return Color(hex: "ef4444").opacity(0.07) }
-        return .clear
+    @ViewBuilder private var background: some View {
+        if selected {
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(LinearGradient(colors: [Color(hex: row.colorHex).opacity(0.22), Color(hex: row.colorHex).opacity(0.05)], startPoint: .leading, endPoint: .trailing))
+                .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(Color.white.opacity(0.55), lineWidth: 1))
+                .padding(.horizontal, 4).padding(.vertical, 1)
+                .transition(.opacity)
+        } else if inDropZone {
+            Theme.danger.opacity(0.08)
+        } else if hover {
+            Theme.hover
+        }
+    }
+
+    /// Position box, team badge, places gained
+    private var driverCell: some View {
+        HStack(spacing: 6) {
+            Text("\(row.position)")
+                .font(.f1(size: 12.5, weight: .black))
+                .foregroundStyle(positionInk)
+                .contentTransition(.numericText(value: Double(row.position)))
+                .animation(Theme.snappy, value: row.position)
+                .frame(width: 24, height: 22)
+                .background(positionFill, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+            Text(row.tla)
+                .font(.f1(size: 13, weight: .bold))
+                .tracking(0.4)
+                .foregroundStyle(Theme.isLight(row.colorHex) ? .black : .white)
+                .frame(width: 46, height: 22)
+                .background(
+                    LinearGradient(colors: [Color(hex: row.colorHex), Color(hex: row.colorHex).opacity(0.78)], startPoint: .top, endPoint: .bottom),
+                    in: RoundedRectangle(cornerRadius: 5, style: .continuous)
+                )
+                .saturation(eliminated ? 0.3 : 1)
+            if isRace, let grid = row.grid, grid > 0, row.status == .run {
+                let gained = grid - row.position
+                if gained != 0 {
+                    HStack(spacing: 1) {
+                        Image(systemName: gained > 0 ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill").font(.system(size: 6))
+                        Text("\(abs(gained))").font(.f1(size: 10, weight: .bold))
+                    }
+                    .foregroundStyle(gained > 0 ? Theme.green : Theme.danger)
+                    .help("Started P\(grid)")
+                    .transition(.opacity)
+                }
+            }
+        }
+    }
+
+    private var positionFill: Color {
+        switch row.position {
+        case 1: Theme.gold
+        case 2: Color(hex: "d4d4d8")
+        case 3: Color(hex: "d97706")
+        default: Theme.secondary
+        }
+    }
+
+    private var positionInk: Color {
+        row.position <= 3 ? .black : eliminated ? Theme.dim : .white
     }
 
     /// In the pit or out of the session, the interval column says so instead
-    private func statusOr(_ value: String) -> String {
+    @ViewBuilder private var intervalCell: some View {
         switch row.status {
-        case .pit: "PIT"
+        case .pit, .pitOut, .out, .stopped:
+            Text(statusLabel)
+                .font(.f1(size: 10, weight: .black))
+                .tracking(0.5)
+                .foregroundStyle(row.status == .pit ? .black : Theme.text)
+                .padding(.horizontal, 6)
+                .frame(height: 18)
+                .background(row.status == .pit ? Theme.amber : row.status == .pitOut ? Theme.secondary : Theme.danger.opacity(0.75),
+                            in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .padding(.trailing, 8)
+                .transition(.scale(scale: 0.7).combined(with: .opacity))
+        case .knockedOut, .run:
+            timeText(row.interval, color: row.catching ? Theme.green : Theme.text)
+        }
+    }
+
+    private var statusLabel: String {
+        switch row.status {
+        case .pit: "IN PIT"
         case .pitOut: "OUT LAP"
         case .out: "OUT"
         case .stopped: "STOP"
-        case .knockedOut, .run: value
+        case .knockedOut, .run: ""
         }
     }
 
@@ -172,42 +277,66 @@ private struct TowerRow: View, Equatable {
         c.ob ? Theme.purple : c.pb ? Theme.green : plain
     }
 
-    private func timeText(_ s: String, color: Color) -> some View {
-        Text(s)
-            .font(.timing(12.5))
+    /// Lap times roll to their new value. Gaps change every second or two for every car, so they
+    /// just change: rolling them would keep the tower animating, and redrawing, all the time.
+    @ViewBuilder private func timeText(_ s: String, color: Color, weight: Font.Weight = .semibold, rolls: Bool = false) -> some View {
+        let text = Text(s)
+            .font(.timing(13, weight: weight))
             .foregroundStyle(color)
             .lineLimit(1)
-            .padding(.trailing, 8)
+        if rolls {
+            text.contentTransition(.numericText()).animation(Theme.snappy, value: s).padding(.trailing, 8)
+        } else {
+            text.padding(.trailing, 8)
+        }
     }
 
     @ViewBuilder private var tyre: some View {
         if let t = row.tyre {
-            HStack(spacing: 5) {
-                ZStack {
-                    Circle().strokeBorder(Theme.tyre(t.compound), lineWidth: 2.5)
-                    Text(Theme.tyreShort(t.compound)).font(.f1(size: 9, weight: .heavy))
-                }
-                .frame(width: 18, height: 18)
-                .opacity(t.isNew ? 1 : 0.75)
-                Text("\(t.age)").font(.timing(11)).foregroundStyle(Theme.muted)
+            HStack(spacing: 6) {
+                TowerTyre(compound: t.compound, size: 20)
+                .frame(width: 20, height: 20)
+                .opacity(t.isNew ? 1 : 0.7)
+                .id(t.compound)
+                .transition(.scale(scale: 0.5).combined(with: .opacity))
+                Text("\(t.age)")
+                    .font(.timing(12))
+                    .foregroundStyle(Theme.muted)
+                    .contentTransition(.numericText(value: Double(t.age)))
             }
+            .animation(Theme.snappy, value: t)
         }
     }
 
     private func sector(_ s: SectorCell) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 3) {
             Text(s.cell.value)
-                .font(.timing(11.5))
-                .foregroundStyle(cellColor(s.cell, plain: Theme.yellow.opacity(s.cell.value.isEmpty ? 0 : 0.95)))
+                .font(.timing(12, weight: .semibold))
+                .foregroundStyle(cellColor(s.cell, plain: Theme.yellow))
                 .frame(height: 14)
-            HStack(spacing: 1.5) {
+            HStack(spacing: 2) {
                 ForEach(Array(s.segments.enumerated()), id: \.offset) { _, status in
-                    RoundedRectangle(cornerRadius: 1)
-                        .fill(Theme.segment(status))
-                        .frame(height: 3)
+                    Capsule().fill(Theme.segment(status)).frame(height: 3)
                 }
             }
-            .frame(width: Columns.sector - 14)
+            .frame(width: Columns.sector - 16)
         }
+    }
+}
+
+/// A tyre as the extension draws it: filled in the compound's colour, letter in the middle
+private struct TowerTyre: View {
+    let compound: String
+    var size: CGFloat = 20
+
+    var body: some View {
+        let color = Theme.tyre(compound)
+        let light = compound == "MEDIUM" || compound == "HARD"
+        Text(Theme.tyreShort(compound))
+            .font(.f1(size: size * 0.48, weight: .black))
+            .foregroundStyle(light ? Color.black : .white)
+            .frame(width: size, height: size)
+            .background(Circle().fill(LinearGradient(colors: [color, color.opacity(0.8)], startPoint: .top, endPoint: .bottom)))
+            .overlay(Circle().strokeBorder(Color.black.opacity(0.35), lineWidth: 1))
     }
 }

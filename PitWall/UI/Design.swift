@@ -131,28 +131,31 @@ struct IconButtonStyle: ButtonStyle {
 /// A text pill button (Go live, Sessions)
 struct PillButtonStyle: ButtonStyle {
     var prominent = false
+    var height: CGFloat = 28
 
     func makeBody(configuration: Configuration) -> some View {
-        PillBody(configuration: configuration, prominent: prominent)
+        PillBody(configuration: configuration, prominent: prominent, height: height)
     }
 
     private struct PillBody: View {
         let configuration: Configuration
         let prominent: Bool
+        let height: CGFloat
         @State private var hover = false
 
         var body: some View {
             configuration.label
-                .font(.f1(size: 12, weight: .bold))
+                .font(.f1(size: height > 30 ? 13.5 : 12, weight: .bold))
                 .tracking(0.4)
                 .foregroundStyle(prominent ? .white : hover ? Theme.text : Color(hex: "d4d4d8"))
-                .padding(.horizontal, 11)
-                .frame(height: 28)
+                .padding(.horizontal, height > 30 ? 16 : 11)
+                .frame(height: height)
                 .background(
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
                         .fill(prominent ? Theme.red.opacity(hover ? 1 : 0.88) : hover ? Theme.secondary : Theme.secondary.opacity(0.6))
                 )
                 .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(Theme.line, lineWidth: 1))
+                .shadow(color: prominent ? Theme.red.opacity(hover ? 0.45 : 0.2) : .clear, radius: 10)
                 .scaleEffect(configuration.isPressed ? 0.96 : 1)
                 .contentShape(Rectangle())
                 .onHover { hover = $0 }
@@ -359,6 +362,7 @@ struct LightSweep: NSViewRepresentable {
 final class LightSweepView: NSView {
     private let beam = CAGradientLayer()
     private var configured: (NSColor, Double)?
+    private var laidOut: CGSize = .zero
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -375,12 +379,15 @@ final class LightSweepView: NSView {
         if let c = configured, c.0 == color, c.1 == period { return }
         configured = (color, period)
         beam.colors = [color.withAlphaComponent(0).cgColor, color.withAlphaComponent(0.32).cgColor, color.withAlphaComponent(0).cgColor]
+        laidOut = .zero
         needsLayout = true
     }
 
     override func layout() {
         super.layout()
-        guard let period = configured?.1, bounds.width > 0 else { return }
+        // Start the sweep again only when the size changes, not on every pass
+        guard let period = configured?.1, bounds.width > 0, bounds.size != laidOut else { return }
+        laidOut = bounds.size
         let width = bounds.width * 0.45
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -397,4 +404,82 @@ final class LightSweepView: NSView {
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
+}
+
+/// A wash of colour that fades out each time `count` goes up by one (a lap finished), run by
+/// Core Animation so the fade never redraws the SwiftUI views around it. A jump (a seek, the
+/// first value) doesn't flash.
+struct FlashBackground: NSViewRepresentable {
+    var color: Color
+    var count: Int
+    var cornerRadius: CGFloat = 5
+    var duration: Double = 1.4
+
+    func makeNSView(context: Context) -> FlashLayerView { FlashLayerView() }
+
+    func updateNSView(_ view: FlashLayerView, context: Context) {
+        view.update(color: NSColor(color), count: count, cornerRadius: cornerRadius, duration: duration)
+    }
+}
+
+final class FlashLayerView: NSView {
+    private var last: Int?
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        layer?.opacity = 0
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    func update(color: NSColor, count: Int, cornerRadius: CGFloat, duration: Double) {
+        defer { last = count }
+        guard let last, count == last + 1, let layer else { return }
+        layer.backgroundColor = color.cgColor
+        layer.cornerRadius = cornerRadius
+        let fade = CABasicAnimation(keyPath: "opacity")
+        fade.fromValue = 0.3
+        fade.toValue = 0
+        fade.duration = duration
+        fade.beginTime = CACurrentMediaTime() + 0.2
+        fade.fillMode = .backwards
+        fade.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        layer.opacity = 0
+        layer.add(fade, forKey: "flash")
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+}
+
+/// Hosts a panel in a SwiftUI host of its own. Then a change or an animation inside the panel
+/// lays out and redraws only the panel: in one tree, every frame of a lap time rolling would
+/// lay out the whole board. The board's gutters still size and slide it.
+struct Isolated<Content: View>: NSViewRepresentable {
+    var name = ""
+    @ViewBuilder var content: () -> Content
+
+    init(_ name: String = "", @ViewBuilder content: @escaping () -> Content) {
+        self.name = name
+        self.content = content
+    }
+
+    func makeNSView(context: Context) -> NSHostingView<AnyView> {
+        let host = NSHostingView(rootView: wrapped())
+        host.sizingOptions = []
+        return host
+    }
+
+    func updateNSView(_ host: NSHostingView<AnyView>, context: Context) {
+        host.rootView = wrapped()
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSHostingView<AnyView>, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? 10, height: proposal.height ?? 10)
+    }
+
+    private func wrapped() -> AnyView {
+        let off = (ProcessInfo.processInfo.environment["PITWALL_NOANIM"] ?? "").split(separator: ",").contains { $0 == name || $0 == "all" }
+        return AnyView(content().font(.f1(size: 13)).environment(\.colorScheme, .dark).transaction { if off { $0.animation = nil; $0.disablesAnimations = true } })
+    }
 }

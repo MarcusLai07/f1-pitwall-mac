@@ -174,7 +174,7 @@ enum Catalog {
 
     private static func cacheURL(_ year: Int, _ kind: String) -> URL? {
         guard let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
-        let folder = dir.appendingPathComponent("Schedule", isDirectory: true)
+        let folder = dir.appendingPathComponent("com.marcuslai.PitWall/schedule", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return folder.appendingPathComponent("\(year)-\(kind).json")
     }

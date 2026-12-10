@@ -6,6 +6,7 @@ struct PitWallApp: App {
 
     init() {
         F1Font.register()
+        Updater.shared.start()
     }
 
     var body: some Scene {
@@ -19,6 +20,7 @@ struct PitWallApp: App {
         .windowBackgroundDragBehavior(.enabled)
         .commands {
             CommandGroup(replacing: .newItem) {}
+            UpdateCommands()
             PanelCommands()
             // Space and the arrow keys work on the board itself (ContentView), so they never
             // steal keys from a text field; these are the menu equivalents

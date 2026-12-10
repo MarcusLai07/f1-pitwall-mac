@@ -11,6 +11,12 @@ A Swift port of the [Pit Wall browser extension](https://github.com/MarcusLai07/
 
 > **Early port.** Follow a live session, or replay any session since 2023 with no account (from [OpenF1](https://openf1.org)) or from F1's own archive with your F1 TV sign-in. The board has everything the extension's has (see below). Not ported: the extension's UI size setting and its compact side-panel view.
 
+## Install
+
+Download **PitWall-x.y.z.zip** from the [latest release](https://github.com/MarcusLai07/f1-pitwall-mac/releases/latest), unzip it and drag **Pit Wall** into Applications. It isn't notarized by Apple, so the first time you open it macOS stops it: open **System Settings → Privacy & Security** and click **Open Anyway**.
+
+After that Pit Wall keeps itself up to date. When a new release is out, an **Update** button appears in its header (or use **Pit Wall → Check for Updates…**). It downloads the release from GitHub, checks it's intact and signed by the same developer, swaps it in and reopens.
+
 ## Why a native app
 
 Measured on the extension in a Chromium browser while replaying a session, Pit Wall cost about **510 MB** of memory (its own page, the browser's graphics process and its main process) and kept about **0.9 of a CPU core** busy, mostly from the 3D map redrawing on every display frame.
@@ -24,11 +30,12 @@ This app does the same work natively. Measured the same way (Release build, Appl
 | Replaying a race from OpenF1 at 1×, the whole board | about 220 MB | about 11% of one core |
 | The extension, replaying a race | about 510 MB | about 90% of one core |
 
-The replay figures are 30-second averages with the window open but not in front.
+The replay figure is CPU time over 90 seconds, with the window open but not in front.
 
 How:
 
-- **SwiftUI** for the board, with native split views you can drag. Each panel redraws only when what it shows changes: the store works out each panel's view of the timing once per update.
+- **SwiftUI** for the board, in panels you resize by dragging the gaps between them. Each panel has a host of its own and redraws only when what it shows changes: the store works out each panel's view of the timing once per update.
+- **Core Animation** for motion: rows sliding to new places, times rolling, flashes and pulses. The system's render server runs it, so it costs the app no CPU per frame.
 - **AppKit drawing** for telemetry, which changes 8 times a second, so a tick never makes the window lay itself out again.
 - **Metal** for the track map. It redraws at most 30 times a second, and only while something moves. A paused replay draws nothing.
 - **Packed numeric buffers** for car positions and telemetry, parsed off the main thread. The downloaded text isn't kept.
@@ -69,6 +76,14 @@ xcodegen generate && open PitWall.xcodeproj
 
 Then run the **PitWall** scheme. The project is generated from [`project.yml`](project.yml), so add files on disk and run `xcodegen generate` again rather than editing the Xcode project. To build your own copy, change `DEVELOPMENT_TEAM` in `project.yml` to your team, or sign it to run locally.
 
+To publish a release, which copies of Pit Wall then offer as an update, run this from a clean `main` (it needs the [GitHub CLI](https://cli.github.com)):
+
+```bash
+Scripts/release.sh 0.2.0
+```
+
+It sets the version, builds, zips the app, tags `v0.2.0`, pushes and creates the GitHub release. The notes list the commits since the last release, or pass a Markdown file as the second argument.
+
 ## How it's laid out
 
 | Folder | What's in it |
@@ -82,6 +97,7 @@ Then run the **PitWall** scheme. The project is generated from [`project.yml`](p
 | `PitWall/Features/Season` | Championship, calendar and the next-session countdown |
 | `PitWall/Features/Radio` | Team radio playback and transcripts |
 | `PitWall/Features/Board` | Map banners and the sector leaderboard |
+| `PitWall/Features/Update` | Updating from GitHub releases |
 | `PitWall/Resources/Circuits` | Track outlines and 3D geometry, shared with the extension |
 
 ## Not affiliated

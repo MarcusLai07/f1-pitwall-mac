@@ -43,8 +43,10 @@ struct TopBar: View {
             }
 
             SourceChip(store: store)
+                .fixedSize()
 
             HStack(spacing: 6) {
+                UpdateButton()
                 SeasonButtons(store: store)
                 Button {
                     showSessions = true
@@ -56,6 +58,8 @@ struct TopBar: View {
                 .keyboardShortcut("o", modifiers: .command)
                 .help("Pick a session to replay, or follow live (⌘O)")
             }
+            // Buttons keep their labels: the title and the clocks have narrower forms to give way with
+            .fixedSize()
         }
         .padding(.leading, 88) // the window's traffic lights sit over the bar
         .padding(.trailing, 10)
@@ -66,6 +70,7 @@ struct TopBar: View {
         .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1) }
         .animation(Theme.fade, value: store.source)
         .animation(Theme.fade, value: next?.session.name)
+        .animation(Theme.snappy, value: Updater.shared.release?.version)
         .task { SeasonSchedule.shared.start(account: store.account) }
     }
 

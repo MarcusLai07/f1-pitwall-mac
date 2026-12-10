@@ -36,12 +36,11 @@ targets:
         NSHumanReadableCopyright: © 2026 Marcus Lai. Not affiliated with Formula 1.
         # Team radio transcripts, made on this Mac when switched on
         NSSpeechRecognitionUsageDescription: Pit Wall transcribes team radio on this Mac when you switch on transcripts.
-    # Sandboxed: it only talks to F1 and a few public APIs, and keeps the F1 TV token in the Keychain
+    # Not sandboxed, so it can update itself in place from GitHub releases (Features/Update).
+    # Hardened runtime; the F1 TV token stays in the Keychain.
     entitlements:
       path: PitWall/App/PitWall.entitlements
-      properties:
-        com.apple.security.app-sandbox: true
-        com.apple.security.network.client: true
+      properties: {}
     settings:
       base:
         PRODUCT_NAME: PitWall

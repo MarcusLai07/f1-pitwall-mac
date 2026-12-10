@@ -29,7 +29,7 @@ echo "Building Pit Wall $VERSION…"
 sed -i '' -E "s/^(    MARKETING_VERSION: ).*/\1$VERSION/" project.yml
 xcodegen generate -q
 DERIVED=build.noindex/release
-xcodebuild -project PitWall.xcodeproj -scheme PitWall -configuration Release -derivedDataPath "$DERIVED" clean build -quiet 2>&1 | grep -v appintents || true
+xcodebuild -project PitWall.xcodeproj -scheme PitWall -configuration Release -destination "generic/platform=macOS" -derivedDataPath "$DERIVED" clean build -quiet 2>&1 | grep -v appintents || true
 APP="$DERIVED/Build/Products/Release/PitWall.app"
 BUILT=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist")
 [ "$BUILT" = "$VERSION" ] || { echo "The build says $BUILT, not $VERSION"; exit 1; }

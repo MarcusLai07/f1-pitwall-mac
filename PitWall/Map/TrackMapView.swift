@@ -130,86 +130,106 @@ private struct MapOverlayView: View {
     let overlay: MapOverlay
     let store: PitwallStore
 
+    @Namespace private var presetRing
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
+        let note = self.note
         ZStack {
-            if overlay.unavailable {
-                note("The map needs Metal, which this Mac doesn't offer")
-            } else if !overlay.hasShape {
-                note(overlay.status == .building && store.source != .none
-                    ? "Building the track map from live positions… (needs one clean lap)"
-                    : "Waiting for session")
-            } else if overlay.status == .building {
-                note("This layout doesn't match the stored map · building it from live positions…")
+            if let note {
+                MapNote(note: note)
+                    .id(note.text)
+                    .transition(
+                        reduceMotion
+                            ? .opacity
+                            : .asymmetric(
+                                insertion: .scale(scale: 0.94).combined(with: .opacity).combined(with: .offset(y: 6)),
+                                removal: .opacity
+                            )
+                    )
             }
 
-            VStack {
-                HStack(alignment: .top) {
+            VStack(spacing: 0) {
+                HStack(alignment: .top, spacing: 12) {
                     if let on = overlay.overtakeEnabled {
-                        Text("Overtake \(on ? "enabled" : "disabled")")
-                            .font(.f1(size: 10, weight: .bold)).tracking(1.2)
-                            .textCase(.uppercase)
-                            .foregroundStyle(on ? Color(hex: "22C55E") : Color.secondary)
-                            .padding(.horizontal, 8).padding(.vertical, 3)
-                            .background(on ? Color(hex: "22C55E").opacity(0.15) : Color.black.opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
-                            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(on ? Color(hex: "22C55E").opacity(0.6) : Color.white.opacity(0.12)))
+                        OvertakeChip(on: on).transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .leading)))
                     }
-                    Spacer()
+                    Spacer(minLength: 0)
                     Text("drag to move · right-drag to rotate · scroll to zoom")
-                        .font(.f1(size: 9, weight: .medium)).tracking(1.1).textCase(.uppercase)
-                        .foregroundStyle(Color.white.opacity(0.3))
+                        .font(.f1(size: 9, weight: .semibold))
+                        .tracking(1.3)
+                        .textCase(.uppercase)
+                        .foregroundStyle(Self.hint)
+                        .lineLimit(1)
+                        .allowsHitTesting(false)
                 }
-                Spacer()
-                HStack(alignment: .bottom) {
+                Spacer(minLength: 0)
+                HStack(alignment: .bottom, spacing: 12) {
                     legend
-                    Spacer()
+                    Spacer(minLength: 0)
                     controls
                 }
             }
-            .padding(8)
+            .padding(10)
         }
+        .animation(Theme.glide, value: note)
+        .animation(Theme.fade, value: overlay.overtakeEnabled)
     }
 
-    private func note(_ text: String) -> some View {
-        Text(text)
-            .font(.f1(size: 11))
-            .foregroundStyle(Color.white.opacity(0.75))
-            .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(Color.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 6))
-            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.white.opacity(0.12)))
-            .allowsHitTesting(false)
+    private static let hint = Color(hex: "52525b")
+
+    /// What the map is waiting for, if anything
+    private var note: MapNote.Content? {
+        if overlay.unavailable {
+            return .init(text: "The map needs Metal, which this Mac doesn't offer", working: false)
+        }
+        if !overlay.hasShape {
+            let building = overlay.status == .building && store.source != .none
+            return .init(text: building ? "Building the track map from live positions… (needs one clean lap)" : "Waiting for session", working: building)
+        }
+        if overlay.status == .building {
+            return .init(text: "This layout doesn't match the stored map · building it from live positions…", working: true)
+        }
+        return nil
     }
 
     private var legend: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             if overlay.hasSectors {
                 ForEach(0..<3, id: \.self) { i in
-                    HStack(spacing: 4) {
-                        RoundedRectangle(cornerRadius: 1.5).fill(color(MapConst.sectorColors[i])).frame(width: 8, height: 8)
+                    HStack(spacing: 5) {
+                        RoundedRectangle(cornerRadius: 2, style: .continuous).fill(color(MapConst.sectorColors[i])).frame(width: 8, height: 8)
                         Text("S\(i + 1)")
                     }
                 }
             }
             if overlay.hasZones {
-                HStack(spacing: 4) {
-                    RoundedRectangle(cornerRadius: 1).fill(color(MapConst.zoneColor)).frame(width: 12, height: 2)
+                HStack(spacing: 5) {
+                    Capsule().fill(color(MapConst.zoneColor)).frame(width: 12, height: 2)
                     Text("OT")
                 }
                 .help("Overtake zones: the main flat-out stretches (2026 has no DRS)")
             }
             if overlay.isRace && overlay.overtakeEnabled == true {
-                HStack(spacing: 4) {
+                HStack(spacing: 5) {
                     Circle().strokeBorder(color(MapConst.zoneColor), lineWidth: 2).frame(width: 10, height: 10)
-                    Text("within 1 s").textCase(nil)
+                    Text("within 1 s").textCase(nil).tracking(0.4)
                 }
                 .help("Within a second of the car ahead: Overtake Mode is open to them (estimated from the live interval)")
+                .transition(.opacity)
             }
             if overlay.hasShape && overlay.source != .stored {
                 Text(overlay.source == .live ? "Track from live positions" : "Track auto-aligned")
-                    .foregroundStyle(Color.white.opacity(0.3))
+                    .foregroundStyle(Self.hint)
+                    .transition(.opacity)
             }
         }
-        .font(.f1(size: 10, weight: .medium)).tracking(1.2).textCase(.uppercase)
-        .foregroundStyle(Color.white.opacity(0.55))
+        .font(.f1(size: 10, weight: .semibold))
+        .tracking(1.4)
+        .textCase(.uppercase)
+        .foregroundStyle(Theme.muted)
+        .shadow(color: .black.opacity(0.9), radius: 3)
+        .animation(Theme.fade, value: overlay.source)
     }
 
     private var controls: some View {
@@ -218,15 +238,19 @@ private struct MapOverlayView: View {
                 MapButton("names", active: overlay.names, help: "Show every driver's code beside their number (selected drivers always show theirs)") { controller.toggleNames() }
                 MapButton("follow", active: overlay.follow, help: "Follow the selected driver, zoomed in") { controller.toggleFollow() }
                     .disabled(store.selected.isEmpty && !overlay.follow)
-                MapButton("top", active: overlay.preset == .top) { controller.setPreset(.top) }
-                MapButton("3d", active: overlay.preset == .threeD) { controller.setPreset(.threeD) }
+                // The active ring slides between the two views
+                MapButton("top", active: overlay.preset == .top, ring: presetRing) { controller.setPreset(.top) }
+                MapButton("3d", active: overlay.preset == .threeD, ring: presetRing) { controller.setPreset(.threeD) }
             }
             HStack(spacing: 6) {
                 MapButton("fit", help: "Fit the whole track (or double-click the map)") { controller.fit() }
-                MapButton("+", help: "Zoom in") { controller.zoom(by: -0.55) }
-                MapButton("−", help: "Zoom out") { controller.zoom(by: 0.55) }
+                MapButton("+", symbol: "plus", help: "Zoom in") { controller.zoom(by: -0.55) }
+                MapButton("−", symbol: "minus", help: "Zoom out") { controller.zoom(by: 0.55) }
             }
         }
+        .animation(reduceMotion ? Theme.fade : Theme.snappy, value: overlay.preset)
+        .animation(Theme.fade, value: overlay.names)
+        .animation(Theme.fade, value: overlay.follow)
     }
 
     private func color(_ c: SIMD4<Float>) -> Color {
@@ -234,32 +258,149 @@ private struct MapOverlayView: View {
     }
 }
 
+/// A word from the map in the middle of it (waiting, building the track), with a breathing dot
+/// while it works on something
+private struct MapNote: View {
+    struct Content: Equatable {
+        var text: String
+        var working: Bool
+    }
+
+    let note: Content
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if note.working { PulseDot(color: Theme.amber, size: 6) }
+            Text(note.text)
+                .font(.f1(size: 11.5, weight: .medium))
+                .foregroundStyle(Color(hex: "d4d4d8"))
+                .multilineTextAlignment(.center)
+                .lineLimit(3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.leading, note.working ? 8 : 14)
+        .padding(.trailing, 14)
+        .padding(.vertical, 7)
+        .frame(minHeight: 32)
+        .padding(.horizontal, 24)
+        .background(Color(hex: "09090b").opacity(0.92), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Theme.faint, lineWidth: 1))
+        .shadow(color: .black.opacity(0.5), radius: 14, y: 4)
+        .allowsHitTesting(false)
+    }
+}
+
+/// Race control's word on Overtake Mode, top left: green and breathing while it's on
+private struct OvertakeChip: View {
+    let on: Bool
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        HStack(spacing: 4) {
+            if on { PulseDot(color: Theme.green, size: 5) }
+            Text("Overtake \(on ? "enabled" : "disabled")")
+                .font(.f1(size: 10, weight: .bold))
+                .tracking(1.3)
+                .textCase(.uppercase)
+        }
+        .foregroundStyle(on ? Theme.green : Theme.muted)
+        .padding(.leading, on ? 3 : 8)
+        .padding(.trailing, 8)
+        .frame(height: 22)
+        .background(on ? Theme.green.opacity(0.13) : Theme.background.opacity(0.75), in: shape)
+        .overlay(shape.strokeBorder(on ? Theme.green.opacity(0.55) : Theme.border, lineWidth: 1))
+        .allowsHitTesting(false)
+    }
+}
+
 private struct MapButton: View {
     let title: String
+    /// An SF Symbol to show instead of the title (+ and −)
+    var symbol: String?
     var active = false
     var help: String?
+    /// Buttons that share a ring: it slides to whichever is active
+    var ring: Namespace.ID?
     let action: () -> Void
 
-    init(_ title: String, active: Bool = false, help: String? = nil, action: @escaping () -> Void) {
+    init(_ title: String, symbol: String? = nil, active: Bool = false, help: String? = nil, ring: Namespace.ID? = nil, action: @escaping () -> Void) {
         self.title = title
+        self.symbol = symbol
         self.active = active
         self.help = help
+        self.ring = ring
         self.action = action
     }
 
     var body: some View {
         Button(action: action) {
-            Text(title)
-                .font(.f1(size: 10, weight: .bold)).tracking(1).textCase(.uppercase)
-                .foregroundStyle(active ? Color.white : Color.white.opacity(0.6))
-                .frame(minWidth: 16)
-                .padding(.horizontal, 8)
-                .frame(height: 26)
-                .background(Color(red: 0.05, green: 0.05, blue: 0.07).opacity(0.85), in: RoundedRectangle(cornerRadius: 6))
-                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(active ? Color(hex: "E10600") : Color.white.opacity(0.14)))
-                .contentShape(Rectangle())
+            if let symbol {
+                Image(systemName: symbol)
+                    .font(.system(size: 10, weight: .bold))
+                    .accessibilityLabel(title)
+            } else {
+                Text(title)
+            }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(MapButtonStyle(active: active, ring: ring))
         .help(help ?? "")
+    }
+}
+
+/// The map's buttons: dark glass over the map, a red ring when on
+private struct MapButtonStyle: ButtonStyle {
+    let active: Bool
+    let ring: Namespace.ID?
+
+    func makeBody(configuration: Configuration) -> some View {
+        MapButtonBody(configuration: configuration, active: active, ring: ring)
+    }
+
+    private struct MapButtonBody: View {
+        let configuration: Configuration
+        let active: Bool
+        let ring: Namespace.ID?
+        @State private var hover = false
+        @Environment(\.isEnabled) private var enabled
+
+        var body: some View {
+            let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
+            configuration.label
+                .font(.f1(size: 10.5, weight: .bold))
+                .tracking(1.1)
+                .textCase(.uppercase)
+                .foregroundStyle(active ? Color.white : hover && enabled ? Theme.text : Theme.muted)
+                .frame(minWidth: 12)
+                .padding(.horizontal, 9)
+                .frame(height: 28)
+                .background {
+                    shape.fill(Theme.background.opacity(0.86))
+                        .overlay(shape.fill(configuration.isPressed ? Theme.pressed : hover && enabled ? Theme.hover : .clear))
+                        .overlay(shape.strokeBorder(hover && enabled ? Color.white.opacity(0.18) : Theme.border, lineWidth: 1))
+                        .shadow(color: .black.opacity(0.45), radius: 4, y: 1)
+                }
+                .overlay {
+                    if active { activeRing(shape) }
+                }
+                .scaleEffect(configuration.isPressed ? 0.94 : 1)
+                .opacity(enabled ? 1 : 0.4)
+                .contentShape(Rectangle())
+                .onHover { hover = $0 }
+                .animation(Theme.fade, value: hover)
+                .animation(Theme.snappy, value: configuration.isPressed)
+        }
+
+        @ViewBuilder
+        private func activeRing(_ shape: RoundedRectangle) -> some View {
+            let lit = shape.fill(Theme.red.opacity(0.14))
+                .overlay(shape.strokeBorder(Theme.red, lineWidth: 1.25))
+                .shadow(color: Theme.red.opacity(0.45), radius: 5)
+                .allowsHitTesting(false)
+            if let ring {
+                lit.matchedGeometryEffect(id: "ring", in: ring)
+            } else {
+                lit.transition(.opacity)
+            }
+        }
     }
 }

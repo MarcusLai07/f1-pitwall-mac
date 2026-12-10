@@ -97,47 +97,99 @@ struct MapBannerView: View {
 
     var body: some View {
         if let b = store.banners.current {
-            let d = store.driver(b.num)
-            let team = d?.color ?? Color(hex: "808080")
-            let accent = b.kind == .leader ? Color(hex: "e10600") : Color(hex: "7c3aed")
-            HStack(spacing: 0) {
-                HStack(spacing: 8) {
-                    Text(b.kind == .leader ? "P1" : "⏱")
-                    Text(b.label.uppercased())
-                }
-                .font(.f1(size: 12, weight: .black))
-                .tracking(0.8)
-                .foregroundStyle(.white)
-                .padding(.horizontal, 12)
-                .frame(maxHeight: .infinity)
-                .background(accent)
-
-                Rectangle().fill(team).frame(width: 6)
-
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text((d?.name ?? b.num).uppercased()).font(.f1(size: 14, weight: .black)).lineLimit(1)
-                        Text((d?.team ?? "").uppercased()).font(.f1(size: 10)).tracking(0.6).foregroundStyle(Theme.muted).lineLimit(1)
-                    }
-                    if let time = b.time {
-                        Text(time).font(.timing(16, weight: .black)).foregroundStyle(b.kind == .leader ? .white : Color(hex: "d8b4fe"))
-                    }
-                    if let lap = b.lap, lap > 0 {
-                        Text("LAP \(lap)").font(.f1(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
-                    }
-                    DriverBadge(tla: d?.tla ?? b.num, colorHex: d?.colorHex ?? "808080")
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(Color(hex: "09090b").opacity(0.95))
-            }
-            .fixedSize()
-            .clipShape(RoundedRectangle(cornerRadius: 6))
-            .shadow(color: .black.opacity(0.7), radius: 18, y: 6)
-            .padding(.top, 10)
-            .transition(.move(edge: .top).combined(with: .opacity))
-            .id(b.id)
-            .allowsHitTesting(false)
+            BannerCard(banner: b, driver: store.driver(b.num))
+                .id(b.id)
+                // The card drops in and back out by itself (see BannerCard), so it has no transition of its own
+                .transition(.identity)
+                .allowsHitTesting(false)
         }
+    }
+}
+
+/// One banner. Like the extension's (src/styles.css, map-banner), it drops in from above the map,
+/// stays, and rises back out just before the next one, over `BannerFeed.showSeconds`.
+struct BannerCard: View {
+    let banner: Banner
+    let driver: Driver?
+
+    @State private var shown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    // The extension's cubic-bezier(0.2, 0.8, 0.2, 1): 8% of 4.5 s in, the last 10% out
+    private static let dropIn = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: BannerFeed.showSeconds * 0.08)
+    private static let riseOut = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: BannerFeed.showSeconds * 0.1)
+
+    var body: some View {
+        card
+            .padding(.top, 12)
+            .offset(y: shown || reduceMotion ? 0 : -72)
+            .opacity(shown ? 1 : 0)
+            .task(id: banner.id) {
+                withAnimation(Self.dropIn) { shown = true }
+                try? await Task.sleep(for: .seconds(BannerFeed.showSeconds * 0.9))
+                guard !Task.isCancelled else { return }
+                withAnimation(Self.riseOut) { shown = false }
+            }
+    }
+
+    private var card: some View {
+        let team = driver?.color ?? Color(hex: "808080")
+        let leader = banner.kind == .leader
+        let accent = leader ? Theme.red : Color(hex: "7c3aed")
+        return HStack(spacing: 0) {
+            HStack(spacing: 8) {
+                if leader {
+                    Text("P1").font(.f1(size: 13, weight: .black))
+                } else {
+                    Image(systemName: "stopwatch.fill").font(.system(size: 12, weight: .bold))
+                }
+                Text(banner.label.uppercased())
+                    .font(.f1(size: 12, weight: .black))
+                    .tracking(0.9)
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 12)
+            .frame(maxHeight: .infinity)
+            .background {
+                LinearGradient(colors: [accent, accent.opacity(0.82)], startPoint: .top, endPoint: .bottom)
+                    .overlay { LightSweep(color: .white, period: 2.2) }
+            }
+
+            Rectangle().fill(team).frame(width: 6)
+
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text((driver?.name ?? banner.num).uppercased())
+                        .font(.f1(size: 14, weight: .black))
+                        .tracking(0.4)
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    Text((driver?.team ?? "").uppercased())
+                        .font(.f1(size: 10, weight: .semibold))
+                        .tracking(0.8)
+                        .foregroundStyle(Theme.muted)
+                        .lineLimit(1)
+                }
+                if let time = banner.time {
+                    Text(time)
+                        .font(.timing(16, weight: .black))
+                        .foregroundStyle(leader ? .white : Color(hex: "d8b4fe"))
+                }
+                if let lap = banner.lap, lap > 0 {
+                    Text("LAP \(lap)")
+                        .font(.f1(size: 11, weight: .bold))
+                        .tracking(0.6)
+                        .foregroundStyle(Theme.muted)
+                }
+                DriverBadge(tla: driver?.tla ?? banner.num, colorHex: driver?.colorHex ?? "808080")
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(Color(hex: "09090b").opacity(0.95))
+        }
+        .fixedSize()
+        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
+        .shadow(color: .black.opacity(0.7), radius: 18, y: 6)
     }
 }

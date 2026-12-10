@@ -15,6 +15,7 @@ struct PitWallApp: App {
         .windowBackgroundDragBehavior(.enabled)
         .commands {
             CommandGroup(replacing: .newItem) {}
+            PanelCommands()
             // Space and the arrow keys work on the board itself (ContentView), so they never
             // steal keys from a text field; these are the menu equivalents
             CommandMenu("Playback") {

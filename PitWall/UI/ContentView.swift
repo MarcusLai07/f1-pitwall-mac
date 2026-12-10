@@ -1,12 +1,18 @@
 import AppKit
 import SwiftUI
 
-/// The board: timing tower on the left; the map over telemetry and race control on the right.
-/// Native split views, so every divider drags.
+/// The board: the timing tower over the drawer on the left; the map over telemetry, the sector
+/// leaderboard and team radio on the right. Native split views, so every divider drags, and the
+/// View menu shows or hides the optional panels.
 struct ContentView: View {
     let store: PitwallStore
     @State private var showSessions = false
     @State private var keyMonitor: Any?
+    // Which panels are on the board (View menu)
+    @AppStorage(BoardPanel.drawer.key) private var showDrawer = true
+    @AppStorage(BoardPanel.telemetry.key) private var showTelemetry = true
+    @AppStorage(BoardPanel.sectors.key) private var showSectors = true
+    @AppStorage(BoardPanel.radio.key) private var showRadio = true
 
     var body: some View {
         VStack(spacing: 0) {
@@ -18,9 +24,11 @@ struct ContentView: View {
                     TimingTower(store: store)
                         .frame(minHeight: 260, maxHeight: .infinity)
                         .padding(6)
-                    RaceControlPanel(store: store)
-                        .frame(minHeight: 140, idealHeight: 240, maxHeight: 560)
-                        .padding(6)
+                    if showDrawer {
+                        RaceControlPanel(store: store)
+                            .frame(minHeight: 140, idealHeight: 240, maxHeight: 560)
+                            .padding(6)
+                    }
                 }
                 .frame(minWidth: 360, idealWidth: 620, maxWidth: 980)
 
@@ -34,21 +42,31 @@ struct ContentView: View {
                     .frame(minHeight: 240, maxHeight: .infinity)
                     .padding(6)
 
-                    HSplitView {
-                        TelemetryPanel(store: store)
-                            .frame(minWidth: 300, maxWidth: .infinity)
-                            .padding(6)
-                        VSplitView {
-                            SectorLeaderboard(store: store)
-                                .frame(minHeight: 110, idealHeight: 150, maxHeight: .infinity)
-                                .padding(6)
-                            TeamRadioPanel(store: store)
-                                .frame(minHeight: 110, idealHeight: 200, maxHeight: .infinity)
-                                .padding(6)
+                    if showTelemetry || showSectors || showRadio {
+                        HSplitView {
+                            if showTelemetry {
+                                TelemetryPanel(store: store)
+                                    .frame(minWidth: 300, maxWidth: .infinity)
+                                    .padding(6)
+                            }
+                            if showSectors || showRadio {
+                                VSplitView {
+                                    if showSectors {
+                                        SectorLeaderboard(store: store)
+                                            .frame(minHeight: 110, idealHeight: 150, maxHeight: .infinity)
+                                            .padding(6)
+                                    }
+                                    if showRadio {
+                                        TeamRadioPanel(store: store)
+                                            .frame(minHeight: 110, idealHeight: 200, maxHeight: .infinity)
+                                            .padding(6)
+                                    }
+                                }
+                                .frame(minWidth: 240, idealWidth: 340, maxWidth: showTelemetry ? 560 : .infinity)
+                            }
                         }
-                        .frame(minWidth: 240, idealWidth: 340, maxWidth: 560)
+                        .frame(minHeight: 230, idealHeight: 360, maxHeight: 640)
                     }
-                    .frame(minHeight: 230, idealHeight: 360, maxHeight: 640)
                 }
                 .frame(minWidth: 480)
             }
@@ -153,5 +171,39 @@ private struct StartCard: View {
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.border))
         .shadow(color: .black.opacity(0.5), radius: 30)
+    }
+}
+
+/// The panels the View menu can hide, and where their setting is kept
+enum BoardPanel: String, CaseIterable {
+    case drawer, telemetry, sectors, radio
+
+    var key: String { "panel.\(rawValue)" }
+
+    var title: String {
+        switch self {
+        case .drawer: "Drawer"
+        case .telemetry: "Telemetry"
+        case .sectors: "Sector Leaderboard"
+        case .radio: "Team Radio"
+        }
+    }
+}
+
+/// View ▸ panel toggles
+struct PanelCommands: Commands {
+    @AppStorage(BoardPanel.drawer.key) private var drawer = true
+    @AppStorage(BoardPanel.telemetry.key) private var telemetry = true
+    @AppStorage(BoardPanel.sectors.key) private var sectors = true
+    @AppStorage(BoardPanel.radio.key) private var radio = true
+
+    var body: some Commands {
+        CommandGroup(before: .toolbar) {
+            Toggle(BoardPanel.drawer.title, isOn: $drawer).keyboardShortcut("1", modifiers: [.command, .option])
+            Toggle(BoardPanel.telemetry.title, isOn: $telemetry).keyboardShortcut("2", modifiers: [.command, .option])
+            Toggle(BoardPanel.sectors.title, isOn: $sectors).keyboardShortcut("3", modifiers: [.command, .option])
+            Toggle(BoardPanel.radio.title, isOn: $radio).keyboardShortcut("4", modifiers: [.command, .option])
+            Divider()
+        }
     }
 }

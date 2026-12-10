@@ -53,9 +53,29 @@ struct ContentView: View {
         .sheet(isPresented: $showSessions) {
             SessionPicker(store: store, isPresented: $showSessions)
         }
-        .onAppear(perform: installKeys)
+        .onAppear {
+            installKeys()
+            autoplay()
+        }
         .onDisappear {
             if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
+        }
+    }
+
+    /// For profiling: launched with `-PitWallReplay '<SessionRef as JSON>'`, load that replay and play it
+    private func autoplay() {
+        // Read raw: as a launch default, JSON would be parsed as a property list
+        let args = CommandLine.arguments
+        guard store.source == .none,
+              let i = args.firstIndex(of: "-PitWallReplay"), i + 1 < args.count,
+              let session = try? JSONDecoder().decode(SessionRef.self, from: Data(args[i + 1].utf8))
+        else { return }
+        store.startReplay(session)
+        Task { @MainActor in
+            while store.source == .replay, store.replay?.loadProgress != nil || store.status == .loading {
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+            if store.replay?.playing == false { store.togglePlaying() }
         }
     }
 

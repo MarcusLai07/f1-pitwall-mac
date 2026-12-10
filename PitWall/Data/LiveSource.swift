@@ -119,6 +119,7 @@ final class LiveSource: FeedSource {
         while c < carQ.count && carQ[c].t <= now + Self.lookaheadMs { c += 1 }
         if c > 0 {
             store.buffers.ingest(carData: Array(carQ[0..<c]))
+            store.carDataArrived()
             carQ.removeFirst(c)
         }
 

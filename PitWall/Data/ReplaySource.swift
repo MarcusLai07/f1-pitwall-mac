@@ -88,7 +88,7 @@ final class ReplaySource: FeedSource {
         self.session = session
         store.status = .loading
         store.error = nil
-        store.replay = ReplayInfo(name: Self.displayName(session), start: 0, end: 0, at: 0, playing: false, speed: 1, loadProgress: 0)
+        store.replay = ReplayInfo(name: Self.displayName(session), start: 0, end: 0, playing: false, speed: 1, loadProgress: 0)
         loadTask = Task { [weak self] in await self?.load() }
     }
 
@@ -196,7 +196,8 @@ final class ReplaySource: FeedSource {
         store.buffers.reset()
         store.status = .ready
         store.error = nil
-        store.replay = ReplayInfo(name: rec.name, start: start, end: end, at: anchorAt, playing: playing, speed: speed, loadProgress: nil, origin: rec.origin)
+        store.replay = ReplayInfo(name: rec.name, start: start, end: end, playing: playing, speed: speed, loadProgress: nil, origin: rec.origin)
+        store.replayAt = anchorAt
         step(seeking: true)
         // Loading parsed tens of MB of JSON that's freed now: hand the empty pages back
         malloc_zone_pressure_relief(nil, 0)
@@ -214,10 +215,12 @@ final class ReplaySource: FeedSource {
         if !force && t - lastPublish < Self.publishEvery { return }
         lastPublish = t
         guard var r = store.replay else { return }
-        r.at = now()
+        let at = now()
+        // The bar shows whole seconds: move it when that changes, or on a jump
+        if force || (at / 1000).rounded(.down) != (store.replayAt / 1000).rounded(.down) { store.replayAt = at }
         r.playing = playing
         r.speed = speed
-        r.note = rec?.note(at: r.at)
+        r.note = rec?.note(at: at)
         if r != store.replay { store.replay = r }
     }
 
@@ -245,7 +248,10 @@ final class ReplaySource: FeedSource {
         if posEnd > posPtr { store.buffers.ingest(positions: rec.positions(from: posPtr, to: posEnd)) }
         posPtr = max(posPtr, posEnd)
         let carEnd = Self.lowerBound(rec.carTimes, tn + Self.lookaheadMs)
-        if carEnd > carPtr { store.buffers.ingest(carData: rec.carData(from: carPtr, to: carEnd)) }
+        if carEnd > carPtr {
+            let frames = rec.carData(from: carPtr, to: carEnd)
+            if !frames.isEmpty { store.buffers.ingest(carData: frames); store.carDataArrived() }
+        }
         carPtr = max(carPtr, carEnd)
         if playing && at >= end {
             anchorAt = end

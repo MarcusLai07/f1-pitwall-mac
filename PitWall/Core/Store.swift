@@ -14,12 +14,61 @@ final class PitwallStore {
     var status: SourceStatus = .idle
     var error: String?
     var session: SessionRef?
+    /// The replay's name, length, play state and loading (changes rarely)
     var replay: ReplayInfo?
+    /// The replay's playhead (track time, ms), apart from `replay` so only the replay bar
+    /// follows it as it moves
+    var replayAt: Double = 0
     var feed: FeedInfo?
 
-    /// Topics except Position and CarData (those go to `buffers`)
+    /// Topics except Position and CarData (those go to `buffers`). Views don't read this: they
+    /// read the snapshots below, which only change when what they show does.
     var state: LiveState = [:] {
-        didSet { refreshDrivers(from: oldValue) }
+        didSet { stateChanged(from: oldValue) }
+    }
+
+    // MARK: Snapshots for the views (see Snapshots.swift)
+
+    private(set) var timing = TimingSnapshot()
+    /// Newest first
+    private(set) var raceControl: [TimingModel.RaceControlMessage] = []
+    private(set) var header = HeaderSnapshot()
+    /// The car in the lead (first in the tower), for telemetry when no driver is picked
+    private(set) var leader: String?
+    /// Whether any car data (telemetry) has come in since the source started
+    private(set) var hasCarData = false
+
+    /// Sources call this as car data goes into `buffers`
+    func carDataArrived() {
+        if !hasCarData { hasCarData = true }
+    }
+
+    /// Code that keeps its own record of the session (lap history, pit stops, radio...) hooks in
+    /// here. Called after every state change, with `jump` true for a seek or a source switch.
+    func onStateChange(_ hook: @escaping @MainActor (PitwallStore, _ jump: Bool) -> Void) {
+        hooks.append(hook)
+    }
+    @ObservationIgnored private var hooks: [@MainActor (PitwallStore, Bool) -> Void] = []
+
+    private func stateChanged(from old: LiveState) {
+        func changed(_ topic: String) -> Bool { old[topic] != state[topic] }
+        if changed("DriverList") { drivers = Self.parseDrivers(state["DriverList"]) }
+        if changed("TimingData") || changed("DriverList") || changed("TimingAppData") || changed("TimingStats") || changed("SessionInfo") {
+            let next = TimingSnapshot(rows: TimingModel.rows(state), kind: SessionKind(state["SessionInfo"]), part: state["TimingData"]?["SessionPart"]?.int ?? 0)
+            if next != timing { timing = next }
+            let first = next.rows.first?.num
+            if first != leader { leader = first }
+        }
+        if changed("RaceControlMessages") {
+            let next = TimingModel.raceControl(state)
+            if next != raceControl { raceControl = next }
+        }
+        let next = HeaderSnapshot(state, session: session)
+        if next != header { header = next }
+    }
+
+    private func runHooks(jump: Bool) {
+        for hook in hooks { hook(self, jump) }
     }
     var clock: LiveClock?
     /// Bumped on a replay seek or source switch: a jump, not playback (no banners)
@@ -73,24 +122,22 @@ final class PitwallStore {
         }
         if changed { state = next }
         if self.clock != clock { self.clock = clock }
+        if changed { runHooks(jump: false) }
     }
 
     /// Replace the whole state (replay frames). `jump` marks a seek rather than playback.
     func replace(_ topics: LiveState, clock: LiveClock?, jump: Bool = false) {
-        if state != topics { state = topics }
+        let changed = state != topics
+        if changed { state = topics }
         if self.clock != clock { self.clock = clock }
         if jump { resync += 1 }
+        if changed || jump { runHooks(jump: jump) }
     }
 
     // MARK: Drivers
 
     /// DriverList, in list order. Kept up to date as `state` changes (the map reads it every frame).
     private(set) var drivers: [Driver] = []
-
-    private func refreshDrivers(from old: LiveState) {
-        guard old["DriverList"] != state["DriverList"] else { return }
-        drivers = Self.parseDrivers(state["DriverList"])
-    }
 
     static func parseDrivers(_ json: JSON?) -> [Driver] {
         guard let list = json?.object else { return [] }
@@ -145,6 +192,7 @@ final class PitwallStore {
         clock = nil
         state = [:]
         buffers.reset()
+        hasCarData = false
         wallNow = { F1Time.nowMs() }
         resync += 1
     }
@@ -158,7 +206,8 @@ final class PitwallStore {
 
     func skip(by seconds: Double) {
         guard let replay else { return }
-        driver?.seek(to: min(max(replay.at + seconds * 1000, replay.start), replay.end))
+        // In a replay the board's clock is the playhead
+        driver?.seek(to: min(max(trackNow() + seconds * 1000, replay.start), replay.end))
     }
 
     func setSpeed(_ speed: Double) { driver?.setSpeed(speed) }

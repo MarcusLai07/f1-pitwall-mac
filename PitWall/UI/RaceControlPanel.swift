@@ -5,8 +5,8 @@ struct RaceControlPanel: View {
     let store: PitwallStore
 
     var body: some View {
-        let messages = TimingModel.raceControl(store.state)
-        let offset = Format.gmtOffset(store.state["SessionInfo"]?["GmtOffset"]?.string ?? store.session?.gmtOffset)
+        let messages = store.raceControl
+        let offset = Format.gmtOffset(store.header.gmtOffset ?? store.session?.gmtOffset)
         Panel("Race control") {
             if messages.isEmpty {
                 Text(store.source == .none ? "No session" : "No messages yet")

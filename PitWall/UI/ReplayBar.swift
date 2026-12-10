@@ -3,7 +3,6 @@ import SwiftUI
 /// Replay controls: play/pause, ±10 s, seek, speed, and back to live
 struct ReplayBar: View {
     let store: PitwallStore
-    @State private var scrub: Double?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -42,22 +41,8 @@ struct ReplayBar: View {
         Button { store.skip(by: 10) } label: { Image(systemName: "goforward.10") }
             .buttonStyle(.borderless).help("Forward 10 seconds (→)")
 
-        Text(Format.duration((scrub ?? replay.at) - replay.start))
-            .font(.timing(12)).foregroundStyle(Theme.muted)
-            .frame(width: 58, alignment: .trailing)
-
-        Slider(
-            value: Binding(get: { scrub ?? replay.at }, set: { scrub = $0 }),
-            in: replay.start...max(replay.end, replay.start + 1),
-            onEditingChanged: { editing in
-                if !editing, let s = scrub {
-                    store.seek(to: s)
-                    scrub = nil
-                }
-            }
-        )
-        .tint(Theme.red)
-        .controlSize(.small)
+        // Only this follows the playhead, so the rest of the bar stays put while it moves
+        Playhead(store: store, start: replay.start, end: replay.end)
 
         Text(Format.duration(replay.end - replay.start))
             .font(.timing(12)).foregroundStyle(Theme.dim)
@@ -76,5 +61,33 @@ struct ReplayBar: View {
         Button("Go live") { store.startLive() }
             .buttonStyle(.bordered)
             .controlSize(.small)
+    }
+}
+
+/// Elapsed time and the seek slider
+private struct Playhead: View {
+    let store: PitwallStore
+    let start: Double
+    let end: Double
+    @State private var scrub: Double?
+
+    var body: some View {
+        let at = scrub ?? store.replayAt
+        Text(Format.duration(at - start))
+            .font(.timing(12)).foregroundStyle(Theme.muted)
+            .frame(width: 58, alignment: .trailing)
+
+        Slider(
+            value: Binding(get: { at }, set: { scrub = $0 }),
+            in: start...max(end, start + 1),
+            onEditingChanged: { editing in
+                if !editing, let s = scrub {
+                    store.seek(to: s)
+                    scrub = nil
+                }
+            }
+        )
+        .tint(Theme.red)
+        .controlSize(.small)
     }
 }

@@ -3,7 +3,7 @@ import Foundation
 // Turns the raw F1 topics into the rows the tower and telemetry show.
 // A port of src/data/derive.ts.
 
-enum SessionKind {
+enum SessionKind: Equatable {
     case practice, qualifying, race
 
     init(_ info: JSON?) {

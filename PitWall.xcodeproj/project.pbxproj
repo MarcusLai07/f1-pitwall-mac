@@ -19,6 +19,7 @@
 		2614DEEAE9D1563E49167E9A /* Circuits.swift in Sources */ = {isa = PBXBuildFile; fileRef = E604F0EEE1588C2D66CF0ABE /* Circuits.swift */; };
 		2D9418926821E9D2FA181354 /* Archive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5CE1D6DB97B750D106B09F /* Archive.swift */; };
 		2DD962B7B2A446E5DE94E1DC /* SessionPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C40E32AD08B27D8E3A5D819D /* SessionPicker.swift */; };
+		3027BA79F702539390E113A7 /* Snapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98BB997323E505BD77366C02 /* Snapshots.swift */; };
 		3D96FC0DDF07905018B9D400 /* TelemetryPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F925B80019AC8ADBCE333434 /* TelemetryPanel.swift */; };
 		3F4184C20905A6C1595786A1 /* RaceControlPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96396E416BBBF71A779DB153 /* RaceControlPanel.swift */; };
 		462AF5A1C8DAF59DD089EE89 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AE2DF3BFED07D26C2D08B8A /* ContentView.swift */; };
@@ -33,10 +34,10 @@
 		A9611BCF12FA2C8079930E92 /* TopBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AF017E407F0FC6D4706EA87 /* TopBar.swift */; };
 		AA3715B5701F8F32E1672C37 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = D79F3F65A62F200C857D467A /* Models.swift */; };
 		AA80215069AB19CD6AAF6EE9 /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BF56A092D30FBB5F9526310 /* Account.swift */; };
+		AC529695C5BF2795C2795F6F /* TimingModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EFA8BA659F7B4F004153691 /* TimingModel.swift */; };
 		B675B238F6EB08EFB32B0972 /* PitWallApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B3D868906E703AAF27A0FB2 /* PitWallApp.swift */; };
 		B8ABE46F3380D58EA81EFD02 /* Decode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88E0CCE7A210E55D09F5D62B /* Decode.swift */; };
 		BB99904D7AC0278EF4EB8650 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F60AF91998F75CC0254A989 /* Theme.swift */; };
-		BEF523256CD3264B0DF57A77 /* TimingModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14540E56815C87DC80025485 /* TimingModel.swift */; };
 		C9F9E8BCE5FBB80EF8343593 /* MapShaders.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5786A85FAB157D076C3A531 /* MapShaders.swift */; };
 		CE52FF5C67C4F53ECD731B09 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1548D1A0E1316706F648FDB6 /* Assets.xcassets */; };
 		DD887F12604BCFC1EBBB6665 /* OpenF1.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C8C93D236A16AF7A44991DB /* OpenF1.swift */; };
@@ -49,7 +50,6 @@
 		016462DE67447047AACE9B08 /* Catalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Catalog.swift; sourceTree = "<group>"; };
 		03E44D3400D7A4B054E79F84 /* MapCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapCamera.swift; sourceTree = "<group>"; };
 		109C0B0B9346A7BD4F46CA6D /* LabelAtlas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelAtlas.swift; sourceTree = "<group>"; };
-		14540E56815C87DC80025485 /* TimingModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimingModel.swift; sourceTree = "<group>"; };
 		1548D1A0E1316706F648FDB6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		1B3D868906E703AAF27A0FB2 /* PitWallApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitWallApp.swift; sourceTree = "<group>"; };
 		2AE2DF3BFED07D26C2D08B8A /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -65,10 +65,12 @@
 		66F00BFA31A1488D50AFF273 /* Circuits */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Circuits; path = PitWall/Resources/Circuits; sourceTree = SOURCE_ROOT; };
 		7BF56A092D30FBB5F9526310 /* Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account.swift; sourceTree = "<group>"; };
 		88E0CCE7A210E55D09F5D62B /* Decode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Decode.swift; sourceTree = "<group>"; };
+		8EFA8BA659F7B4F004153691 /* TimingModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimingModel.swift; sourceTree = "<group>"; };
 		8F5BAD0A925F64CB269C1041 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 		94D368A05505E8904B5469D5 /* TrackFit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackFit.swift; sourceTree = "<group>"; };
 		96396E416BBBF71A779DB153 /* RaceControlPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceControlPanel.swift; sourceTree = "<group>"; };
 		98521C58FD17356D45B17570 /* LiveSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSource.swift; sourceTree = "<group>"; };
+		98BB997323E505BD77366C02 /* Snapshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshots.swift; sourceTree = "<group>"; };
 		B5786A85FAB157D076C3A531 /* MapShaders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapShaders.swift; sourceTree = "<group>"; };
 		B8BF0A3BC81D70A085E6B92F /* TrackPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackPath.swift; sourceTree = "<group>"; };
 		B9B934BA0FEE9F004A46AEC1 /* MapScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapScene.swift; sourceTree = "<group>"; };
@@ -131,7 +133,6 @@
 				C40E32AD08B27D8E3A5D819D /* SessionPicker.swift */,
 				F925B80019AC8ADBCE333434 /* TelemetryPanel.swift */,
 				3F60AF91998F75CC0254A989 /* Theme.swift */,
-				14540E56815C87DC80025485 /* TimingModel.swift */,
 				E4B9934B62369CBC3412AA1E /* TimingTower.swift */,
 				5AF017E407F0FC6D4706EA87 /* TopBar.swift */,
 			);
@@ -192,7 +193,9 @@
 				D3D9446B4854D5DC52267778 /* Buffers.swift */,
 				C78BB780944FCF272DEFD5DB /* JSON.swift */,
 				D79F3F65A62F200C857D467A /* Models.swift */,
+				98BB997323E505BD77366C02 /* Snapshots.swift */,
 				8F5BAD0A925F64CB269C1041 /* Store.swift */,
+				8EFA8BA659F7B4F004153691 /* TimingModel.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -294,10 +297,11 @@
 				0ABA23C95169AB2B71ED0AD1 /* ReplayBar.swift in Sources */,
 				2372FF204253AA0D122547C5 /* ReplaySource.swift in Sources */,
 				2DD962B7B2A446E5DE94E1DC /* SessionPicker.swift in Sources */,
+				3027BA79F702539390E113A7 /* Snapshots.swift in Sources */,
 				0E647EF4C7AE3202CD4D5B24 /* Store.swift in Sources */,
 				3D96FC0DDF07905018B9D400 /* TelemetryPanel.swift in Sources */,
 				BB99904D7AC0278EF4EB8650 /* Theme.swift in Sources */,
-				BEF523256CD3264B0DF57A77 /* TimingModel.swift in Sources */,
+				AC529695C5BF2795C2795F6F /* TimingModel.swift in Sources */,
 				F844B7E2009BCA64457FFD22 /* TimingTower.swift in Sources */,
 				A9611BCF12FA2C8079930E92 /* TopBar.swift in Sources */,
 				55CD41C8B1B33C8B31A7A5B4 /* TrackFit.swift in Sources */,

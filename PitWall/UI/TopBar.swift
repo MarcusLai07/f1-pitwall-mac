@@ -20,7 +20,7 @@ struct TopBar: View {
             if store.source != .none {
                 SessionClock(store: store)
                 Spacer(minLength: 8)
-                WeatherStrip(weather: store.state["WeatherData"])
+                WeatherStrip(weather: store.header.weather)
             }
 
             SourceChip(store: store)
@@ -42,9 +42,8 @@ struct TopBar: View {
     }
 
     @ViewBuilder private var sessionTitle: some View {
-        let info = store.state["SessionInfo"]
-        let meeting = info?["Meeting"]?["Name"]?.string ?? store.session?.meetingName
-        let name = info?["Name"]?.string ?? store.session?.name
+        let meeting = store.header.meeting ?? store.session?.meetingName
+        let name = store.header.name ?? store.session?.name
         if let meeting {
             VStack(alignment: .leading, spacing: 0) {
                 Text(meeting).font(.system(size: 13, weight: .semibold)).lineLimit(1)
@@ -60,17 +59,18 @@ private struct SessionClock: View {
     let store: PitwallStore
 
     var body: some View {
+        let h = store.header
         TimelineView(.periodic(from: .now, by: 1)) { _ in
             let now = store.trackNow()
-            let offset = Format.gmtOffset(store.state["SessionInfo"]?["GmtOffset"]?.string ?? store.session?.gmtOffset)
+            let offset = Format.gmtOffset(h.gmtOffset ?? store.session?.gmtOffset)
             HStack(spacing: 18) {
-                if let remaining = remaining(now: now) {
-                    Field(label: "Remaining", value: Format.duration(remaining))
+                if let clock = h.clock {
+                    Field(label: "Remaining", value: Format.duration(clock.remaining(at: now)))
                 }
-                if let lap = store.state["LapCount"]?["CurrentLap"]?.int, let total = store.state["LapCount"]?["TotalLaps"]?.int {
+                if let lap = h.lap, let total = h.totalLaps {
                     Field(label: "Lap", value: "\(lap) / \(total)")
                 }
-                if let status = Theme.trackStatus(store.state["TrackStatus"]?["Status"]?.string) {
+                if let status = Theme.trackStatus(h.trackStatus) {
                     Text(status.label.uppercased())
                         .font(.system(size: 10.5, weight: .bold))
                         .tracking(0.6)
@@ -82,15 +82,6 @@ private struct SessionClock: View {
                 Field(label: "Your time", value: Format.localClock(now))
             }
         }
-    }
-
-    private func remaining(now: Double) -> Double? {
-        guard let clock = store.state["ExtrapolatedClock"], let r = F1Time.hms(clock["Remaining"]?.string) else { return nil }
-        var ms = r * 1000
-        if clock["Extrapolating"]?.bool == true, let utc = F1Time.parseUtc(clock["Utc"]?.string) {
-            ms -= now - utc
-        }
-        return max(0, ms)
     }
 }
 
@@ -107,15 +98,15 @@ private struct Field: View {
 }
 
 private struct WeatherStrip: View {
-    let weather: JSON?
+    let weather: WeatherSnapshot?
 
     var body: some View {
         if let w = weather {
             HStack(spacing: 10) {
-                if let air = w["AirTemp"]?.double { item("thermometer.medium", "\(Int(air.rounded()))°") }
-                if let track = w["TrackTemp"]?.double { item("road.lanes", "\(Int(track.rounded()))°") }
-                if let wind = w["WindSpeed"]?.double { item("wind", String(format: "%.1f m/s", wind)) }
-                if w["Rainfall"]?.double ?? 0 > 0 { item("cloud.rain.fill", "Rain") }
+                if let air = w.air { item("thermometer.medium", "\(Int(air.rounded()))°") }
+                if let track = w.track { item("road.lanes", "\(Int(track.rounded()))°") }
+                if let wind = w.wind { item("wind", String(format: "%.1f m/s", wind)) }
+                if w.rain { item("cloud.rain.fill", "Rain") }
             }
             .font(.timing(12))
             .foregroundStyle(Theme.muted)

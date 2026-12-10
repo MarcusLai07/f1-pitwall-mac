@@ -65,7 +65,6 @@ struct ReplayInfo: Equatable, Sendable {
     var name: String
     var start: Double // track time of the first frame, ms
     var end: Double
-    var at: Double // current track time, ms
     var playing: Bool
     var speed: Double
     var loadProgress: Double? // 0...1 while loading

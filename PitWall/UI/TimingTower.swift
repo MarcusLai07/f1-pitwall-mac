@@ -6,9 +6,9 @@ struct TimingTower: View {
     let store: PitwallStore
 
     var body: some View {
-        let rows = TimingModel.rows(store.state)
-        let kind = SessionKind(store.state["SessionInfo"])
-        let part = store.state["TimingData"]?["SessionPart"]?.int ?? 0
+        let rows = store.timing.rows
+        let kind = store.timing.kind
+        let part = store.timing.part
         let zones = kind == .qualifying ? TimingModel.qualifyingZones(part: part, drivers: rows.count) : nil
 
         Panel(kind == .qualifying && part > 0 ? "Timing · Q\(part)" : "Timing") {

@@ -1,29 +1,38 @@
 import SwiftUI
 
 /// The header: session, time remaining and laps, track status, track and local time, weather,
-/// where the data comes from, and the Sessions button.
+/// where the data comes from, and the Calendar, Championship and Sessions buttons. Between
+/// sessions it looks ahead to the next one (Features/Season).
 struct TopBar: View {
     let store: PitwallStore
     @Binding var showSessions: Bool
 
     var body: some View {
+        let next = store.isBetweenSessions ? SeasonSchedule.shared.next : nil
         HStack(spacing: 18) {
             HStack(spacing: 7) {
                 RoundedRectangle(cornerRadius: 1.5).fill(Theme.red).frame(width: 4, height: 16)
                 Text("PIT WALL").font(.system(size: 13, weight: .heavy)).tracking(1)
             }
 
-            sessionTitle
+            if let next { NextSessionTitle(next: next) } else { sessionTitle }
 
             Spacer(minLength: 8)
 
-            if store.source != .none {
+            if let next {
+                NextSessionClock(next: next)
+                Spacer(minLength: 8)
+            } else if store.source != .none {
                 SessionClock(store: store)
                 Spacer(minLength: 8)
+            }
+            if store.source != .none {
                 WeatherStrip(weather: store.header.weather)
             }
 
             SourceChip(store: store)
+
+            SeasonButtons(store: store)
 
             Button {
                 showSessions = true
@@ -39,6 +48,7 @@ struct TopBar: View {
         .frame(height: 38)
         .background(Theme.panel)
         .overlay(alignment: .bottom) { Rectangle().fill(Theme.border).frame(height: 1) }
+        .task { SeasonSchedule.shared.start(account: store.account) }
     }
 
     @ViewBuilder private var sessionTitle: some View {

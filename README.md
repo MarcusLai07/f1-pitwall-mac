@@ -21,7 +21,7 @@ This app does the same work natively. Measured the same way (Release build, Appl
 |---|---|---|
 | Open, nothing loaded | 45 MB | 0% |
 | Live board: timing, map and race control | 81 MB | under 1% |
-| Replaying a race from OpenF1 at 1×, the whole board | about 175 MB | about 9% of one core |
+| Replaying a race from OpenF1 at 1×, the whole board | about 220 MB | about 11% of one core |
 | The extension, replaying a race | about 510 MB | about 90% of one core |
 
 The replay figures are 30-second averages with the window open but not in front.

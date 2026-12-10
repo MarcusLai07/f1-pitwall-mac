@@ -9,84 +9,89 @@ struct SessionPicker: View {
     private static let thisYear = Calendar.current.component(.year, from: Date())
     @State private var year = SessionPicker.thisYear
     @State private var meetings: [Meeting] = []
+    /// The season the list shows, once it's in: the list crosses over to a new one as it arrives
+    @State private var shownYear: Int?
     @State private var loading = false
     @State private var error: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text("Sessions").font(.f1(size: 17, weight: .bold))
-                Spacer()
-                Picker("Season", selection: $year) {
-                    ForEach((Self.thisYear - 2)...Self.thisYear, id: \.self) { Text(String($0)).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
+            SeasonPopoverHeader(title: "Sessions", detail: nil, height: 52) {
+                SegmentPills(selection: $year, values: Array(((Self.thisYear - 2)...Self.thisYear).reversed())) { String($0) }
                 Button("Done") { isPresented = false }
+                    .buttonStyle(PillButtonStyle())
                     .keyboardShortcut(.cancelAction)
             }
-            .padding(16)
 
-            // Live picks up a new sign-in (car data, radio) by reconnecting
-            SignInSection(account: store.account) {
-                if store.source == .live { store.startLive() }
-            }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 12)
-
-            HStack {
-                Button {
-                    store.startLive()
-                    isPresented = false
-                } label: {
-                    Label("Follow live", systemImage: "dot.radiowaves.left.and.right")
+            VStack(spacing: 10) {
+                // Live picks up a new sign-in (car data, radio) by reconnecting
+                SignInSection(account: store.account) {
+                    if store.source == .live { store.startLive() }
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.red)
-                Text("F1's live feed, for whatever session is running now")
-                    .font(.f1(size: 11.5)).foregroundStyle(Theme.muted)
-                Spacer()
+
+                HStack(spacing: 10) {
+                    Button {
+                        store.startLive()
+                        isPresented = false
+                    } label: {
+                        Label("Follow live", systemImage: "dot.radiowaves.left.and.right")
+                    }
+                    .buttonStyle(PillButtonStyle(prominent: true))
+                    Text("F1's live feed, for whatever session is running now")
+                        .font(.f1(size: 11.5)).foregroundStyle(Theme.muted)
+                    Spacer()
+                }
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 12)
+            .padding(16)
+            .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1) }
 
-            Divider()
-
-            Group {
+            ZStack {
                 if loading && meetings.isEmpty {
-                    ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                    ProgressView().controlSize(.small)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .transition(.opacity)
                 } else if let error, meetings.isEmpty {
                     Text(error).font(.f1(size: 12.5)).foregroundStyle(Theme.muted)
                         .multilineTextAlignment(.center).padding(30)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .transition(.opacity)
                 } else if meetings.isEmpty {
                     Text("No sessions in F1's archive for \(String(year)) yet")
                         .font(.f1(size: 12.5)).foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .transition(.opacity)
                 } else {
                     let started = meetings.filter { $0.sessions.contains { $0.phase() != .upcoming } }
                         .sorted { ($0.start ?? .distantPast) > ($1.start ?? .distantPast) }
                     let upcoming = meetings.filter { $0.sessions.allSatisfy { $0.phase() == .upcoming } }
                         .sorted { ($0.start ?? .distantPast) < ($1.start ?? .distantPast) }
-                    List {
-                        Section {
-                            ForEach(started) { row($0) }
-                        }
-                        if !upcoming.isEmpty {
-                            Section("Coming up") {
-                                ForEach(upcoming) { row($0) }
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+                            Section {
+                                ForEach(started) { row($0) }
+                            }
+                            if !upcoming.isEmpty {
+                                Section {
+                                    ForEach(upcoming) { row($0) }
+                                } header: {
+                                    SectionHeading(title: "Coming up")
+                                }
                             }
                         }
+                        .padding(.vertical, 6)
                     }
-                    .listStyle(.inset)
-                    .scrollContentBackground(.hidden)
+                    .scrollIndicators(.never)
+                    .id(shownYear)
+                    .transition(.opacity.combined(with: .offset(y: 8)))
                 }
             }
             .frame(maxHeight: .infinity)
+            .animation(reduceMotion ? nil : Theme.snappy, value: shownYear)
+            .animation(Theme.fade, value: loading && meetings.isEmpty)
         }
         .frame(width: 620, height: 640)
-        .background(Theme.panel)
+        .background(PanelBackground())
         .task(id: year) { await load() }
     }
 
@@ -107,6 +112,22 @@ struct SessionPicker: View {
             meetings = []
             self.error = error.localizedDescription
         }
+        shownYear = year
+    }
+}
+
+/// A pinned caps heading between the list's parts
+private struct SectionHeading: View {
+    let title: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            CapsLabel(title, color: Theme.muted)
+            Rectangle().fill(Theme.line).frame(height: 1)
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 30)
+        .background(Theme.panelBottom.opacity(0.96))
     }
 }
 
@@ -117,34 +138,35 @@ private struct MeetingRow: View {
     let open: (SessionRef) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(meeting.name).font(.f1(size: 13.5, weight: .semibold))
-                Text(meeting.location).font(.f1(size: 11.5)).foregroundStyle(Theme.muted)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(meeting.name).font(.f1(size: 14, weight: .bold)).foregroundStyle(Theme.text)
+                Text(meeting.location).font(.f1(size: 11.5)).foregroundStyle(Theme.dim)
                 Spacer()
                 if let start = meeting.start {
-                    Text(start.formatted(.dateTime.day().month(.abbreviated))).font(.f1(size: 11)).foregroundStyle(Theme.dim)
+                    Text(start.formatted(.dateTime.day().month(.abbreviated))).font(.timing(11, weight: .semibold)).foregroundStyle(Theme.dim)
                 }
             }
             HStack(spacing: 6) {
                 ForEach(meeting.sessions.sorted { ($0.start ?? .distantPast) < ($1.start ?? .distantPast) }) { s in
                     let phase = s.phase()
                     Button { open(s) } label: {
-                        HStack(spacing: 4) {
-                            if phase == .live { Circle().fill(Theme.red).frame(width: 6, height: 6) }
+                        HStack(spacing: 5) {
+                            if phase == .live { PulseDot(color: s.key == current ? .white : Theme.red, size: 5).frame(width: 8, height: 8) }
                             Text(short(s.name))
-                                .font(.f1(size: 11.5, weight: s.isRace ? .bold : .medium))
+                                .font(.f1(size: 11.5, weight: s.isRace ? .bold : .semibold))
                         }
-                        .padding(.horizontal, 4)
                     }
-                    .buttonStyle(.bordered)
-                    .tint(s.key == current || phase == .live ? Theme.red : nil)
+                    .buttonStyle(SessionChipStyle(current: s.key == current, live: phase == .live))
                     .disabled(phase == .upcoming)
                     .help(help(s, phase))
                 }
             }
         }
-        .padding(.vertical, 6)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 11)
+        .hoverHighlight()
+        .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1).padding(.horizontal, 16) }
     }
 
     private func help(_ s: SessionRef, _ phase: SessionPhase) -> String {
@@ -166,6 +188,46 @@ private struct MeetingRow: View {
     }
 }
 
+/// A session to replay: the one playing in red, a live one outlined in red, upcoming ones faint
+private struct SessionChipStyle: ButtonStyle {
+    var current = false
+    var live = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        ChipBody(configuration: configuration, current: current, live: live)
+    }
+
+    private struct ChipBody: View {
+        let configuration: Configuration
+        let current: Bool
+        let live: Bool
+        @State private var hover = false
+        @Environment(\.isEnabled) private var enabled
+
+        var body: some View {
+            let fill: AnyShapeStyle = current ? AnyShapeStyle(Theme.red.opacity(hover ? 1 : 0.9).gradient)
+                : live ? AnyShapeStyle(Theme.red.opacity(hover ? 0.26 : 0.16))
+                : !enabled ? AnyShapeStyle(Color.clear)
+                : configuration.isPressed ? AnyShapeStyle(Color(hex: "34343a"))
+                : AnyShapeStyle(hover ? Color(hex: "2a2a2f") : Theme.secondary)
+            configuration.label
+                .foregroundStyle(current ? .white : !enabled ? Theme.faint : live ? Color(hex: "fca5a5") : hover ? Theme.text : Color(hex: "d4d4d8"))
+                .padding(.horizontal, 11)
+                .frame(height: 26)
+                .background(fill, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .strokeBorder(live && !current ? Theme.red.opacity(0.55) : !enabled ? Theme.line : Color.white.opacity(hover ? 0.12 : 0.06), lineWidth: 1)
+                )
+                .scaleEffect(configuration.isPressed ? 0.95 : 1)
+                .contentShape(Rectangle())
+                .onHover { hover = $0 && enabled }
+                .animation(Theme.fade, value: hover)
+                .animation(Theme.snappy, value: configuration.isPressed)
+        }
+    }
+}
+
 /// F1 TV sign-in. The password goes only to F1 and isn't kept; the token goes in the Keychain.
 private struct SignInSection: View {
     let account: F1Account
@@ -174,14 +236,19 @@ private struct SignInSection: View {
     @State private var password = ""
     @State private var busy = false
     @State private var error: String?
+    @FocusState private var focus: Field?
+
+    private enum Field { case email, password }
 
     var body: some View {
         Group {
             if account.isSignedIn {
-                HStack(spacing: 8) {
-                    Image(systemName: "checkmark.seal.fill").foregroundStyle(Theme.green)
+                HStack(spacing: 10) {
+                    Image(systemName: "checkmark.seal.fill")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Theme.green.gradient)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("Signed in to F1 TV").font(.f1(size: 12.5, weight: .semibold))
+                        Text("Signed in to F1 TV").font(.f1(size: 12.5, weight: .bold)).foregroundStyle(Theme.text)
                         Text([account.email, account.expires.map { "until \($0.formatted(date: .abbreviated, time: .omitted))" }].compactMap { $0 }.joined(separator: " · "))
                             .font(.f1(size: 11)).foregroundStyle(Theme.muted)
                     }
@@ -190,10 +257,11 @@ private struct SignInSection: View {
                         account.signOut()
                         onChange()
                     }
-                    .controlSize(.small)
+                    .buttonStyle(PillButtonStyle())
                 }
+                .transition(.opacity)
             } else {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 10) {
                     if let problem = account.problem {
                         Text(problem).font(.f1(size: 11.5, weight: .semibold)).foregroundStyle(Theme.amber)
                     }
@@ -203,23 +271,38 @@ private struct SignInSection: View {
                     HStack(spacing: 8) {
                         TextField("Email", text: $email)
                             .textContentType(.username)
+                            .focused($focus, equals: .email)
+                            .modifier(FieldChrome(focused: focus == .email))
                         SecureField("Password", text: $password)
                             .textContentType(.password)
+                            .focused($focus, equals: .password)
                             .onSubmit(signIn)
+                            .modifier(FieldChrome(focused: focus == .password))
                         Button(action: signIn) {
-                            if busy { ProgressView().controlSize(.small) } else { Text("Sign in") }
+                            ZStack {
+                                Text("Sign in").opacity(busy ? 0 : 1)
+                                if busy { ProgressView().controlSize(.mini) }
+                            }
+                            .frame(minWidth: 52)
                         }
+                        .buttonStyle(PillButtonStyle(prominent: true))
                         .disabled(busy || email.isEmpty || password.isEmpty)
+                        .opacity(busy || email.isEmpty || password.isEmpty ? 0.5 : 1)
+                        .animation(Theme.fade, value: email.isEmpty || password.isEmpty)
                     }
-                    .textFieldStyle(.roundedBorder)
                     if let error {
                         Text(error).font(.f1(size: 11.5)).foregroundStyle(Color(hex: "f87171"))
+                            .transition(.opacity.combined(with: .move(edge: .top)))
                     }
                 }
+                .animation(Theme.snappy, value: error)
+                .transition(.opacity)
             }
         }
         .padding(12)
-        .background(Theme.secondary.opacity(0.6), in: RoundedRectangle(cornerRadius: 8))
+        .background(Color.black.opacity(0.22), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.line, lineWidth: 1))
+        .animation(Theme.snappy, value: account.isSignedIn)
     }
 
     private func signIn() {
@@ -236,5 +319,24 @@ private struct SignInSection: View {
             }
             busy = false
         }
+    }
+}
+
+/// A dark text field with a hairline edge that turns red while you type in it
+private struct FieldChrome: ViewModifier {
+    let focused: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .textFieldStyle(.plain)
+            .font(.f1(size: 12.5))
+            .padding(.horizontal, 10)
+            .frame(height: 30)
+            .background(Color.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .strokeBorder(focused ? Theme.red.opacity(0.7) : Theme.border, lineWidth: 1)
+            )
+            .animation(Theme.fade, value: focused)
     }
 }

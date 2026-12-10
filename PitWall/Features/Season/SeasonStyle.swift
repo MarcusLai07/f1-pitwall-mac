@@ -1,5 +1,8 @@
 import SwiftUI
 
+// The pop-ups' shared look: the extension's shades, the title row, step buttons, and the sliding
+// segmented pills the championship, the race brief and the session picker switch with.
+
 /// The extension's Tailwind shades used by the calendar, championship and header look-ahead
 enum SeasonStyle {
     static let zinc100 = Color(hex: "f4f4f5")
@@ -28,31 +31,179 @@ enum SeasonStyle {
     static let purple500 = Color(hex: "a855f7")
 }
 
-/// A popover's title row: the title in small caps, a detail beside it, and controls on the right
+/// A popover's title row: the title in small caps, a detail beside it, controls on the right, and
+/// a hairline under it. The championship, the calendar and the session picker all open with one.
 struct SeasonPopoverHeader<Trailing: View>: View {
     let title: String
     var detail: String?
+    var height: CGFloat = 44
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
         HStack(spacing: 10) {
             Text(title.uppercased())
-                .font(.f1(size: 12, weight: .bold))
-                .tracking(0.8)
+                .font(.f1(size: 12.5, weight: .bold))
+                .tracking(1.2)
+                .foregroundStyle(SeasonStyle.zinc100)
                 .fixedSize()
             if let detail {
-                Text(detail).font(.f1(size: 11.5)).foregroundStyle(SeasonStyle.zinc400).lineLimit(1)
+                Text(detail)
+                    .font(.f1(size: 11.5))
+                    .foregroundStyle(SeasonStyle.zinc500)
+                    .lineLimit(1)
+                    .contentTransition(.numericText())
+                    .animation(Theme.snappy, value: detail)
             }
             Spacer(minLength: 8)
             trailing()
         }
         .padding(.horizontal, 14)
-        .frame(height: 40)
+        .frame(height: height)
+        .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1) }
     }
 }
 
 extension SeasonPopoverHeader where Trailing == EmptyView {
     init(title: String, detail: String?) {
         self.init(title: title, detail: detail) { EmptyView() }
+    }
+}
+
+/// A small chevron button for stepping months and rounds
+struct SeasonStepButton: View {
+    let symbol: String
+    let help: String
+    let action: () -> Void
+    @Environment(\.isEnabled) private var enabled
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 10, weight: .bold))
+        }
+        .buttonStyle(IconButtonStyle(size: 24))
+        .opacity(enabled ? 1 : 0.35)
+        .animation(Theme.fade, value: enabled)
+        .help(help)
+    }
+}
+
+// MARK: - Segmented pills and row buttons
+
+
+/// A segmented control in the board's style: the picked segment sits on a pill that slides to the
+/// next one picked, like the drawer's tabs. For the championship's tables, the race brief's
+/// sections and the session picker's seasons, in place of the system's segmented picker.
+struct SegmentPills<Value: Hashable, Label: View>: View {
+    @Binding var selection: Value
+    let values: [Value]
+    var height: CGFloat = 24
+    @ViewBuilder var label: (Value) -> Label
+
+    @Namespace private var pill
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(values, id: \.self) { value in
+                Segment(picked: value == selection, height: height, pill: pill) {
+                    selection = value
+                } label: {
+                    label(value)
+                }
+            }
+        }
+        .padding(2)
+        .background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Theme.line, lineWidth: 1))
+        .animation(reduceMotion ? nil : Theme.snappy, value: selection)
+        .fixedSize()
+    }
+
+    private struct Segment<L: View>: View {
+        let picked: Bool
+        let height: CGFloat
+        let pill: Namespace.ID
+        let action: () -> Void
+        @ViewBuilder var label: () -> L
+        @State private var hover = false
+
+        var body: some View {
+            Button(action: action) {
+                label()
+                    .font(.f1(size: 11.5, weight: .bold))
+                    .tracking(0.3)
+                    .lineLimit(1)
+                    .foregroundStyle(picked ? Color.white : hover ? Theme.text : Theme.muted)
+                    .padding(.horizontal, 10)
+                    .frame(height: height)
+                    .background {
+                        if picked {
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .fill(Color(hex: "3a3a40"))
+                                .overlay(alignment: .top) {
+                                    // A lit top edge, like the panels
+                                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                        .strokeBorder(LinearGradient(colors: [.white.opacity(0.14), .clear], startPoint: .top, endPoint: .bottom), lineWidth: 1)
+                                }
+                                .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
+                                .matchedGeometryEffect(id: "pill", in: pill)
+                        } else if hover {
+                            RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Theme.hover)
+                        }
+                    }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(SoftPressStyle())
+            .onHover { hover = $0 }
+            .animation(Theme.fade, value: hover)
+        }
+    }
+}
+
+extension SegmentPills where Label == Text {
+    /// Segments labelled with their titles
+    init(selection: Binding<Value>, values: [Value], height: CGFloat = 24, title: @escaping (Value) -> String) {
+        self.init(selection: selection, values: values, height: height) { Text(title($0)) }
+    }
+}
+
+/// A plain button that gives a little under the pointer when pressed
+struct SoftPressStyle: ButtonStyle {
+    var scale: CGFloat = 0.96
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? scale : 1)
+            .animation(Theme.snappy, value: configuration.isPressed)
+    }
+}
+
+/// A row that lights up under the pointer and gives a little when pressed: list rows you can click
+struct HoverRowButtonStyle: ButtonStyle {
+    var cornerRadius: CGFloat = 6
+    var fill: Color = .clear
+
+    func makeBody(configuration: Configuration) -> some View {
+        RowBody(configuration: configuration, cornerRadius: cornerRadius, fill: fill)
+    }
+
+    private struct RowBody: View {
+        let configuration: Configuration
+        let cornerRadius: CGFloat
+        let fill: Color
+        @State private var hover = false
+        @Environment(\.isEnabled) private var enabled
+
+        var body: some View {
+            configuration.label
+                .background(
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .fill(configuration.isPressed ? Theme.pressed : hover && enabled ? Theme.hover : fill)
+                )
+                .contentShape(Rectangle())
+                .onHover { hover = $0 }
+                .animation(.easeOut(duration: 0.12), value: hover)
+                .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+        }
     }
 }

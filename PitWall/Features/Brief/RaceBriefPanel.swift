@@ -26,8 +26,8 @@ struct RaceBriefPanel: View {
             HStack(spacing: 8) {
                 if !embedded {
                     Text("RACE BRIEF")
-                        .font(.f1(size: 10.5, weight: .semibold))
-                        .tracking(0.8)
+                        .font(.f1(size: 10.5, weight: .bold))
+                        .tracking(1.1)
                         .foregroundStyle(Theme.muted)
                         .fixedSize()
                 }
@@ -36,15 +36,15 @@ struct RaceBriefPanel: View {
                     .layoutPriority(1)
             }
             .padding(.horizontal, 10)
-            .frame(height: 26)
-            Divider().overlay(Theme.border)
+            .frame(height: 36)
+            Rectangle().fill(Theme.line).frame(height: 1)
             BriefPages(store: store, model: model)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .background(embedded ? Color.clear : Theme.panel)
-        .clipShape(RoundedRectangle(cornerRadius: embedded ? 0 : 8, style: .continuous))
+        .background { if !embedded { PanelBackground() } }
+        .clipShape(RoundedRectangle(cornerRadius: embedded ? 0 : 10, style: .continuous))
         .overlay {
-            if !embedded { RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Theme.border, lineWidth: 1) }
+            if !embedded { RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.border.opacity(0.9), lineWidth: 1) }
         }
         .onAppear { model.activate(store) }
         .onDisappear { model.deactivate() }
@@ -153,7 +153,7 @@ private struct BriefHeader: View {
         HStack(spacing: 10) {
             if let t = model.target {
                 if name {
-                    Text(t.meeting.name).font(.f1(size: 12, weight: .bold)).foregroundStyle(Tone.text)
+                    Text(t.meeting.name).font(.f1(size: 13, weight: .black)).foregroundStyle(Tone.text)
                 }
                 if circuit, let c = t.meeting.circuitShortName {
                     Text(c).font(.f1(size: 11)).foregroundStyle(Theme.muted)
@@ -165,15 +165,9 @@ private struct BriefHeader: View {
                         .help("\(t.race?.name ?? "Race") start, your time")
                 }
             }
-            Picker("Section", selection: Bindable(model).tab) {
-                ForEach(BriefTab.allCases) { tab in
-                    Text(label(tab)).tag(tab)
-                }
+            SegmentPills(selection: Bindable(model).tab, values: BriefTab.allCases, height: 24) { tab in
+                label(tab)
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .controlSize(.small)
-            .fixedSize()
             .help(rulesSpecial(model.event) ? "Something unusual in this weekend's rules" : "Race brief sections. Swipe to move between them.")
         }
         .lineLimit(1)
@@ -181,11 +175,26 @@ private struct BriefHeader: View {
     }
 
     /// The extension marks the rules tab when something's unusual, and counts grid drops
-    private func label(_ tab: BriefTab) -> String {
+    @ViewBuilder private func label(_ tab: BriefTab) -> some View {
         switch tab {
-        case .rules: rulesSpecial(model.event) ? "Rules •" : "Rules"
-        case .grid: model.grid.isEmpty ? tab.label : "\(tab.label) (\(model.grid.count))"
-        default: tab.label
+        case .rules:
+            HStack(spacing: 4) {
+                Text(tab.label)
+                if rulesSpecial(model.event) { Circle().fill(Tone.amber400).frame(width: 5, height: 5) }
+            }
+        case .grid:
+            HStack(spacing: 4) {
+                Text(tab.label)
+                if !model.grid.isEmpty {
+                    Text("\(model.grid.count)")
+                        .font(.f1(size: 9.5, weight: .bold))
+                        .foregroundStyle(.black)
+                        .frame(minWidth: 15, minHeight: 15)
+                        .background(Tone.orange400, in: Capsule())
+                }
+            }
+        default:
+            Text(tab.label)
         }
     }
 }
@@ -273,6 +282,7 @@ private struct PageScroll<Content: View>: View {
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
         }
+        .scrollIndicators(.never)
     }
 }
 
@@ -306,21 +316,41 @@ private struct Card<Content: View, Aside: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Text(title.uppercased())
                     .font(.f1(size: 9.5, weight: .bold))
-                    .tracking(1.2)
+                    .tracking(1.3)
                     .foregroundStyle(special ? Tone.amber400 : Theme.muted)
                 Spacer(minLength: 0)
                 aside
             }
             content
         }
-        .padding(10)
+        .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(special ? Tone.amber950.opacity(0.22) : Tone.card.opacity(0.45), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(special ? Tone.amber900.opacity(0.8) : Theme.border))
+        .background(CardFill(special: special))
+    }
+}
+
+/// A brief card's ground: a faint fall of light, a hairline edge lit at the top; amber when special
+private struct CardFill: View {
+    var special = false
+    var radius: CGFloat = 10
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        shape
+            .fill(special
+                ? LinearGradient(colors: [Tone.amber950.opacity(0.34), Tone.amber950.opacity(0.18)], startPoint: .top, endPoint: .bottom)
+                : LinearGradient(colors: [Color.white.opacity(0.035), Color.white.opacity(0.015)], startPoint: .top, endPoint: .bottom))
+            .overlay(
+                shape.strokeBorder(
+                    special
+                        ? LinearGradient(colors: [Tone.amber900, Tone.amber900.opacity(0.6)], startPoint: .top, endPoint: .bottom)
+                        : LinearGradient(colors: [Color.white.opacity(0.1), Color.white.opacity(0.05)], startPoint: .top, endPoint: .bottom),
+                    lineWidth: 1)
+            )
     }
 }
 
@@ -459,8 +489,8 @@ private struct Chip: View {
             .tracking(caps ? 1 : 0)
             .foregroundStyle(ink)
             .padding(.horizontal, 6)
-            .padding(.vertical, 1.5)
-            .background(fill, in: RoundedRectangle(cornerRadius: 4))
+            .padding(.vertical, 2)
+            .background(fill, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
             .fixedSize()
     }
 }
@@ -501,7 +531,8 @@ private struct WeatherCard: View {
             case .ready(let w):
                 HStack(spacing: 16) {
                     HStack(alignment: .firstTextBaseline, spacing: 1) {
-                        Text("\(w.temp)").font(.f1(size: 26, weight: .black)).foregroundStyle(Tone.text)
+                        Text("\(w.temp)").font(.f1(size: 28, weight: .black)).foregroundStyle(Tone.text)
+                            .contentTransition(.numericText(value: Double(w.temp)))
                         Text("°C").font(.f1(size: 14)).foregroundStyle(Theme.muted)
                     }
                     VStack(alignment: .leading, spacing: 1) {
@@ -624,24 +655,54 @@ private struct Tile: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text("\(label.uppercased()) ›")
-                    .font(.f1(size: 9, weight: .bold))
-                    .tracking(1)
-                    .foregroundStyle(tone == .amber ? Tone.amber400 : tone == .orange ? Tone.orange400 : Theme.muted)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 3) {
+                    Text(label.uppercased())
+                    Image(systemName: "chevron.right").font(.system(size: 7, weight: .heavy))
+                }
+                .font(.f1(size: 9, weight: .bold))
+                .tracking(1)
+                .foregroundStyle(tone == .amber ? Tone.amber400 : tone == .orange ? Tone.orange400 : Theme.muted)
                 Text(title).font(.f1(size: 12.5, weight: .bold)).foregroundStyle(Tone.text)
                 Text(sub).font(.f1(size: 11)).foregroundStyle(Theme.muted)
             }
             .lineLimit(1)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(tone == .amber ? Tone.amber950.opacity(0.35) : Tone.card.opacity(0.75), in: RoundedRectangle(cornerRadius: 6))
-            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(tone == .amber ? Tone.amber900 : Theme.faint.opacity(0.8)))
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TileStyle(tone: tone))
         .help("Open \(label)")
+    }
+
+    /// Lights up under the pointer and gives a little when pressed
+    private struct TileStyle: ButtonStyle {
+        let tone: Tint?
+
+        func makeBody(configuration: Configuration) -> some View {
+            TileBody(configuration: configuration, tone: tone)
+        }
+    }
+
+    private struct TileBody: View {
+        let configuration: ButtonStyleConfiguration
+        let tone: Tint?
+        @State private var hover = false
+
+        var body: some View {
+            let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+            configuration.label
+                .background(
+                    shape.fill(tone == .amber ? Tone.amber950.opacity(hover ? 0.5 : 0.35) : Tone.card.opacity(hover ? 1 : 0.75))
+                )
+                .overlay(shape.fill(configuration.isPressed ? Theme.pressed : hover ? Theme.hover : .clear))
+                .overlay(shape.strokeBorder(tone == .amber ? Tone.amber900 : Color.white.opacity(hover ? 0.16 : 0.08), lineWidth: 1))
+                .scaleEffect(configuration.isPressed ? 0.98 : 1)
+                .contentShape(shape)
+                .onHover { hover = $0 }
+                .animation(Theme.fade, value: hover)
+                .animation(Theme.snappy, value: configuration.isPressed)
+        }
     }
 }
 
@@ -676,8 +737,8 @@ private struct Fact: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(label.uppercased()).font(.f1(size: 9)).tracking(0.8).foregroundStyle(Theme.muted)
-            Text(value ?? "—").font(.timing(12.5, weight: .bold)).foregroundStyle(Tone.text)
+            Text(label.uppercased()).font(.caps(9)).tracking(0.9).foregroundStyle(Theme.muted)
+            Text(value ?? "—").font(.timing(13, weight: .bold)).foregroundStyle(Tone.text)
             if let sub { Text(sub).font(.f1(size: 10)).foregroundStyle(Theme.muted) }
         }
         .fixedSize()
@@ -912,11 +973,10 @@ private struct RulesPage: View {
                             .foregroundStyle(Theme.muted)
                             .tint(Tone.amber300)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 8)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 9)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Tone.card.opacity(0.45), in: RoundedRectangle(cornerRadius: 8))
-                            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.border))
+                            .background(CardFill())
                     }
                     Note("Only what's specific to this event. The standard \(season) rules aren't repeated.")
                 }
@@ -961,10 +1021,9 @@ private struct RulesPage: View {
             Spacer(minLength: 0)
             if let doc = r.doc { DocLink(doc: doc).font(.f1(size: 10.5)) }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(r.special ? Tone.amber950.opacity(0.22) : Tone.card.opacity(0.45), in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(r.special ? Tone.amber900.opacity(0.8) : Theme.border))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(CardFill(special: r.special))
     }
 }
 
@@ -1003,7 +1062,7 @@ private struct GridPage: View {
                         }
                         if let pu = event?.puReport {
                             let drops = event?.grid.filter { ($0.fact ?? "").range(of: "power unit|PU element", options: [.regularExpression, .caseInsensitive]) != nil }.count ?? 0
-                            Divider().overlay(Theme.border)
+                            Rectangle().fill(Theme.line).frame(height: 1)
                             HStack(spacing: 8) {
                                 Chip(text: "Power units", caps: true)
                                 Text(drops > 0 ? "\(drops) new-element \(drops == 1 ? "penalty" : "penalties") this weekend." : "No new elements over the season limit so far.")
@@ -1018,11 +1077,11 @@ private struct GridPage: View {
                         Card("Stewards this weekend") {
                             VStack(spacing: 0) {
                                 ForEach(Array(pending.enumerated()), id: \.element.id) { i, p in
-                                    if i > 0 { Divider().overlay(Theme.border.opacity(0.7)) }
+                                    if i > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
                                     summons(p, drivers)
                                 }
                                 ForEach(Array(stewards.enumerated()), id: \.element.id) { i, s in
-                                    if i > 0 || !pending.isEmpty { Divider().overlay(Theme.border.opacity(0.7)) }
+                                    if i > 0 || !pending.isEmpty { Rectangle().fill(Theme.line).frame(height: 1) }
                                     decision(s, drivers)
                                 }
                             }
@@ -1044,9 +1103,8 @@ private struct GridPage: View {
         Text(text)
             .font(.f1(size: 11, weight: .black))
             .foregroundStyle(Theme.isLight(hex) ? .black : .white)
-            .frame(width: 40)
-            .padding(.vertical, 2)
-            .background(Color(hex: hex), in: RoundedRectangle(cornerRadius: 4))
+            .frame(width: 40, height: 18)
+            .background(Color(hex: hex).gradient, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
     }
 
     private func drop(_ g: BriefGridDrop, _ drivers: [String: Driver]) -> some View {
@@ -1105,7 +1163,9 @@ private struct GridPage: View {
                 .help(help)
             outcome()
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 6)
+        .padding(.horizontal, 4)
+        .hoverHighlight(cornerRadius: 6)
     }
 
     private func summons(_ p: BriefPendingDoc, _ drivers: [String: Driver]) -> some View {

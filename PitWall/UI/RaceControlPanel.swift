@@ -6,7 +6,7 @@ struct RaceControlPanel: View {
     let store: PitwallStore
 
     var body: some View {
-        Panel("Race control", accessory: { RaceControlAccessory(store: store) }) {
+        Panel("Race control", accessory: { RaceControlAccessory(store: store, spread: false) }) {
             RaceControlList(store: store)
         }
     }

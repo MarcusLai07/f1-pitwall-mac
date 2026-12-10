@@ -124,6 +124,7 @@ final class ReplaySource: FeedSource {
                     let rec = try await Task.detached(priority: .userInitiated) {
                         try await Archive.load(path: path, token: token, progress: report)
                     }.value
+                    await store.history.prepare(rec)
                     guard !stopped, !Task.isCancelled else { return }
                     begin(rec)
                     return
@@ -136,6 +137,7 @@ final class ReplaySource: FeedSource {
             let built = try await Task.detached(priority: .userInitiated) {
                 try await OpenF1Timing.load(session: session, progress: report)
             }.value
+            await store.history.prepare(built.rec)
             guard !stopped, !Task.isCancelled else { return }
             let stream = OpenF1Stream(plan: built.plan)
             stream.onLoaded = { [weak self] range in self?.landed(range) }

@@ -45,6 +45,7 @@ final class PitwallStore {
 
     /// Features that keep their own record of the session hook in here
     init() {
+        onStateChange { store, jump in store.history.stateChanged(store, jump: jump) }
         onStateChange { store, jump in store.banners.update(store, jump: jump) }
         radio.attach(to: self)
     }
@@ -100,6 +101,8 @@ final class PitwallStore {
     let account = F1Account()
     /// Team radio: the clips up to the board's time, playback and transcripts (Features/Radio)
     let radio = TeamRadioModel()
+    /// The session's laps, pit stops, stints and stewards' cases, and the drawer (Features/History)
+    let history = SessionHistory()
 
     @ObservationIgnored let buffers = TelemetryBuffers()
     /// "Now" in the source's wall-clock domain: real time when live, the playhead in replay

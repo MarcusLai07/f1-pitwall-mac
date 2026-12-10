@@ -44,6 +44,7 @@ struct TimingTower: View {
                 }
             }
         }
+        .environment(store.history)
     }
 }
 
@@ -129,7 +130,7 @@ private struct TowerRow: View, Equatable {
             if cols.gap { timeText(row.position == 1 && isRace ? "Leader" : row.gap, color: Theme.muted).frame(width: Columns.gap, alignment: .trailing) }
             timeText(row.lastLap.value, color: cellColor(row.lastLap, plain: .white)).frame(width: Columns.last, alignment: .trailing)
             timeText(row.bestLap.value, color: row.bestLap.ob ? Theme.purple : Theme.muted).frame(width: Columns.best, alignment: .trailing)
-            tyre.frame(width: Columns.tyre, alignment: .leading).padding(.leading, 10)
+            TyreHistoryButton(row: row) { tyre }.frame(width: Columns.tyre, alignment: .leading).padding(.leading, 10)
             if cols.pits {
                 Text(row.pitStops > 0 ? "\(row.pitStops)" : "")
                     .font(.timing(12))

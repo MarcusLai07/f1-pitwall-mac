@@ -12,6 +12,9 @@ struct CalendarPanel: View {
     @State private var selected: Int?
     /// The month shown (its first day); until one's picked, the next round's
     @State private var month: Date?
+    /// Which way the last month change went, for the grid's slide
+    @State private var forward = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(account: F1Account) {
         self.account = account
@@ -22,7 +25,6 @@ struct CalendarPanel: View {
         let year = SeasonSchedule.year(of: now)
         VStack(spacing: 0) {
             SeasonPopoverHeader(title: "Calendar", detail: "\(String(year)) season · your time")
-            Divider().overlay(Theme.border)
             switch schedule.seasons[year] {
             case .loaded(let season):
                 content(season.meetings, now: now)
@@ -33,7 +35,7 @@ struct CalendarPanel: View {
             }
         }
         .frame(width: Self.width)
-        .background(Theme.panel)
+        .background(PanelBackground())
         .task {
             schedule.start(account: account)
             schedule.ensure(year)
@@ -42,11 +44,11 @@ struct CalendarPanel: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(.f1(size: 12))
+            .font(.f1(size: 12.5))
             .foregroundStyle(SeasonStyle.zinc500)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
-            .padding(24)
+            .padding(28)
     }
 
     @ViewBuilder private func content(_ meetings: [Meeting], now: Date) -> some View {
@@ -56,18 +58,27 @@ struct CalendarPanel: View {
         let picked = selected ?? focus?.key
         let shown = month ?? CalendarMath.firstOfMonth(next?.session.start ?? focus?.start ?? now)
         HStack(alignment: .top, spacing: 0) {
-            CalendarMonthGrid(meetings: meetings, month: shown, selected: picked, today: now, setMonth: { month = $0 }, pick: { selected = $0 })
-                .padding(12)
-                .frame(width: 272)
-            Divider().overlay(Theme.border)
+            CalendarMonthGrid(meetings: meetings, month: shown, selected: picked, today: now, forward: forward, setMonth: { go(to: $0, from: shown) }, pick: { selected = $0 })
+                .padding(14)
+                .frame(width: 280)
+            Rectangle().fill(Theme.line).frame(width: 1)
             CalendarRoundDetail(meetings: meetings, key: picked, schedule: schedule) { m in
                 selected = m.key
-                month = CalendarMath.firstOfMonth(m.sessions.first?.start ?? now)
+                go(to: CalendarMath.firstOfMonth(m.sessions.first?.start ?? now), from: shown)
             }
-            .padding(12)
+            .padding(14)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .fixedSize(horizontal: false, vertical: true)
+        .animation(reduceMotion ? nil : Theme.snappy, value: shown)
+        .animation(reduceMotion ? nil : Theme.snappy, value: picked)
+    }
+}
+
+extension CalendarPanel {
+    private func go(to new: Date, from old: Date) {
+        forward = new >= old
+        month = new
     }
 }
 
@@ -113,6 +124,7 @@ private struct CalendarMonthGrid: View {
     let month: Date
     let selected: Int?
     let today: Date
+    let forward: Bool
     let setMonth: (Date) -> Void
     let pick: (Int) -> Void
 
@@ -130,53 +142,60 @@ private struct CalendarMonthGrid: View {
         }
         let todayKey = CalendarMath.dayKey(today)
         return VStack(spacing: 0) {
-            HStack {
-                Button { shift(-1) } label: { Image(systemName: "chevron.left") }
-                    .buttonStyle(.borderless).help("Previous month")
+            HStack(spacing: 4) {
+                SeasonStepButton(symbol: "chevron.left", help: "Previous month") { shift(-1) }
                 Text(month.formatted(.dateTime.month(.wide).year()))
-                    .font(.f1(size: 12, weight: .bold))
-                    .foregroundStyle(SeasonStyle.zinc200)
+                    .font(.f1(size: 13, weight: .bold))
+                    .foregroundStyle(SeasonStyle.zinc100)
                     .frame(maxWidth: .infinity)
-                Button { shift(1) } label: { Image(systemName: "chevron.right") }
-                    .buttonStyle(.borderless).help("Next month")
+                    .contentTransition(.numericText(countsDown: !forward))
+                SeasonStepButton(symbol: "chevron.right", help: "Next month") { shift(1) }
             }
-            .foregroundStyle(SeasonStyle.zinc400)
-            .padding(.bottom, 8)
+            .padding(.bottom, 10)
 
-            HStack(spacing: 3) {
+            HStack(spacing: 4) {
                 ForEach(CalendarMath.weekdays, id: \.self) { d in
                     Text(d.uppercased())
-                        .font(.f1(size: 9, weight: .bold))
-                        .tracking(0.6)
+                        .font(.caps(9))
+                        .tracking(0.8)
                         .foregroundStyle(SeasonStyle.zinc500)
                         .frame(maxWidth: .infinity)
                 }
             }
-            .padding(.bottom, 4)
+            .padding(.bottom, 6)
 
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 3), count: 7), spacing: 3) {
-                ForEach(Array(CalendarMath.cells(month).enumerated()), id: \.offset) { _, day in
-                    if let day {
-                        let key = CalendarMath.dayKey(day)
-                        CalendarDayCell(day: day, meeting: byDay[key], picked: byDay[key]?.key == selected, today: key == todayKey, pick: pick)
-                    } else {
-                        Color.clear.frame(height: 30)
+            // The month slides over the way it was stepped
+            ZStack(alignment: .top) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
+                    ForEach(Array(CalendarMath.cells(month).enumerated()), id: \.offset) { _, day in
+                        if let day {
+                            let key = CalendarMath.dayKey(day)
+                            CalendarDayCell(day: day, meeting: byDay[key], picked: byDay[key]?.key == selected, today: key == todayKey, pick: pick)
+                        } else {
+                            Color.clear.frame(height: 32)
+                        }
                     }
                 }
+                .id(month)
+                .transition(.asymmetric(
+                    insertion: .opacity.combined(with: .offset(x: forward ? 18 : -18)),
+                    removal: .opacity.combined(with: .offset(x: forward ? -18 : 18))
+                ))
             }
+            .clipped()
 
             HStack(spacing: 12) {
                 legend(Circle().fill(Theme.red).frame(width: 5, height: 5), "Race")
                 legend(Circle().fill(SeasonStyle.purple400).frame(width: 5, height: 5), "Sprint weekend")
-                legend(RoundedRectangle(cornerRadius: 3).strokeBorder(SeasonStyle.sky400).frame(width: 10, height: 10), "Today")
+                legend(RoundedRectangle(cornerRadius: 3, style: .continuous).strokeBorder(SeasonStyle.sky400, lineWidth: 1).frame(width: 10, height: 10), "Today")
                 Spacer(minLength: 0)
             }
-            .padding(.top, 10)
+            .padding(.top, 12)
         }
     }
 
     private func legend(_ mark: some View, _ text: String) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 5) {
             mark
             Text(text).font(.f1(size: 10)).foregroundStyle(SeasonStyle.zinc500)
         }
@@ -193,36 +212,45 @@ private struct CalendarDayCell: View {
     let picked: Bool
     let today: Bool
     let pick: (Int) -> Void
+    @State private var hover = false
 
     var body: some View {
         let isRace = meeting.map { m in
             m.sessions.contains { $0.name == "Race" && $0.start.map(CalendarMath.dayKey) == CalendarMath.dayKey(day) }
         } ?? false
+        let weekend = meeting != nil
         Button {
             if let meeting { pick(meeting.key) }
         } label: {
             Text("\(Calendar.current.component(.day, from: day))")
-                .font(.timing(11.5, weight: picked ? .bold : .regular))
-                .foregroundStyle(picked ? .white : meeting != nil ? SeasonStyle.zinc100 : SeasonStyle.zinc500)
+                .font(.timing(12, weight: picked ? .bold : weekend ? .semibold : .regular))
+                .foregroundStyle(picked ? .white : weekend ? SeasonStyle.zinc100 : SeasonStyle.zinc600)
                 .frame(maxWidth: .infinity)
-                .frame(height: 30)
-                .background(picked ? Theme.red.opacity(0.8) : meeting != nil ? SeasonStyle.zinc800.opacity(0.8) : .clear,
-                            in: RoundedRectangle(cornerRadius: 6))
+                .frame(height: 32)
+                .background {
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(picked ? AnyShapeStyle(Color(hex: "c00500").gradient)
+                            : weekend ? AnyShapeStyle(hover ? SeasonStyle.zinc700 : SeasonStyle.zinc800.opacity(0.85))
+                            : AnyShapeStyle(Color.clear))
+                        .shadow(color: picked ? Theme.red.opacity(0.35) : .clear, radius: 5, y: 1)
+                }
                 .overlay(alignment: .bottom) {
                     if isRace, let meeting {
                         Circle()
                             .fill(picked ? .white : meeting.isSprint ? SeasonStyle.purple400 : Theme.red)
                             .frame(width: 4, height: 4)
-                            .padding(.bottom, 3)
+                            .padding(.bottom, 4)
                     }
                 }
                 .overlay {
-                    if today { RoundedRectangle(cornerRadius: 6).strokeBorder(SeasonStyle.sky400) }
+                    if today { RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(SeasonStyle.sky400, lineWidth: 1.5) }
                 }
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SoftPressStyle(scale: 0.92))
         .disabled(meeting == nil)
+        .onHover { hover = $0 && weekend }
+        .animation(.easeOut(duration: 0.12), value: hover)
         .help(meeting?.name ?? "")
     }
 }
@@ -244,48 +272,62 @@ private struct CalendarRoundDetail: View {
                 let isNext = next?.meeting.key == meeting.key
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 6) {
-                        Button { pick(meetings[i - 1]) } label: { Image(systemName: "chevron.left") }
-                            .buttonStyle(.borderless).disabled(i == 0).help("Previous round")
+                        SeasonStepButton(symbol: "chevron.left", help: "Previous round") { pick(meetings[i - 1]) }
+                            .disabled(i == 0)
                         Text("ROUND \(i + 1)")
-                            .font(.f1(size: 10, weight: .bold))
-                            .tracking(0.8)
-                            .foregroundStyle(SeasonStyle.zinc500)
-                        Button { pick(meetings[i + 1]) } label: { Image(systemName: "chevron.right") }
-                            .buttonStyle(.borderless).disabled(i == meetings.count - 1).help("Next round")
+                            .font(.caps(10))
+                            .tracking(1)
+                            .foregroundStyle(SeasonStyle.zinc400)
+                            .contentTransition(.numericText(value: Double(i)))
+                            .frame(minWidth: 64)
+                        SeasonStepButton(symbol: "chevron.right", help: "Next round") { pick(meetings[i + 1]) }
+                            .disabled(i == meetings.count - 1)
                         Spacer(minLength: 8)
                         CalendarRoundState(meeting: meeting, now: now, isNext: isNext)
                     }
-                    .foregroundStyle(SeasonStyle.zinc400)
 
-                    Text(meeting.name)
-                        .font(.f1(size: 15, weight: .black))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .padding(.top, 8)
-                    Text(subtitle(meeting))
-                        .font(.f1(size: 11))
-                        .foregroundStyle(SeasonStyle.zinc400)
-                        .lineLimit(1)
-                        .padding(.top, 1)
+                    // Old and new rounds cross over in place
+                    ZStack(alignment: .topLeading) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(meeting.name)
+                                .font(.f1(size: 16, weight: .black))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                                .padding(.top, 10)
+                            Text(subtitle(meeting))
+                                .font(.f1(size: 11.5))
+                                .foregroundStyle(SeasonStyle.zinc400)
+                                .lineLimit(1)
+                                .padding(.top, 1)
 
-                    if let next, isNext, !next.live, let start = next.session.start {
-                        Text("\(next.session.name) \(Self.until(start.timeIntervalSince(now)))")
-                            .font(.f1(size: 11, weight: .bold))
-                            .foregroundStyle(SeasonStyle.amber300)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 5)
-                            .background(SeasonStyle.amber400.opacity(0.1), in: RoundedRectangle(cornerRadius: 6))
-                            .padding(.top, 8)
-                    }
+                            if let next, isNext, !next.live, let start = next.session.start {
+                                HStack(spacing: 7) {
+                                    Image(systemName: "timer").font(.system(size: 10.5, weight: .semibold))
+                                    Text("\(next.session.name) \(Self.until(start.timeIntervalSince(now)))")
+                                        .font(.f1(size: 11.5, weight: .bold))
+                                        .contentTransition(.numericText())
+                                }
+                                .foregroundStyle(SeasonStyle.amber300)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 10)
+                                .frame(height: 28)
+                                .background(SeasonStyle.amber400.opacity(0.1), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(SeasonStyle.amber400.opacity(0.18), lineWidth: 1))
+                                .padding(.top, 10)
+                            }
 
-                    VStack(spacing: 4) {
-                        ForEach(meeting.sessions) { CalendarSessionRow(session: $0, now: now) }
-                        if meeting.sessions.isEmpty {
-                            Text("No sessions listed yet.").font(.f1(size: 11)).foregroundStyle(SeasonStyle.zinc500)
+                            VStack(spacing: 4) {
+                                ForEach(meeting.sessions) { CalendarSessionRow(session: $0, now: now) }
+                                if meeting.sessions.isEmpty {
+                                    Text("No sessions listed yet.").font(.f1(size: 11)).foregroundStyle(SeasonStyle.zinc500)
+                                }
+                            }
+                            .padding(.top, 10)
                         }
+                        // A new round's details settle in as it's picked
+                        .id(meeting.key)
+                        .transition(.opacity.combined(with: .offset(y: 4)))
                     }
-                    .padding(.top, 8)
                 }
             }
         } else {
@@ -330,11 +372,12 @@ private struct CalendarRoundState: View {
             : ("Upcoming", SeasonStyle.zinc800, SeasonStyle.zinc300)
         Text(label.uppercased())
             .font(.f1(size: 9.5, weight: .black))
-            .tracking(0.6)
+            .tracking(0.8)
             .foregroundStyle(text)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 3)
-            .background(fill, in: RoundedRectangle(cornerRadius: 4))
+            .padding(.horizontal, 7)
+            .frame(height: 20)
+            .background(fill, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(text.opacity(0.18), lineWidth: 1))
     }
 }
 
@@ -350,28 +393,32 @@ private struct CalendarSessionRow: View {
 
     var body: some View {
         let phase = session.phase(now: now)
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             badge
             Text(session.name)
-                .font(.f1(size: 12, weight: .semibold))
-                .foregroundStyle(SeasonStyle.zinc200)
+                .font(.f1(size: 12.5, weight: .semibold))
+                .foregroundStyle(SeasonStyle.zinc100)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let start = session.start {
                 Text(start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-                    .font(.timing(11))
+                    .font(.timing(11, weight: .semibold))
                     .foregroundStyle(SeasonStyle.zinc400)
                     .frame(width: 80, alignment: .trailing)
                 Text(Self.clock.string(from: start))
-                    .font(.timing(12, weight: .bold))
+                    .font(.timing(12.5, weight: .bold))
                     .foregroundStyle(SeasonStyle.zinc100)
-                    .frame(width: 38, alignment: .trailing)
+                    .frame(width: 40, alignment: .trailing)
                 Group {
                     switch phase {
-                    case .live: Text("LIVE").font(.f1(size: 10.5, weight: .bold)).foregroundStyle(Theme.red)
+                    case .live:
+                        HStack(spacing: 2) {
+                            PulseDot(color: Theme.red, size: 5)
+                            Text("LIVE").font(.f1(size: 10.5, weight: .bold)).tracking(0.6).foregroundStyle(Theme.red)
+                        }
                     case .past: Text("✓ done")
-                    case .upcoming: Text(CalendarRoundDetail.until(start.timeIntervalSince(now)))
+                    case .upcoming: Text(CalendarRoundDetail.until(start.timeIntervalSince(now))).contentTransition(.numericText())
                     }
                 }
                 .font(.f1(size: 10.5))
@@ -380,8 +427,10 @@ private struct CalendarSessionRow: View {
             }
         }
         .padding(.horizontal, 8)
-        .frame(height: 28)
-        .background(phase == .live ? Theme.red.opacity(0.15) : SeasonStyle.zinc900.opacity(0.7), in: RoundedRectangle(cornerRadius: 6))
+        .frame(height: 32)
+        .background(phase == .live ? Theme.red.opacity(0.15) : SeasonStyle.zinc900.opacity(0.75), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(phase == .live ? Theme.red.opacity(0.35) : Theme.line, lineWidth: 1))
+        .hoverHighlight(cornerRadius: 7)
         .opacity(phase == .past ? 0.55 : 1)
     }
 
@@ -397,10 +446,10 @@ private struct CalendarSessionRow: View {
             : (SeasonSchedule.shortName(name), SeasonStyle.zinc700, SeasonStyle.zinc300)
         return Text(label.uppercased())
             .font(.f1(size: 9.5, weight: .black))
-            .tracking(0.6)
+            .tracking(0.7)
             .foregroundStyle(text)
-            .frame(width: 54, height: 17)
-            .background(color.opacity(0.15), in: RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(color.opacity(0.4)))
+            .frame(width: 54, height: 19)
+            .background(color.opacity(0.16), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(color.opacity(0.45), lineWidth: 1))
     }
 }

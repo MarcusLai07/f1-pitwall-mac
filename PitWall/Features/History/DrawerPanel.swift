@@ -194,24 +194,28 @@ private struct TabLabel: View {
 
 // MARK: - Investigations
 
-/// Each incident's latest status, the cars, the reason and any penalty
+/// Each incident's latest status, the cars, the reason and any penalty. The latest update comes
+/// first, so a case the stewards move on glides to the top.
 private struct InvestigationsList: View {
     let store: PitwallStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let history = store.history
         let incidents = history.incidents
         if incidents.isEmpty {
-            EmptyNote(store.source == .none ? "No session" : "No incidents noted yet")
+            EmptyNote(store.source == .none ? "No session" : "No incidents noted yet", symbol: "exclamationmark.shield")
         } else {
             let offset = history.gmtOffset
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(incidents) { inc in
                         IncidentRow(incident: inc, offset: offset, store: store)
-                        Divider().overlay(Theme.border.opacity(0.5))
+                            .hoverHighlight()
+                            .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
                     }
                 }
+                .animation(reduceMotion ? nil : Theme.glide, value: incidents.map(\.id))
             }
         }
     }
@@ -223,31 +227,51 @@ private struct IncidentRow: View {
     let store: PitwallStore
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 StatusChip(status: incident.status)
                 ForEach(incident.cars, id: \.self) { DriverChip(num: $0, store: store) }
                 if !incident.place.isEmpty {
-                    Text(incident.place).font(.f1(size: 12, weight: .semibold)).foregroundStyle(Color(hex: "d4d4d8"))
+                    Text(incident.place.uppercased())
+                        .font(.caps(10))
+                        .tracking(0.8)
+                        .foregroundStyle(Theme.muted)
+                        .padding(.leading, 2)
                 }
             }
+            .padding(.bottom, 2)
             if !incident.reason.isEmpty {
                 Text(incident.reason)
-                    .font(.f1(size: 12.5, weight: .semibold))
-                    .foregroundStyle(Color(hex: "f4f4f5"))
+                    .font(.f1(size: 12.5, weight: .bold))
+                    .tracking(0.15)
+                    .foregroundStyle(Theme.text)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !incident.outcome.isEmpty {
-                Text(incident.outcome).font(.f1(size: 12, weight: .bold)).foregroundStyle(Color(hex: "f87171"))
+                Text(incident.outcome)
+                    .font(.f1(size: 12, weight: .bold))
+                    .tracking(0.15)
+                    .foregroundStyle(Color(hex: "f87171"))
+                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
             Text(meta)
-                .font(.timing(11, weight: .regular))
-                .foregroundStyle(Theme.muted)
+                .font(.timing(11, weight: .semibold))
+                .foregroundStyle(Theme.dim)
+                .contentTransition(.numericText())
                 .help(incident.updates.count > 1 ? updates : "")
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
+        // A case still with the stewards keeps an orange edge
+        .overlay(alignment: .leading) {
+            if incident.status.isOpen {
+                Rectangle().fill(Color(hex: "f97316")).frame(width: 2).transition(.opacity)
+            }
+        }
+        .overlay(alignment: .bottom) { DrawerRowSeparator() }
+        .animation(Theme.snappy, value: incident.status)
+        .animation(Theme.snappy, value: incident.outcome)
     }
 
     private var meta: String {
@@ -276,85 +300,104 @@ private struct StatusChip: View {
         case .penalty: (Color(hex: "dc2626"), .white)
         }
         Text(status.label.uppercased())
-            .font(.f1(size: 10, weight: .bold))
-            .tracking(0.4)
+            .font(.f1(size: 9.5, weight: .bold))
+            .tracking(0.7)
             .foregroundStyle(fg)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(bg, in: RoundedRectangle(cornerRadius: 3))
+            .padding(.horizontal, 7)
+            .frame(height: 18)
+            .background(bg.gradient, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+            .contentTransition(.interpolate)
     }
 }
 
 // MARK: - Track limits
 
-/// Strikes per driver: deleted laps, the black and white flag, any penalty
+/// Strikes per driver: deleted laps, the black and white flag, any penalty. A driver who picks up
+/// a strike glides to their new place.
 private struct TrackLimitsList: View {
     let store: PitwallStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let history = store.history
         let tallies = history.trackLimits
         if tallies.isEmpty {
-            EmptyNote(store.source == .none ? "No session" : "No track limits strikes yet")
+            EmptyNote(store.source == .none ? "No session" : "No track limits strikes yet", symbol: "road.lanes")
         } else {
             let isRace = history.kind == .race
             VStack(spacing: 0) {
-                Text(isRace ? "Races: the 3rd strike brings a black and white flag, the next one a penalty." : "Deleted laps for exceeding track limits.")
-                    .font(.f1(size: 11))
-                    .foregroundStyle(Theme.muted)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                Divider().overlay(Theme.border)
+                HStack(spacing: 6) {
+                    Image(systemName: "info.circle").font(.system(size: 10.5, weight: .semibold)).foregroundStyle(Theme.dim)
+                    Text(isRace ? "Races: the 3rd strike brings a black and white flag, the next one a penalty." : "Deleted laps for exceeding track limits.")
+                        .font(.f1(size: 11))
+                        .foregroundStyle(Theme.muted)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12)
+                .frame(height: 30)
+                .overlay(alignment: .bottom) { DrawerRowSeparator() }
                 ScrollView {
                     LazyVStack(spacing: 0) {
                         ForEach(tallies) { t in
                             TallyRow(tally: t, isRace: isRace, store: store)
-                            Divider().overlay(Theme.border.opacity(0.5))
+                                .equatable()
+                                .hoverHighlight()
+                                .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
                         }
                     }
+                    .animation(reduceMotion ? nil : Theme.glide, value: tallies.map(\.id))
                 }
             }
         }
     }
 }
 
-private struct TallyRow: View {
+private struct TallyRow: View, Equatable {
     let tally: TrackLimitsTally
     let isRace: Bool
     let store: PitwallStore
+
+    static func == (a: Self, b: Self) -> Bool { a.tally == b.tally && a.isRace == b.isRace }
 
     var body: some View {
         HStack(spacing: 12) {
             DriverChip(num: tally.num, store: store)
             HStack(spacing: 4) {
                 ForEach(0..<max(4, tally.count), id: \.self) { i in
-                    Circle().fill(i < tally.count ? (i >= 3 ? Color(hex: "ef4444") : i == 2 ? Color(hex: "f97316") : Theme.yellow) : Theme.border)
-                        .frame(width: 10, height: 10)
+                    StrikeDot(lit: i < tally.count, color: i >= 3 ? Color(hex: "ef4444") : i == 2 ? Color(hex: "f97316") : Theme.yellow)
                 }
             }
+            .animation(Theme.snappy, value: tally.count)
             .help("\(tally.count) strike\(tally.count == 1 ? "" : "s")")
             Text("\(tally.count)")
                 .font(.timing(14, weight: .bold))
-                .foregroundStyle(Color(hex: "f4f4f5"))
+                .foregroundStyle(Theme.text)
+                .contentTransition(.numericText(value: Double(tally.count)))
+                .animation(Theme.snappy, value: tally.count)
                 .frame(width: 22, alignment: .leading)
             (Text(turns).foregroundStyle(Theme.muted)
                 + Text(tally.strikes.contains { $0.reinstated } ? " · reinstated lap" : "").foregroundStyle(Color(hex: "4ade80")))
-                .font(.f1(size: 12))
+                .font(.timing(12, weight: .semibold))
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if !tally.penalty.isEmpty {
                 // The row already says who: "5 SECOND TIME PENALTY FOR CAR 18 (STR)" → "5 SECOND TIME PENALTY"
-                Chip(text: tally.penalty.replacing(#/ FOR CARS? \d+.*$/#, with: ""), bg: Color(hex: "dc2626"), fg: .white)
+                Chip(text: tally.penalty.replacing(#/ FOR CARS? \d+.*$/#, with: ""), bg: AnyShapeStyle(Color(hex: "dc2626").gradient), fg: .white)
                     .help(tally.penalty)
+                    .transition(.scale(scale: 0.8).combined(with: .opacity))
             } else if tally.blackWhiteFlag || (isRace && tally.count >= 3) {
-                Chip(text: tally.blackWhiteFlag ? "B/W FLAG" : "NEXT = B/W", bg: Color(hex: "e4e4e7"), fg: .black)
+                BlackWhiteChip(text: tally.blackWhiteFlag ? "B/W FLAG" : "NEXT = B/W")
                     .help(tally.blackWhiteFlag ? "Shown the black and white flag" : "The next strike brings the black and white flag")
+                    .transition(.scale(scale: 0.8).combined(with: .opacity))
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
+        .padding(.horizontal, 12)
+        .frame(height: 36)
+        .overlay(alignment: .bottom) { DrawerRowSeparator() }
+        .animation(Theme.snappy, value: tally.penalty)
+        .animation(Theme.snappy, value: tally.blackWhiteFlag)
     }
 
     /// "T5 ×2, T9"
@@ -368,18 +411,72 @@ private struct TallyRow: View {
     }
 }
 
+/// One strike: lit in its colour, or an empty socket
+private struct StrikeDot: View {
+    let lit: Bool
+    let color: Color
+
+    var body: some View {
+        ZStack {
+            Circle().fill(Color.white.opacity(0.07))
+            Circle().fill(color.gradient)
+                .shadow(color: color.opacity(0.5), radius: 3)
+                .scaleEffect(lit ? 1 : 0.2)
+                .opacity(lit ? 1 : 0)
+        }
+        .frame(width: 10, height: 10)
+    }
+}
+
+/// Light, with the flag's black half folded into its far corner
+private struct BlackWhiteChip: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.f1(size: 9.5, weight: .bold))
+            .tracking(0.6)
+            .foregroundStyle(.black)
+            .lineLimit(1)
+            .padding(.leading, 7)
+            .padding(.trailing, 16)
+            .frame(height: 18)
+            .background {
+                ZStack(alignment: .trailing) {
+                    LinearGradient(colors: [Color(hex: "f4f4f5"), Color(hex: "d4d4d8")], startPoint: .top, endPoint: .bottom)
+                    Corner().fill(Color(hex: "18181b")).frame(width: 12)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+            }
+            .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Color(hex: "71717a"), lineWidth: 1))
+    }
+
+    /// The flag's diagonal: the lower trailing half of the corner
+    private struct Corner: Shape {
+        func path(in r: CGRect) -> Path {
+            var p = Path()
+            p.move(to: CGPoint(x: r.maxX, y: r.minY))
+            p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+            p.addLine(to: CGPoint(x: r.minX, y: r.maxY))
+            p.closeSubpath()
+            return p
+        }
+    }
+}
+
 private struct Chip: View {
     let text: String
-    let bg: Color
+    let bg: AnyShapeStyle
     let fg: Color
 
     var body: some View {
         Text(text)
-            .font(.f1(size: 10, weight: .bold))
+            .font(.f1(size: 9.5, weight: .bold))
+            .tracking(0.6)
             .foregroundStyle(fg)
             .lineLimit(1)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(bg, in: RoundedRectangle(cornerRadius: 3))
+            .padding(.horizontal, 7)
+            .frame(height: 18)
+            .background(bg, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
     }
 }

@@ -47,14 +47,14 @@ struct TyrePopover: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 9)
-            Divider().overlay(Theme.border)
+            .frame(height: 40)
+            Rectangle().fill(Theme.line).frame(height: 1)
 
-            HStack(alignment: .top, spacing: 14) {
-                Stat(label: "Pit stops", value: "\(row.pitStops)")
-                if laneTotal > 0 { Stat(label: "In pit lane", value: String(format: "%.1f s", laneTotal)) }
-                Stat(label: "Laps", value: "\(row.laps)")
-                if let t = row.tyre { Stat(label: "Current set", value: "\(TyreSet.name(t.compound)) · \(t.age) \(t.age == 1 ? "lap" : "laps")") }
+            HStack(alignment: .top, spacing: 16) {
+                Stat(label: "Pit stops", value: "\(row.pitStops)", number: Double(row.pitStops))
+                if laneTotal > 0 { Stat(label: "In pit lane", value: String(format: "%.1f s", laneTotal), number: laneTotal) }
+                Stat(label: "Laps", value: "\(row.laps)", number: Double(row.laps))
+                if let t = row.tyre { Stat(label: "Current set", value: "\(TyreSet.name(t.compound)) · \(t.age) \(t.age == 1 ? "lap" : "laps")", number: Double(t.age)) }
             }
             .padding(.horizontal, 12)
             .padding(.top, 10)
@@ -64,7 +64,7 @@ struct TyrePopover: View {
                     .font(.f1(size: 12))
                     .foregroundStyle(Theme.muted)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
+                    .padding(.vertical, 18)
             } else {
                 Strip(sets: sets)
                     .padding(.horizontal, 12)
@@ -73,22 +73,26 @@ struct TyrePopover: View {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(sets) { s in
                             SetRow(set: s)
+                                .transition(.opacity.combined(with: .move(edge: .bottom)))
                             if s.n < sets.count {
                                 PitRow(stop: pits.after[s.n - 1], fromFlags: fromFlags)
                             } else if let now = pits.inPitNow {
                                 PitRow(stop: now, fromFlags: fromFlags)
+                                    .transition(.opacity)
                             }
                         }
                     }
                     .padding(8)
                     .padding(.top, 2)
+                    .animation(Theme.glide, value: sets.count)
                 }
+                .scrollIndicators(.never)
                 .frame(maxHeight: 380)
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(width: Self.width)
-        .background(Theme.background)
+        .background(PanelBackground())
     }
 
     /// A stop's pit-lane time: the official one, or (no official times in this session) the
@@ -163,7 +167,7 @@ private struct PitMatch {
     }
 }
 
-/// Proportional strip: one segment per set
+/// Proportional strip: one segment per set, new sets bright, used ones dimmer
 private struct Strip: View {
     let sets: [TyreSet]
 
@@ -174,26 +178,28 @@ private struct Strip: View {
             HStack(spacing: 2) {
                 ForEach(sets) { s in
                     Rectangle()
-                        .fill(Theme.tyre(s.compound).opacity(s.isNew ? 1 : 0.6))
+                        .fill(Theme.tyre(s.compound).opacity(s.isNew ? 1 : 0.55).gradient)
                         .frame(width: max(6, room * CGFloat(Double(s.laps) / total)))
                 }
             }
+            .animation(Theme.glide, value: sets.map(\.laps))
         }
-        .frame(height: 10)
+        .frame(height: 8)
         .clipShape(Capsule())
     }
 }
 
 private struct SetRow: View {
     let set: TyreSet
+    @State private var hover = false
 
     var body: some View {
         HStack(spacing: 10) {
-            TyreDot(compound: set.compound)
-                .opacity(set.isNew ? 1 : 0.75)
+            TyreDot(compound: set.compound, size: 22)
+                .opacity(set.isNew ? 1 : 0.8)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(TyreSet.name(set.compound)).font(.f1(size: 13, weight: .bold)).foregroundStyle(Color(hex: "f4f4f5"))
+                    Text(TyreSet.name(set.compound)).font(.f1(size: 13, weight: .bold)).foregroundStyle(Theme.text)
                     Text(set.isNew ? "new" : set.usedLaps > 0 ? "used +\(set.usedLaps)" : "used")
                         .font(.f1(size: 11, weight: .semibold))
                         .foregroundStyle(set.isNew ? Color(hex: "4ade80") : Theme.muted)
@@ -204,19 +210,41 @@ private struct SetRow: View {
                 Text((set.laps == 0 ? "No laps yet" : set.from == set.to ? "Lap \(set.from)" : "Laps \(set.from)–\(set.to)") + (set.best.map { " · best \($0)" } ?? ""))
                     .font(.timing(11, weight: .regular))
                     .foregroundStyle(Theme.muted)
+                    .contentTransition(.numericText())
             }
             Spacer(minLength: 0)
-            HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text("\(set.laps)").font(.timing(14, weight: .bold)).foregroundStyle(Color(hex: "f4f4f5"))
-                Text(set.laps == 1 ? "lap" : "laps").font(.f1(size: 10, weight: .semibold)).foregroundStyle(Theme.dim)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text("\(set.laps)")
+                    .font(.timing(15, weight: .bold))
+                    .foregroundStyle(Theme.text)
+                    .contentTransition(.numericText(value: Double(set.laps)))
+                Text(set.laps == 1 ? "LAP" : "LAPS").font(.caps(9)).tracking(0.8).foregroundStyle(Theme.dim)
             }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(set.current ? Color(hex: "27272a") : Color(hex: "18181b"), in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            if set.current { RoundedRectangle(cornerRadius: 8).strokeBorder(Color(hex: "52525b"), lineWidth: 1) }
+        .padding(.leading, 8)
+        .padding(.trailing, 10)
+        .padding(.vertical, 7)
+        .background {
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(set.current ? Color(hex: "222226") : Color(hex: "18181b"))
+                .overlay {
+                    // The set on the car now carries a faint wash of its compound
+                    if set.current {
+                        LinearGradient(colors: [Theme.tyre(set.compound).opacity(0.1), .clear], startPoint: .leading, endPoint: .init(x: 0.5, y: 0.5))
+                            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    }
+                }
+                .overlay {
+                    if hover { RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Theme.hover) }
+                }
         }
+        .overlay {
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .strokeBorder(set.current ? Color(hex: "52525b") : Theme.line, lineWidth: 1)
+        }
+        .onHover { hover = $0 }
+        .animation(.easeOut(duration: 0.12), value: hover)
+        .animation(Theme.snappy, value: set.laps)
     }
 }
 
@@ -229,12 +257,12 @@ private struct PitRow: View {
         HStack(spacing: 6) {
             Rectangle().fill(Theme.faint).frame(width: 10, height: 1)
             Text("PIT")
-                .font(.f1(size: 10, weight: .bold))
-                .tracking(0.6)
+                .font(.f1(size: 9.5, weight: .bold))
+                .tracking(0.8)
                 .foregroundStyle(Color(hex: "d4d4d8"))
-                .padding(.horizontal, 5)
-                .padding(.vertical, 1)
-                .background(Color(hex: "27272a"), in: RoundedRectangle(cornerRadius: 3))
+                .padding(.horizontal, 6)
+                .frame(height: 16)
+                .background(Color(hex: "27272a"), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
             if let stop {
                 Text("Lap \(stop.lap)")
                 if stop.outAt == nil {
@@ -244,11 +272,11 @@ private struct PitRow: View {
                 } else {
                     if let lane = TyrePopover.lane(stop, fromFlags: fromFlags) {
                         (Text(lane.official ? String(format: "%.1f s", lane.seconds) : String(format: "≈%.1f s", lane.seconds))
-                            .fontWeight(.bold).foregroundColor(Color(hex: "f4f4f5")) + Text(" pit lane"))
+                            .fontWeight(.bold).foregroundColor(Theme.text) + Text(" pit lane"))
                             .help(lane.official ? "Pit lane time from the timing feed" : "Time between pit entry and exit, to the half second (no official time in this replay)")
                     }
                     if let still = stop.stationarySec {
-                        (Text(String(format: "≈%.1f s", still)).fontWeight(.bold).foregroundColor(Color(hex: "f4f4f5")) + Text(" stopped"))
+                        (Text(String(format: "≈%.1f s", still)).fontWeight(.bold).foregroundColor(Theme.text) + Text(" stopped"))
                             .help("Estimated from the car's speed data (±0.3 s)")
                     }
                 }
@@ -256,23 +284,29 @@ private struct PitRow: View {
                 Text("not timed").foregroundStyle(Theme.dim)
                     .help("This stop happened before Pit Wall started watching")
             }
-            Rectangle().fill(Theme.border).frame(minWidth: 0, maxWidth: .infinity).frame(height: 1).layoutPriority(-1)
+            Rectangle().fill(Theme.line).frame(minWidth: 0, maxWidth: .infinity).frame(height: 1).layoutPriority(-1)
         }
         .font(.timing(10.5, weight: .regular))
         .foregroundStyle(Theme.muted)
         .lineLimit(1)
         .padding(.horizontal, 8)
+        .padding(.vertical, 2)
     }
 }
 
 private struct Stat: View {
     let label: String
     let value: String
+    var number: Double = 0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(label.uppercased()).font(.f1(size: 10)).tracking(0.5).foregroundStyle(Theme.dim)
-            Text(value).font(.timing(12, weight: .bold)).foregroundStyle(Color(hex: "f4f4f5"))
+        VStack(alignment: .leading, spacing: 2) {
+            CapsLabel(label)
+            Text(value)
+                .font(.timing(12.5, weight: .bold))
+                .foregroundStyle(Theme.text)
+                .contentTransition(.numericText(value: number))
+                .animation(Theme.snappy, value: value)
         }
         .lineLimit(1)
         .fixedSize()

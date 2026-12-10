@@ -83,6 +83,12 @@ final class PitwallStore {
     }
 
     let account = F1Account()
+    /// Team radio: the clips up to the board's time, playback and transcripts (Features/Radio)
+    let radio = TeamRadioModel()
+
+    init() {
+        radio.attach(to: self)
+    }
 
     @ObservationIgnored let buffers = TelemetryBuffers()
     /// "Now" in the source's wall-clock domain: real time when live, the playhead in replay

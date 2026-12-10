@@ -34,6 +34,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.sports
         NSHumanReadableCopyright: © 2026 Marcus Lai. Not affiliated with Formula 1.
+        # Team radio transcripts, made on this Mac when switched on
+        NSSpeechRecognitionUsageDescription: Pit Wall transcribes team radio on this Mac when you switch on transcripts.
     # Sandboxed: it only talks to F1 and a few public APIs, and keeps the F1 TV token in the Keychain
     entitlements:
       path: PitWall/App/PitWall.entitlements

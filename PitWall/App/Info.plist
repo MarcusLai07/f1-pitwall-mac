@@ -24,5 +24,7 @@
 	<string>public.app-category.sports</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2026 Marcus Lai. Not affiliated with Formula 1.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Pit Wall transcribes team radio on this Mac when you switch on transcripts.</string>
 </dict>
 </plist>

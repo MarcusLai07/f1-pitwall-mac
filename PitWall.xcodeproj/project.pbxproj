@@ -1,0 +1,491 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0264E05D64B0194E6BA5BB79 /* JSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = C78BB780944FCF272DEFD5DB /* JSON.swift */; };
+		0585BB243A0F548317E5D797 /* TrackPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8BF0A3BC81D70A085E6B92F /* TrackPath.swift */; };
+		0ABA23C95169AB2B71ED0AD1 /* ReplayBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55C9DFAE07A5B350E12D1B42 /* ReplayBar.swift */; };
+		0E647EF4C7AE3202CD4D5B24 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F5BAD0A925F64CB269C1041 /* Store.swift */; };
+		171318A5CFCAC4AD956D6F6B /* LabelAtlas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 109C0B0B9346A7BD4F46CA6D /* LabelAtlas.swift */; };
+		1EC4D6674D6A887B75A2DC23 /* MapRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8C390BEC328F86DAF6A1BE /* MapRenderer.swift */; };
+		1EDF1EFC34F1C88689A920B0 /* MapCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E44D3400D7A4B054E79F84 /* MapCamera.swift */; };
+		2372FF204253AA0D122547C5 /* ReplaySource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC75402BD87D530E6F2C945 /* ReplaySource.swift */; };
+		23C5A77E7BB3D7ED44AEEAD7 /* MapScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9B934BA0FEE9F004A46AEC1 /* MapScene.swift */; };
+		2614DEEAE9D1563E49167E9A /* Circuits.swift in Sources */ = {isa = PBXBuildFile; fileRef = E604F0EEE1588C2D66CF0ABE /* Circuits.swift */; };
+		2D9418926821E9D2FA181354 /* Archive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5CE1D6DB97B750D106B09F /* Archive.swift */; };
+		2DD962B7B2A446E5DE94E1DC /* SessionPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C40E32AD08B27D8E3A5D819D /* SessionPicker.swift */; };
+		3D96FC0DDF07905018B9D400 /* TelemetryPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F925B80019AC8ADBCE333434 /* TelemetryPanel.swift */; };
+		3F4184C20905A6C1595786A1 /* RaceControlPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96396E416BBBF71A779DB153 /* RaceControlPanel.swift */; };
+		462AF5A1C8DAF59DD089EE89 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AE2DF3BFED07D26C2D08B8A /* ContentView.swift */; };
+		55CD41C8B1B33C8B31A7A5B4 /* TrackFit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94D368A05505E8904B5469D5 /* TrackFit.swift */; };
+		7A12DF63C128C24CF8FA8C07 /* LiveSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98521C58FD17356D45B17570 /* LiveSource.swift */; };
+		849E734E61B27B965C299D8B /* TrackMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD22010644BD3E6A62E59214 /* TrackMapView.swift */; };
+		8D8258E9852311F3E3659F7D /* Buffers.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3D9446B4854D5DC52267778 /* Buffers.swift */; };
+		969EAA0362C88B28ACDE8E39 /* MapController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDC47A8B51D2932F47366F99 /* MapController.swift */; };
+		A8EFC935470EF8E326C9727F /* MapMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D30B8E48AEF07D3315CE5E1 /* MapMath.swift */; };
+		A9611BCF12FA2C8079930E92 /* TopBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AF017E407F0FC6D4706EA87 /* TopBar.swift */; };
+		AA3715B5701F8F32E1672C37 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = D79F3F65A62F200C857D467A /* Models.swift */; };
+		AA80215069AB19CD6AAF6EE9 /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BF56A092D30FBB5F9526310 /* Account.swift */; };
+		B675B238F6EB08EFB32B0972 /* PitWallApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B3D868906E703AAF27A0FB2 /* PitWallApp.swift */; };
+		B8ABE46F3380D58EA81EFD02 /* Decode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88E0CCE7A210E55D09F5D62B /* Decode.swift */; };
+		BB99904D7AC0278EF4EB8650 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F60AF91998F75CC0254A989 /* Theme.swift */; };
+		BEF523256CD3264B0DF57A77 /* TimingModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14540E56815C87DC80025485 /* TimingModel.swift */; };
+		C9F9E8BCE5FBB80EF8343593 /* MapShaders.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5786A85FAB157D076C3A531 /* MapShaders.swift */; };
+		CE52FF5C67C4F53ECD731B09 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1548D1A0E1316706F648FDB6 /* Assets.xcassets */; };
+		E4829F02AA7895A0BD031EF7 /* Catalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 016462DE67447047AACE9B08 /* Catalog.swift */; };
+		F844B7E2009BCA64457FFD22 /* TimingTower.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4B9934B62369CBC3412AA1E /* TimingTower.swift */; };
+		F89E403E0188353199F86E19 /* Circuits in Resources */ = {isa = PBXBuildFile; fileRef = 66F00BFA31A1488D50AFF273 /* Circuits */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		016462DE67447047AACE9B08 /* Catalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Catalog.swift; sourceTree = "<group>"; };
+		03E44D3400D7A4B054E79F84 /* MapCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapCamera.swift; sourceTree = "<group>"; };
+		109C0B0B9346A7BD4F46CA6D /* LabelAtlas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelAtlas.swift; sourceTree = "<group>"; };
+		14540E56815C87DC80025485 /* TimingModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimingModel.swift; sourceTree = "<group>"; };
+		1548D1A0E1316706F648FDB6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1B3D868906E703AAF27A0FB2 /* PitWallApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitWallApp.swift; sourceTree = "<group>"; };
+		2AE2DF3BFED07D26C2D08B8A /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		3F60AF91998F75CC0254A989 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		55C9DFAE07A5B350E12D1B42 /* ReplayBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplayBar.swift; sourceTree = "<group>"; };
+		5AF017E407F0FC6D4706EA87 /* TopBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopBar.swift; sourceTree = "<group>"; };
+		5D30B8E48AEF07D3315CE5E1 /* MapMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapMath.swift; sourceTree = "<group>"; };
+		5D8C390BEC328F86DAF6A1BE /* MapRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapRenderer.swift; sourceTree = "<group>"; };
+		5EC75402BD87D530E6F2C945 /* ReplaySource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplaySource.swift; sourceTree = "<group>"; };
+		5F5CE1D6DB97B750D106B09F /* Archive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Archive.swift; sourceTree = "<group>"; };
+		66F00BFA31A1488D50AFF273 /* Circuits */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Circuits; path = PitWall/Resources/Circuits; sourceTree = SOURCE_ROOT; };
+		7BF56A092D30FBB5F9526310 /* Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account.swift; sourceTree = "<group>"; };
+		88E0CCE7A210E55D09F5D62B /* Decode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Decode.swift; sourceTree = "<group>"; };
+		8F5BAD0A925F64CB269C1041 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		94D368A05505E8904B5469D5 /* TrackFit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackFit.swift; sourceTree = "<group>"; };
+		96396E416BBBF71A779DB153 /* RaceControlPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceControlPanel.swift; sourceTree = "<group>"; };
+		98521C58FD17356D45B17570 /* LiveSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSource.swift; sourceTree = "<group>"; };
+		B5786A85FAB157D076C3A531 /* MapShaders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapShaders.swift; sourceTree = "<group>"; };
+		B8BF0A3BC81D70A085E6B92F /* TrackPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackPath.swift; sourceTree = "<group>"; };
+		B9B934BA0FEE9F004A46AEC1 /* MapScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapScene.swift; sourceTree = "<group>"; };
+		BD22010644BD3E6A62E59214 /* TrackMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackMapView.swift; sourceTree = "<group>"; };
+		BDC47A8B51D2932F47366F99 /* MapController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapController.swift; sourceTree = "<group>"; };
+		C40E32AD08B27D8E3A5D819D /* SessionPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionPicker.swift; sourceTree = "<group>"; };
+		C4D18E29734374ADE43402CF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		C78BB780944FCF272DEFD5DB /* JSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSON.swift; sourceTree = "<group>"; };
+		D3D9446B4854D5DC52267778 /* Buffers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Buffers.swift; sourceTree = "<group>"; };
+		D79F3F65A62F200C857D467A /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		D9265B3A8E89FF14681B8568 /* PitWall.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PitWall.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E4B9934B62369CBC3412AA1E /* TimingTower.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimingTower.swift; sourceTree = "<group>"; };
+		E604F0EEE1588C2D66CF0ABE /* Circuits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Circuits.swift; sourceTree = "<group>"; };
+		F925B80019AC8ADBCE333434 /* TelemetryPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryPanel.swift; sourceTree = "<group>"; };
+		FB199AF2F91F6B2E245DBA9D /* PitWall.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PitWall.entitlements; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		16E359009DF89A39E1F145CC /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D9265B3A8E89FF14681B8568 /* PitWall.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4C2B57427C804E425EF211A4 /* Map */ = {
+			isa = PBXGroup;
+			children = (
+				E604F0EEE1588C2D66CF0ABE /* Circuits.swift */,
+				109C0B0B9346A7BD4F46CA6D /* LabelAtlas.swift */,
+				03E44D3400D7A4B054E79F84 /* MapCamera.swift */,
+				BDC47A8B51D2932F47366F99 /* MapController.swift */,
+				5D30B8E48AEF07D3315CE5E1 /* MapMath.swift */,
+				5D8C390BEC328F86DAF6A1BE /* MapRenderer.swift */,
+				B9B934BA0FEE9F004A46AEC1 /* MapScene.swift */,
+				B5786A85FAB157D076C3A531 /* MapShaders.swift */,
+				94D368A05505E8904B5469D5 /* TrackFit.swift */,
+				BD22010644BD3E6A62E59214 /* TrackMapView.swift */,
+				B8BF0A3BC81D70A085E6B92F /* TrackPath.swift */,
+			);
+			path = Map;
+			sourceTree = "<group>";
+		};
+		74659AFDFC4986065A7113AD = {
+			isa = PBXGroup;
+			children = (
+				EE02EB20650863172F3F59AA /* PitWall */,
+				16E359009DF89A39E1F145CC /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7D3E1409178D8CBEC229B640 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				2AE2DF3BFED07D26C2D08B8A /* ContentView.swift */,
+				96396E416BBBF71A779DB153 /* RaceControlPanel.swift */,
+				55C9DFAE07A5B350E12D1B42 /* ReplayBar.swift */,
+				C40E32AD08B27D8E3A5D819D /* SessionPicker.swift */,
+				F925B80019AC8ADBCE333434 /* TelemetryPanel.swift */,
+				3F60AF91998F75CC0254A989 /* Theme.swift */,
+				14540E56815C87DC80025485 /* TimingModel.swift */,
+				E4B9934B62369CBC3412AA1E /* TimingTower.swift */,
+				5AF017E407F0FC6D4706EA87 /* TopBar.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		9E0AB9753AB1BE6E9AD16164 /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				7BF56A092D30FBB5F9526310 /* Account.swift */,
+				5F5CE1D6DB97B750D106B09F /* Archive.swift */,
+				016462DE67447047AACE9B08 /* Catalog.swift */,
+				88E0CCE7A210E55D09F5D62B /* Decode.swift */,
+				98521C58FD17356D45B17570 /* LiveSource.swift */,
+				5EC75402BD87D530E6F2C945 /* ReplaySource.swift */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		B2B1A72C1A5AF9F7C0C23BC3 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				C4D18E29734374ADE43402CF /* Info.plist */,
+				FB199AF2F91F6B2E245DBA9D /* PitWall.entitlements */,
+				1B3D868906E703AAF27A0FB2 /* PitWallApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		EE02EB20650863172F3F59AA /* PitWall */ = {
+			isa = PBXGroup;
+			children = (
+				B2B1A72C1A5AF9F7C0C23BC3 /* App */,
+				FDEDDF2A28EFD2D13141CB79 /* Core */,
+				9E0AB9753AB1BE6E9AD16164 /* Data */,
+				4C2B57427C804E425EF211A4 /* Map */,
+				EEAE262FAC62BC274363D79A /* Resources */,
+				7D3E1409178D8CBEC229B640 /* UI */,
+			);
+			path = PitWall;
+			sourceTree = "<group>";
+		};
+		EEAE262FAC62BC274363D79A /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				1548D1A0E1316706F648FDB6 /* Assets.xcassets */,
+				66F00BFA31A1488D50AFF273 /* Circuits */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		FDEDDF2A28EFD2D13141CB79 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				D3D9446B4854D5DC52267778 /* Buffers.swift */,
+				C78BB780944FCF272DEFD5DB /* JSON.swift */,
+				D79F3F65A62F200C857D467A /* Models.swift */,
+				8F5BAD0A925F64CB269C1041 /* Store.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F123F54915B631D6E0F5F7D4 /* PitWall */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6F2F643384484F2221CA47DC /* Build configuration list for PBXNativeTarget "PitWall" */;
+			buildPhases = (
+				802B4CD6A6410050C043E373 /* Sources */,
+				F278A2B28EA08335D1247778 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PitWall;
+			packageProductDependencies = (
+			);
+			productName = PitWall;
+			productReference = D9265B3A8E89FF14681B8568 /* PitWall.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6A1E0EF68F80C1AEA4E6575A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					F123F54915B631D6E0F5F7D4 = {
+						DevelopmentTeam = P7DV5ZUK9A;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = A74B275BDAB1B10B2D38ADC8 /* Build configuration list for PBXProject "PitWall" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 74659AFDFC4986065A7113AD;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 16E359009DF89A39E1F145CC /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F123F54915B631D6E0F5F7D4 /* PitWall */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F278A2B28EA08335D1247778 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CE52FF5C67C4F53ECD731B09 /* Assets.xcassets in Resources */,
+				F89E403E0188353199F86E19 /* Circuits in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		802B4CD6A6410050C043E373 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA80215069AB19CD6AAF6EE9 /* Account.swift in Sources */,
+				2D9418926821E9D2FA181354 /* Archive.swift in Sources */,
+				8D8258E9852311F3E3659F7D /* Buffers.swift in Sources */,
+				E4829F02AA7895A0BD031EF7 /* Catalog.swift in Sources */,
+				2614DEEAE9D1563E49167E9A /* Circuits.swift in Sources */,
+				462AF5A1C8DAF59DD089EE89 /* ContentView.swift in Sources */,
+				B8ABE46F3380D58EA81EFD02 /* Decode.swift in Sources */,
+				0264E05D64B0194E6BA5BB79 /* JSON.swift in Sources */,
+				171318A5CFCAC4AD956D6F6B /* LabelAtlas.swift in Sources */,
+				7A12DF63C128C24CF8FA8C07 /* LiveSource.swift in Sources */,
+				1EDF1EFC34F1C88689A920B0 /* MapCamera.swift in Sources */,
+				969EAA0362C88B28ACDE8E39 /* MapController.swift in Sources */,
+				A8EFC935470EF8E326C9727F /* MapMath.swift in Sources */,
+				1EC4D6674D6A887B75A2DC23 /* MapRenderer.swift in Sources */,
+				23C5A77E7BB3D7ED44AEEAD7 /* MapScene.swift in Sources */,
+				C9F9E8BCE5FBB80EF8343593 /* MapShaders.swift in Sources */,
+				AA3715B5701F8F32E1672C37 /* Models.swift in Sources */,
+				B675B238F6EB08EFB32B0972 /* PitWallApp.swift in Sources */,
+				3F4184C20905A6C1595786A1 /* RaceControlPanel.swift in Sources */,
+				0ABA23C95169AB2B71ED0AD1 /* ReplayBar.swift in Sources */,
+				2372FF204253AA0D122547C5 /* ReplaySource.swift in Sources */,
+				2DD962B7B2A446E5DE94E1DC /* SessionPicker.swift in Sources */,
+				0E647EF4C7AE3202CD4D5B24 /* Store.swift in Sources */,
+				3D96FC0DDF07905018B9D400 /* TelemetryPanel.swift in Sources */,
+				BB99904D7AC0278EF4EB8650 /* Theme.swift in Sources */,
+				BEF523256CD3264B0DF57A77 /* TimingModel.swift in Sources */,
+				F844B7E2009BCA64457FFD22 /* TimingTower.swift in Sources */,
+				A9611BCF12FA2C8079930E92 /* TopBar.swift in Sources */,
+				55CD41C8B1B33C8B31A7A5B4 /* TrackFit.swift in Sources */,
+				849E734E61B27B965C299D8B /* TrackMapView.swift in Sources */,
+				0585BB243A0F548317E5D797 /* TrackPath.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		24B7040BA7CA140736920917 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = "$(MARKETING_VERSION)";
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = P7DV5ZUK9A;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		3B03BFB5A878C6966D6048F1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PitWall/App/PitWall.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = PitWall/App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marcuslai.PitWall;
+				PRODUCT_NAME = PitWall;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		464184687EF92ACA9893760C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = "$(MARKETING_VERSION)";
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = P7DV5ZUK9A;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		CB78747391EF04ADEE6F0F3E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PitWall/App/PitWall.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = PitWall/App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marcuslai.PitWall;
+				PRODUCT_NAME = PitWall;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		6F2F643384484F2221CA47DC /* Build configuration list for PBXNativeTarget "PitWall" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3B03BFB5A878C6966D6048F1 /* Debug */,
+				CB78747391EF04ADEE6F0F3E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A74B275BDAB1B10B2D38ADC8 /* Build configuration list for PBXProject "PitWall" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				464184687EF92ACA9893760C /* Debug */,
+				24B7040BA7CA140736920917 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 6A1E0EF68F80C1AEA4E6575A /* Project object */;
+}

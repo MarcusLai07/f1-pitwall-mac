@@ -22,6 +22,7 @@ enum OpenF1Timing {
             ("drivers", "drivers", [], 1), ("laps", "laps", [], 3), ("position", "position", [], 1),
             ("stints", "stints", [], 1), ("pit", "pit", [], 1), ("race_control", "race_control", [], 1),
             ("weather", "weather", [], 1), ("session_result", "session_result", [], 1),
+            ("team_radio", "team_radio", [], 1),
         ]
         if isRace {
             // The biggest table: in three parts, so they load side by side
@@ -537,6 +538,15 @@ private struct Builder {
                 }
                 if !f.isEmpty { emit(at(r.at), "TimingData", ["Lines": f]) }
             }
+        }
+
+        // MARK: Team radio: each clip a TeamRadio capture from when it was recorded. OpenF1 gives
+        // its whole URL, which goes in as the Path (F1's own are relative to the session's folder).
+        var clips = 0
+        for (t, r) in timed(rows("team_radio")) where t <= recEnd {
+            guard let n = r.driver, let url = r.str("recording_url"), !url.isEmpty else { continue }
+            emit(at(t), "TeamRadio", ["Captures": ["\(clips)": ["Utc": OpenF1.iso(t) + "Z", "RacingNumber": n, "Path": url]]])
+            clips += 1
         }
 
         // A last frame at the end, so the replay runs to it

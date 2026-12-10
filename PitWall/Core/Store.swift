@@ -43,8 +43,10 @@ final class PitwallStore {
     /// Fastest-lap and new-leader banners for the map
     let banners = BannerFeed()
 
+    /// Features that keep their own record of the session hook in here
     init() {
         onStateChange { store, jump in store.banners.update(store, jump: jump) }
+        radio.attach(to: self)
     }
 
     /// Sources call this as car data goes into `buffers`
@@ -96,6 +98,8 @@ final class PitwallStore {
     }
 
     let account = F1Account()
+    /// Team radio: the clips up to the board's time, playback and transcripts (Features/Radio)
+    let radio = TeamRadioModel()
 
     @ObservationIgnored let buffers = TelemetryBuffers()
     /// "Now" in the source's wall-clock domain: real time when live, the playhead in replay

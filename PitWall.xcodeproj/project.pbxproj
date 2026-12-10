@@ -7,7 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		024997CBCFF4BB96EEE97035 /* TeamRadioPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D8E1C64651D301A76667509 /* TeamRadioPanel.swift */; };
 		0264E05D64B0194E6BA5BB79 /* JSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = C78BB780944FCF272DEFD5DB /* JSON.swift */; };
+		040651E642A8AAFE500468FB /* RadioSpeech.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C6766115EDBAE0B598EAAD8 /* RadioSpeech.swift */; };
 		0585BB243A0F548317E5D797 /* TrackPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8BF0A3BC81D70A085E6B92F /* TrackPath.swift */; };
 		0ABA23C95169AB2B71ED0AD1 /* ReplayBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55C9DFAE07A5B350E12D1B42 /* ReplayBar.swift */; };
 		0E647EF4C7AE3202CD4D5B24 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F5BAD0A925F64CB269C1041 /* Store.swift */; };
@@ -22,12 +24,15 @@
 		2D9418926821E9D2FA181354 /* Archive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5CE1D6DB97B750D106B09F /* Archive.swift */; };
 		2DD962B7B2A446E5DE94E1DC /* SessionPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C40E32AD08B27D8E3A5D819D /* SessionPicker.swift */; };
 		3027BA79F702539390E113A7 /* Snapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98BB997323E505BD77366C02 /* Snapshots.swift */; };
+		31F850719EC5ACE54AEDE4AE /* RadioTranscripts.swift in Sources */ = {isa = PBXBuildFile; fileRef = A51EF408F366E76D26E09BF9 /* RadioTranscripts.swift */; };
 		3D96FC0DDF07905018B9D400 /* TelemetryPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F925B80019AC8ADBCE333434 /* TelemetryPanel.swift */; };
 		3F4184C20905A6C1595786A1 /* RaceControlPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96396E416BBBF71A779DB153 /* RaceControlPanel.swift */; };
 		462AF5A1C8DAF59DD089EE89 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AE2DF3BFED07D26C2D08B8A /* ContentView.swift */; };
 		55CD41C8B1B33C8B31A7A5B4 /* TrackFit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94D368A05505E8904B5469D5 /* TrackFit.swift */; };
+		6973526FD89863D1C9292CE5 /* TeamRadioModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CD46B6329221190EE9CBE71 /* TeamRadioModel.swift */; };
 		6BF02794680E996EE255FC91 /* OpenF1Stream.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A58E1C9EF4417AF84589E2 /* OpenF1Stream.swift */; };
 		7A12DF63C128C24CF8FA8C07 /* LiveSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98521C58FD17356D45B17570 /* LiveSource.swift */; };
+		7DCB5B2054A7DF14750B5F3E /* RadioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962E9CF41DE34E9028BE9EBF /* RadioPlayer.swift */; };
 		7F5875F56E23EB7477A3E8BC /* Jolpica.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A70E6F2E2E680C8D63E2DBF /* Jolpica.swift */; };
 		849E734E61B27B965C299D8B /* TrackMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD22010644BD3E6A62E59214 /* TrackMapView.swift */; };
 		8D8258E9852311F3E3659F7D /* Buffers.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3D9446B4854D5DC52267778 /* Buffers.swift */; };
@@ -69,8 +74,10 @@
 		3F60AF91998F75CC0254A989 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		46DCD3AE3DBD733B8BC61596 /* OpenF1Timing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenF1Timing.swift; sourceTree = "<group>"; };
 		4AC78832B169918FD22E46FA /* SeasonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonStyle.swift; sourceTree = "<group>"; };
+		4CD46B6329221190EE9CBE71 /* TeamRadioModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamRadioModel.swift; sourceTree = "<group>"; };
 		55C9DFAE07A5B350E12D1B42 /* ReplayBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplayBar.swift; sourceTree = "<group>"; };
 		5AF017E407F0FC6D4706EA87 /* TopBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopBar.swift; sourceTree = "<group>"; };
+		5C6766115EDBAE0B598EAAD8 /* RadioSpeech.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioSpeech.swift; sourceTree = "<group>"; };
 		5C8C93D236A16AF7A44991DB /* OpenF1.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenF1.swift; sourceTree = "<group>"; };
 		5D30B8E48AEF07D3315CE5E1 /* MapMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapMath.swift; sourceTree = "<group>"; };
 		5D8C390BEC328F86DAF6A1BE /* MapRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapRenderer.swift; sourceTree = "<group>"; };
@@ -80,14 +87,17 @@
 		66F00BFA31A1488D50AFF273 /* Circuits */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Circuits; path = PitWall/Resources/Circuits; sourceTree = SOURCE_ROOT; };
 		75AC6BEA45C72047595C567A /* SectorLeaderboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SectorLeaderboard.swift; sourceTree = "<group>"; };
 		7BF56A092D30FBB5F9526310 /* Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account.swift; sourceTree = "<group>"; };
+		7D8E1C64651D301A76667509 /* TeamRadioPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamRadioPanel.swift; sourceTree = "<group>"; };
 		88E0CCE7A210E55D09F5D62B /* Decode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Decode.swift; sourceTree = "<group>"; };
 		8EFA8BA659F7B4F004153691 /* TimingModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimingModel.swift; sourceTree = "<group>"; };
 		8F5BAD0A925F64CB269C1041 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 		93CD0216DECC6681B7160E1A /* SeasonSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonSchedule.swift; sourceTree = "<group>"; };
 		94D368A05505E8904B5469D5 /* TrackFit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackFit.swift; sourceTree = "<group>"; };
+		962E9CF41DE34E9028BE9EBF /* RadioPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioPlayer.swift; sourceTree = "<group>"; };
 		96396E416BBBF71A779DB153 /* RaceControlPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceControlPanel.swift; sourceTree = "<group>"; };
 		98521C58FD17356D45B17570 /* LiveSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSource.swift; sourceTree = "<group>"; };
 		98BB997323E505BD77366C02 /* Snapshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshots.swift; sourceTree = "<group>"; };
+		A51EF408F366E76D26E09BF9 /* RadioTranscripts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioTranscripts.swift; sourceTree = "<group>"; };
 		B5786A85FAB157D076C3A531 /* MapShaders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapShaders.swift; sourceTree = "<group>"; };
 		B8BF0A3BC81D70A085E6B92F /* TrackPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackPath.swift; sourceTree = "<group>"; };
 		B9B934BA0FEE9F004A46AEC1 /* MapScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapScene.swift; sourceTree = "<group>"; };
@@ -117,6 +127,18 @@
 			path = Board;
 			sourceTree = "<group>";
 		};
+		1656A217B0CBAC680329AEF6 /* Radio */ = {
+			isa = PBXGroup;
+			children = (
+				962E9CF41DE34E9028BE9EBF /* RadioPlayer.swift */,
+				5C6766115EDBAE0B598EAAD8 /* RadioSpeech.swift */,
+				A51EF408F366E76D26E09BF9 /* RadioTranscripts.swift */,
+				4CD46B6329221190EE9CBE71 /* TeamRadioModel.swift */,
+				7D8E1C64651D301A76667509 /* TeamRadioPanel.swift */,
+			);
+			path = Radio;
+			sourceTree = "<group>";
+		};
 		16E359009DF89A39E1F145CC /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -129,6 +151,7 @@
 			isa = PBXGroup;
 			children = (
 				0F0296DD758A948A5C979FBC /* Board */,
+				1656A217B0CBAC680329AEF6 /* Radio */,
 				4A49E0FC256564651C66F569 /* Season */,
 			);
 			path = Features;
@@ -351,6 +374,9 @@
 				94CA146BD7B8DA38F8503710 /* OpenF1Timing.swift in Sources */,
 				B675B238F6EB08EFB32B0972 /* PitWallApp.swift in Sources */,
 				3F4184C20905A6C1595786A1 /* RaceControlPanel.swift in Sources */,
+				7DCB5B2054A7DF14750B5F3E /* RadioPlayer.swift in Sources */,
+				040651E642A8AAFE500468FB /* RadioSpeech.swift in Sources */,
+				31F850719EC5ACE54AEDE4AE /* RadioTranscripts.swift in Sources */,
 				0ABA23C95169AB2B71ED0AD1 /* ReplayBar.swift in Sources */,
 				2372FF204253AA0D122547C5 /* ReplaySource.swift in Sources */,
 				A06148370E10CBE43A3A55A9 /* SeasonSchedule.swift in Sources */,
@@ -359,6 +385,8 @@
 				2DD962B7B2A446E5DE94E1DC /* SessionPicker.swift in Sources */,
 				3027BA79F702539390E113A7 /* Snapshots.swift in Sources */,
 				0E647EF4C7AE3202CD4D5B24 /* Store.swift in Sources */,
+				6973526FD89863D1C9292CE5 /* TeamRadioModel.swift in Sources */,
+				024997CBCFF4BB96EEE97035 /* TeamRadioPanel.swift in Sources */,
 				3D96FC0DDF07905018B9D400 /* TelemetryPanel.swift in Sources */,
 				BB99904D7AC0278EF4EB8650 /* Theme.swift in Sources */,
 				AC529695C5BF2795C2795F6F /* TimingModel.swift in Sources */,

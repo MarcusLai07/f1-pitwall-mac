@@ -51,6 +51,7 @@ struct ContentView: View {
         .animation(Theme.glide, value: store.source)
         // The header shares the title bar's row, beside the window buttons
         .ignoresSafeArea(.container, edges: .top)
+        .background(TrafficLights(barHeight: TopBar.height))
         .overlay {
             if store.source == .none {
                 StartCard(store: store, showSessions: $showSessions)

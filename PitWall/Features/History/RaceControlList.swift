@@ -50,7 +50,7 @@ struct RaceControlAccessory: View {
                     .font(.f1(size: 10.5, weight: .semibold))
                     .foregroundStyle(Theme.dim)
                     .contentTransition(.numericText(value: Double(all)))
-                    .animation(Theme.snappy, value: all)
+                    .animation(Theme.roll, value: all)
             }
             if spread { Spacer(minLength: 8) }
             if blue > 0 || drawer.showBlueFlags {
@@ -64,7 +64,7 @@ struct RaceControlAccessory: View {
                     }
                 }
                 .buttonStyle(ChipToggleStyle(on: drawer.showBlueFlags, tint: Color(hex: "93c5fd")))
-                .animation(Theme.snappy, value: blue)
+                .animation(Theme.roll, value: blue)
             }
         }
         .frame(maxWidth: spread ? .infinity : nil)

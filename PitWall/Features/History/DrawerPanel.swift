@@ -188,7 +188,7 @@ private struct TabLabel: View {
         .contentShape(Rectangle())
         .onHover { hover = $0 }
         .animation(.easeOut(duration: 0.12), value: hover)
-        .animation(Theme.snappy, value: count)
+        .animation(Theme.roll, value: count)
     }
 }
 
@@ -270,8 +270,8 @@ private struct IncidentRow: View {
             }
         }
         .overlay(alignment: .bottom) { DrawerRowSeparator() }
-        .animation(Theme.snappy, value: incident.status)
-        .animation(Theme.snappy, value: incident.outcome)
+        .animation(Theme.roll, value: incident.status)
+        .animation(Theme.roll, value: incident.outcome)
     }
 
     private var meta: String {
@@ -368,13 +368,13 @@ private struct TallyRow: View, Equatable {
                     StrikeDot(lit: i < tally.count, color: i >= 3 ? Color(hex: "ef4444") : i == 2 ? Color(hex: "f97316") : Theme.yellow)
                 }
             }
-            .animation(Theme.snappy, value: tally.count)
+            .animation(Theme.roll, value: tally.count)
             .help("\(tally.count) strike\(tally.count == 1 ? "" : "s")")
             Text("\(tally.count)")
                 .font(.timing(14, weight: .bold))
                 .foregroundStyle(Theme.text)
                 .contentTransition(.numericText(value: Double(tally.count)))
-                .animation(Theme.snappy, value: tally.count)
+                .animation(Theme.roll, value: tally.count)
                 .frame(width: 22, alignment: .leading)
             (Text(turns).foregroundStyle(Theme.muted)
                 + Text(tally.strikes.contains { $0.reinstated } ? " · reinstated lap" : "").foregroundStyle(Color(hex: "4ade80")))
@@ -396,8 +396,8 @@ private struct TallyRow: View, Equatable {
         .padding(.horizontal, 12)
         .frame(height: 36)
         .overlay(alignment: .bottom) { DrawerRowSeparator() }
-        .animation(Theme.snappy, value: tally.penalty)
-        .animation(Theme.snappy, value: tally.blackWhiteFlag)
+        .animation(Theme.roll, value: tally.penalty)
+        .animation(Theme.roll, value: tally.blackWhiteFlag)
     }
 
     /// "T5 ×2, T9"

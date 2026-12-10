@@ -46,7 +46,7 @@ struct TimingTower: View {
                                 }
                             }
                             .padding(.vertical, 3)
-                            .animation(Theme.glide, value: rows.map(\.num))
+                            .animation(Theme.reorder, value: rows.map(\.num))
                         }
                         .scrollIndicators(.never)
                     }
@@ -161,7 +161,7 @@ private struct TowerRow: View, Equatable {
                     .font(.timing(12.5))
                     .foregroundStyle(Theme.muted)
                     .contentTransition(.numericText(value: Double(row.pitStops)))
-                    .animation(Theme.snappy, value: row.pitStops)
+                    .animation(Theme.roll, value: row.pitStops)
                     .frame(width: Columns.pits)
             }
             if cols.sectors {
@@ -203,7 +203,7 @@ private struct TowerRow: View, Equatable {
                 .font(.f1(size: 12.5, weight: .black))
                 .foregroundStyle(positionInk)
                 .contentTransition(.numericText(value: Double(row.position)))
-                .animation(Theme.snappy, value: row.position)
+                .animation(Theme.roll, value: row.position)
                 .frame(width: 24, height: 22)
                 .background(positionFill, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
             Text(row.tla)
@@ -285,7 +285,7 @@ private struct TowerRow: View, Equatable {
             .foregroundStyle(color)
             .lineLimit(1)
         if rolls {
-            text.contentTransition(.numericText()).animation(Theme.snappy, value: s).padding(.trailing, 8)
+            text.contentTransition(.numericText()).animation(Theme.roll, value: s).padding(.trailing, 8)
         } else {
             text.padding(.trailing, 8)
         }
@@ -304,7 +304,7 @@ private struct TowerRow: View, Equatable {
                     .foregroundStyle(Theme.muted)
                     .contentTransition(.numericText(value: Double(t.age)))
             }
-            .animation(Theme.snappy, value: t)
+            .animation(Theme.roll, value: t)
         }
     }
 

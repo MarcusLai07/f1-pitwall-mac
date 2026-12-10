@@ -188,7 +188,7 @@ struct HeaderField: View {
                     .font(.timing(15.5, weight: .bold))
                     .foregroundStyle(accent)
                     .contentTransition(.numericText())
-                    .animation(rolls ? Theme.snappy : nil, value: value)
+                    .animation(rolls ? Theme.roll : nil, value: value)
                 if let suffix {
                     Text(suffix).font(.timing(12, weight: .semibold)).foregroundStyle(Theme.dim)
                 }
@@ -210,7 +210,7 @@ private struct WeatherCard: View {
             EmptyView()
         }
         .help("Track and air temperature, humidity, wind and rain")
-        .animation(Theme.snappy, value: w)
+        .animation(Theme.roll, value: w)
     }
 
     private func card(full: Bool) -> some View {

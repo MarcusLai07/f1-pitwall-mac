@@ -71,6 +71,11 @@ extension Theme {
     /// Rows changing places, panels opening
     static let glide = Animation.spring(response: 0.48, dampingFraction: 0.86)
     static let fade = Animation.easeOut(duration: 0.2)
+    /// Data that changes on its own, many times a minute (a lap time, a position): short and
+    /// with a fixed end, since every frame of it redraws the panel. A spring runs on until
+    /// it settles, two or three times as long.
+    static let roll = Animation.easeOut(duration: 0.28)
+    static let reorder = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.42)
 }
 
 /// Small caps label over a value, the header's and telemetry's pattern

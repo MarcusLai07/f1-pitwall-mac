@@ -9,7 +9,7 @@ A Swift port of the [Pit Wall browser extension](https://github.com/MarcusLai07/
 
 </div>
 
-> **Early port.** The core board works: follow a live session, or replay any session since 2023 with no account (from [OpenF1](https://openf1.org)) or from F1's own archive with your F1 TV sign-in. It has the timing tower, the 3D track map, telemetry and race control. The extension's championship, calendar, race brief, team radio, lap times and race trace aren't ported yet.
+> **Early port.** Follow a live session, or replay any session since 2023 with no account (from [OpenF1](https://openf1.org)) or from F1's own archive with your F1 TV sign-in. The board has everything the extension's has (see below). Not ported: the extension's UI size setting and its compact side-panel view.
 
 ## Why a native app
 
@@ -21,12 +21,15 @@ This app does the same work natively. Measured the same way (Release build, Appl
 |---|---|---|
 | Open, nothing loaded | 45 MB | 0% |
 | Live board: timing, map and race control | 81 MB | under 1% |
-| Replaying a race from OpenF1 at 1×, cars moving | about 215 MB | about 25% of one core |
+| Replaying a race from OpenF1 at 1×, the whole board | about 175 MB | about 9% of one core |
 | The extension, replaying a race | about 510 MB | about 90% of one core |
+
+The replay figures are 30-second averages with the window open but not in front.
 
 How:
 
-- **SwiftUI** for the board, with native split views you can drag.
+- **SwiftUI** for the board, with native split views you can drag. Each panel redraws only when what it shows changes: the store works out each panel's view of the timing once per update.
+- **AppKit drawing** for telemetry, which changes 8 times a second, so a tick never makes the window lay itself out again.
 - **Metal** for the track map. It redraws at most 30 times a second, and only while something moves. A paused replay draws nothing.
 - **Packed numeric buffers** for car positions and telemetry, parsed off the main thread. The downloaded text isn't kept.
 - **The Keychain** for the F1 TV token. Your password goes only to F1 and is never stored.
@@ -35,7 +38,18 @@ How:
 
 Without an F1 TV sign-in, **Sessions → Replay** rebuilds the session from [OpenF1](https://openf1.org)'s free data: laps with sector and mini-sector results, positions, gaps, tyres, pit stops, race control, weather, car positions and telemetry. The timing loads in 5 to 30 seconds. Car positions and telemetry then load in 2.5-minute windows from wherever you are in the replay, up to 20 minutes ahead, because OpenF1 allows 30 requests a minute and sends its biggest tables slowly. The source chip says **loading cars** while the window you're watching is still on its way.
 
-It's a little coarser than F1's archive: gaps update every few seconds, mini-sectors fill in evenly through each sector, pit stops are timed from their lane time, and there's no team radio. Signed in to F1 TV, replays come from F1's archive instead.
+It's a little coarser than F1's archive: gaps update every few seconds, mini-sectors fill in evenly through each sector, and pit stops are timed from their lane time. Team radio comes from OpenF1 too. Signed in to F1 TV, replays come from F1's archive instead.
+
+A session more than six hours over doesn't change, so its OpenF1 data is kept in the app's Caches folder (up to 600 MB). Opening it again takes about a second.
+
+## What's on the board
+
+- **Header:** time remaining, laps, track status, track time beside your time, and weather. With nothing on, it counts down to the next session. The **calendar** and **trophy** buttons open the season calendar and the championship (standings, who can still win, each driver's season, and the teams).
+- **Timing tower:** positions, gaps, last and best laps, sectors with mini-sectors, tyres, pit stops and places gained. Click a driver to pick them. Click their tyre for every set they've run and each pit stop, with lane time and time stood still.
+- **Drawer** under the tower: race control, investigations (each incident's latest status and penalty), track limits, every lap time, the race trace, and the **race brief** (forecast, what's at stake, Pirelli compounds, likely strategy, tyre sets left, rules and grid penalties). New race control messages pop up just above it.
+- **Track map:** the 3D circuit with every car, names, follow, and banners for a new fastest lap or leader.
+- **Telemetry** for up to five picked drivers (the leader when none are), the **sector leaderboard**, and **team radio** with optional on-device transcripts.
+- **View** menu (⌥⌘1–4) shows or hides the drawer, telemetry, the sector leaderboard and team radio.
 
 ## Requirements
 
@@ -63,6 +77,11 @@ Then run the **PitWall** scheme. The project is generated from [`project.yml`](p
 | `PitWall/Data` | F1 TV sign-in, the season catalog, the live feed (SignalR over server-sent events), archive replay and OpenF1 replay |
 | `PitWall/Map` | The Metal track map: circuits, the coordinate fit, cars, labels and camera |
 | `PitWall/UI` | The window: header, timing tower, telemetry, race control, replay bar and session picker |
+| `PitWall/Features/History` | Laps, pit stops and stewards' cases through a session, the drawer, and the tyre popover |
+| `PitWall/Features/Brief` | The race brief |
+| `PitWall/Features/Season` | Championship, calendar and the next-session countdown |
+| `PitWall/Features/Radio` | Team radio playback and transcripts |
+| `PitWall/Features/Board` | Map banners and the sector leaderboard |
 | `PitWall/Resources/Circuits` | Track outlines and 3D geometry, shared with the extension |
 
 ## Not affiliated

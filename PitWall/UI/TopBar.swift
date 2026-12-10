@@ -57,7 +57,7 @@ struct TopBar: View {
                 .help("Pick a session to replay, or follow live (⌘O)")
             }
         }
-        .padding(.leading, 80) // the window's traffic lights sit over the bar
+        .padding(.leading, 88) // the window's traffic lights sit over the bar
         .padding(.trailing, 10)
         .frame(height: Self.height)
         .background(
@@ -184,11 +184,15 @@ struct HeaderField: View {
             }
             .font(.caps(9))
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text(value)
-                    .font(.timing(15.5, weight: .bold))
-                    .foregroundStyle(accent)
-                    .contentTransition(.numericText())
-                    .animation(rolls ? Theme.roll : nil, value: value)
+                if rolls {
+                    // Core Animation rolls it: a SwiftUI roll redraws the whole header every frame
+                    RollingText(text: value, size: 15.5, weight: .bold, color: accent, alignment: .left)
+                        .alignmentGuide(.firstTextBaseline) { $0.height + F1Font.ns(15.5, .bold).descender }
+                } else {
+                    Text(value)
+                        .font(.timing(15.5, weight: .bold))
+                        .foregroundStyle(accent)
+                }
                 if let suffix {
                     Text(suffix).font(.timing(12, weight: .semibold)).foregroundStyle(Theme.dim)
                 }
@@ -203,14 +207,12 @@ private struct WeatherCard: View {
     let weather: WeatherSnapshot
 
     var body: some View {
-        let w = weather
         ViewThatFits(in: .horizontal) {
             card(full: true)
             card(full: false)
             EmptyView()
         }
         .help("Track and air temperature, humidity, wind and rain")
-        .animation(Theme.roll, value: w)
     }
 
     private func card(full: Bool) -> some View {
@@ -233,10 +235,9 @@ private struct WeatherCard: View {
         VStack(alignment: .leading, spacing: -2) {
             Text(label.uppercased()).font(.caps(8.5)).tracking(0.8).foregroundStyle(Theme.dim)
             HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text(value)
-                    .font(.timing(13.5, weight: .bold))
-                    .foregroundStyle(color)
-                    .contentTransition(.numericText())
+                // Rolls through Core Animation when the weather updates (once a minute)
+                RollingText(text: value, size: 13.5, weight: .bold, color: color, alignment: .left)
+                    .alignmentGuide(.firstTextBaseline) { $0.height + F1Font.ns(13.5, .bold).descender }
                 if let unit { Text(unit).font(.f1(size: 9.5, weight: .semibold)).foregroundStyle(Theme.dim) }
             }
         }

@@ -26,7 +26,7 @@ struct RaceControlList: View {
                             .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
                     }
                 }
-                .animation(reduceMotion ? nil : Theme.glide, value: shown.map(\.id))
+                .animation(reduceMotion ? nil : Theme.reorder, value: shown.map(\.id))
             }
             .scrollIndicators(.automatic)
         }

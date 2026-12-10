@@ -36,7 +36,7 @@ struct LapTimesTable: View {
                         HeaderRow(drivers: table.drivers, selected: selected)
                     }
                 }
-                .animation(reduceMotion ? nil : Theme.glide, value: shape)
+                .animation(reduceMotion ? nil : Theme.reorder, value: shape)
             }
             .scrollIndicators(.automatic)
         }

@@ -215,7 +215,7 @@ private struct InvestigationsList: View {
                             .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
                     }
                 }
-                .animation(reduceMotion ? nil : Theme.glide, value: incidents.map(\.id))
+                .animation(reduceMotion ? nil : Theme.reorder, value: incidents.map(\.id))
             }
         }
     }
@@ -346,7 +346,7 @@ private struct TrackLimitsList: View {
                                 .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
                         }
                     }
-                    .animation(reduceMotion ? nil : Theme.glide, value: tallies.map(\.id))
+                    .animation(reduceMotion ? nil : Theme.reorder, value: tallies.map(\.id))
                 }
             }
         }

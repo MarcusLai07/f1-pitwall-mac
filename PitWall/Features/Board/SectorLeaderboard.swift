@@ -95,25 +95,42 @@ private struct SectorColumn: View {
     let resync: Int
     let fit: SectorFit
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     var body: some View {
-        VStack(spacing: 0) {
-            ForEach(bests, id: \.num) { best in
-                SectorRow(best: best, driver: store.driver(best.num), resync: resync, fit: fit)
-                    .transition(.opacity)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .top)
-        .animation(reduceMotion ? nil : Theme.glide, value: bests.map(\.num))
+        SectorStack(rows: bests.map { SectorRow(best: $0, driver: store.driver($0.num), resync: resync, fit: fit) }, resync: resync)
+            .frame(maxWidth: .infinity, alignment: .top)
     }
 }
 
-private struct SectorRow: View {
+/// A sector's rows, gliding to their new places through Core Animation (see SlidingStack)
+private struct SectorStack: NSViewRepresentable {
+    let rows: [SectorRow]
+    let resync: Int
+
+    func makeNSView(context: Context) -> SlidingStack<SectorRow> { SlidingStack(rowHeight: SectorRow.height) }
+
+    func updateNSView(_ view: SlidingStack<SectorRow>, context: Context) {
+        let animate = !context.environment.accessibilityReduceMotion && !context.transaction.disablesAnimations
+        view.update(rows, id: \.best.num, resync: resync, animate: animate) { row in
+            AnyView(row.font(.f1(size: 13)).environment(\.colorScheme, .dark).ignoresSafeArea())
+        }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: SlidingStack<SectorRow>, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? 120, height: SlidingStack<SectorRow>.height(rows: rows.count, rowHeight: SectorRow.height))
+    }
+}
+
+private struct SectorRow: View, Equatable {
+    static let height: CGFloat = 30
+
     let best: SectorBest
     let driver: Driver?
     let resync: Int
     let fit: SectorFit
+
+    static func == (a: Self, b: Self) -> Bool {
+        a.best == b.best && a.driver == b.driver && a.resync == b.resync && a.fit == b.fit
+    }
 
     @State private var flashes = 0
     @State private var flashBest = false
@@ -128,24 +145,17 @@ private struct SectorRow: View {
         let isBest = best.position == 1
         HStack(spacing: 6) {
             if fit.rank {
-                Text("\(best.position)")
-                    .font(.timing(11, weight: .bold))
-                    .foregroundStyle(Theme.dim)
-                    .contentTransition(.numericText(value: Double(best.position)))
-                    .animation(Theme.snappy, value: best.position)
+                RollingText(text: "\(best.position)", size: 11, weight: .bold, color: Theme.dim, alignment: .left)
                     .frame(width: 16, alignment: .leading)
             }
             ListBadge(tla: driver?.tla ?? best.num, colorHex: driver?.colorHex ?? "808080", width: fit.badge, size: fit.badge < 40 ? 10.5 : 11.5)
             Spacer(minLength: 0)
-            Text(best.value)
-                .font(.timing(fit.time, weight: .bold))
-                .foregroundStyle(isBest ? Color(hex: "c084fc") : Theme.text)
-                .contentTransition(.numericText())
-                .animation(Theme.snappy, value: best.value)
+            // Rolls through Core Animation: sector bests change many times a session
+            RollingText(text: best.value, size: fit.time, weight: .bold, color: isBest ? Color(hex: "c084fc") : Theme.text)
                 .fixedSize()
         }
         .padding(.horizontal, fit.padding)
-        .frame(height: 30)
+        .frame(height: Self.height)
         .background {
             if flashes > 0 { FlashBackground(trigger: flashes, color: flashBest ? Theme.purple : Theme.green) }
         }

@@ -24,7 +24,7 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Isolated("header") { TopBar(store: store, showSessions: $showSessions) }
+            Isolated { TopBar(store: store, showSessions: $showSessions) }
                 .frame(height: TopBar.height)
 
             BoardSplit(direction: .horizontal, fraction: $columnsSplit, defaultFraction: 0.44, minFirst: 360, minSecond: 480, maxFirst: 1000) {
@@ -36,7 +36,7 @@ struct ContentView: View {
             .background(Theme.background)
 
             if store.source == .replay {
-                Isolated("bar") { ReplayBar(store: store) }
+                Isolated { ReplayBar(store: store) }
                     .frame(height: 50)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
@@ -77,7 +77,7 @@ struct ContentView: View {
             showSecond: showDrawer, minFirst: 220, minSecond: 150,
             secondFixed: drawerExpanded ? nil : DrawerPanel.barHeight
         ) {
-            Isolated("tower") {
+            Isolated {
                 TimingTower(store: store)
                     // New race control messages pop up over the tower's foot, above the drawer
                     .overlay(alignment: .bottomLeading) {
@@ -85,7 +85,7 @@ struct ContentView: View {
                     }
             }
         } second: {
-            Isolated("drawer") { DrawerPanel(store: store) }
+            Isolated { DrawerPanel(store: store) }
         }
     }
 

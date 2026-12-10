@@ -27,33 +27,86 @@ struct TimingTower: View {
                 } else {
                     VStack(spacing: 0) {
                         TowerHeader(cols: cols, part: kind == .qualifying ? part : 0)
-                        ScrollView(.vertical) {
-                            LazyVStack(spacing: 0) {
-                                ForEach(rows) { row in
-                                    TowerRow(
-                                        row: row,
-                                        cols: cols,
-                                        isRace: kind == .race,
-                                        selected: store.selected.contains(row.num),
-                                        inDropZone: zones.map { row.position >= $0.dropZone && row.position < $0.knockout } ?? false,
-                                        eliminated: zones.map { row.knockedOut || row.position >= $0.knockout } ?? false
-                                    )
-                                    .equatable()
-                                    .contentShape(Rectangle())
-                                    .onTapGesture {
-                                        withAnimation(Theme.snappy) { store.toggleSelected(row.num) }
-                                    }
-                                }
-                            }
-                            .padding(.vertical, 3)
-                            .animation(Theme.reorder, value: rows.map(\.num))
-                        }
-                        .scrollIndicators(.never)
+                        TowerRows(
+                            rows: rows.map { row in
+                                TowerRow(
+                                    row: row,
+                                    cols: cols,
+                                    isRace: kind == .race,
+                                    selected: store.selected.contains(row.num),
+                                    inDropZone: zones.map { row.position >= $0.dropZone && row.position < $0.knockout } ?? false,
+                                    eliminated: zones.map { row.knockedOut || row.position >= $0.knockout } ?? false
+                                )
+                            },
+                            resync: store.resync,
+                            store: store
+                        )
                     }
                 }
             }
         }
-        .environment(store.history)
+    }
+}
+
+/// The tower's rows, each in a SwiftUI host of its own inside an AppKit scroll view. When the
+/// order changes the hosts slide to their new places with Core Animation, which the render
+/// server runs. Animated in SwiftUI, every frame of a reorder laid out and redrew the whole
+/// tower's text on the CPU, and in a race the order changes every few seconds. A row's own
+/// changes (a gap, a hover) redraw just that row.
+private struct TowerRows: NSViewRepresentable {
+    let rows: [TowerRow]
+    /// Goes up on a seek: the rows then jump to their places
+    let resync: Int
+    let store: PitwallStore
+
+    func makeNSView(context: Context) -> TowerRowsView { TowerRowsView() }
+
+    func updateNSView(_ view: TowerRowsView, context: Context) {
+        let store = store
+        let animate = !context.environment.accessibilityReduceMotion && !context.transaction.disablesAnimations
+        view.update(rows, resync: resync, animate: animate, animation: context.transaction.animation) { row in
+            AnyView(
+                row.equatable()
+                    .contentShape(Rectangle())
+                    .onTapGesture { withAnimation(Theme.snappy) { store.toggleSelected(row.row.num) } }
+                    .environment(store.history)
+                    .font(.f1(size: 13))
+                    .environment(\.colorScheme, .dark)
+                    .ignoresSafeArea()
+            )
+        }
+    }
+}
+
+private final class TowerRowsView: NSScrollView {
+    private let stack = SlidingStack<TowerRow>(rowHeight: 32, inset: 3)
+
+    init() {
+        super.init(frame: .zero)
+        drawsBackground = false
+        contentView.drawsBackground = false
+        hasVerticalScroller = false
+        hasHorizontalScroller = false
+        horizontalScrollElasticity = .none
+        automaticallyAdjustsContentInsets = false
+        documentView = stack
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    func update(_ rows: [TowerRow], resync: Int, animate: Bool, animation: Animation?, wrap: (TowerRow) -> AnyView) {
+        stack.update(rows, id: \.row.num, resync: resync, animate: animate, animation: animation, wrap: wrap)
+        fit()
+    }
+
+    override func layout() {
+        super.layout()
+        fit()
+    }
+
+    private func fit() {
+        let size = CGSize(width: contentView.bounds.width, height: stack.contentHeight)
+        if stack.frame.size != size { stack.setFrameSize(size) }
     }
 }
 
@@ -146,10 +199,6 @@ private struct TowerRow: View, Equatable {
             }
             timeText(row.lastLap.value, color: cellColor(row.lastLap, plain: Theme.text), weight: .bold, rolls: true)
                 // A finished lap lights the time up for a moment
-                .background {
-                    FlashBackground(color: cellColor(row.lastLap, plain: .white), count: row.laps)
-                        .padding(.vertical, -3).padding(.leading, -6).padding(.trailing, 2)
-                }
                 .frame(width: Columns.last, alignment: .trailing)
             timeText(row.bestLap.value, color: row.bestLap.ob ? Theme.purple : Theme.muted, rolls: true)
                 .frame(width: Columns.best, alignment: .trailing)
@@ -157,11 +206,7 @@ private struct TowerRow: View, Equatable {
                 .frame(width: Columns.tyre, alignment: .leading)
                 .padding(.leading, 12)
             if cols.pits {
-                Text(row.pitStops > 0 ? "\(row.pitStops)" : "")
-                    .font(.timing(12.5))
-                    .foregroundStyle(Theme.muted)
-                    .contentTransition(.numericText(value: Double(row.pitStops)))
-                    .animation(Theme.roll, value: row.pitStops)
+                RollingText(text: row.pitStops > 0 ? "\(row.pitStops)" : "", size: 12.5, weight: .regular, color: Theme.muted, alignment: .center)
                     .frame(width: Columns.pits)
             }
             if cols.sectors {
@@ -173,6 +218,12 @@ private struct TowerRow: View, Equatable {
         }
         .padding(.horizontal, 10)
         .frame(height: 32)
+        // A finished lap lights the time up for a moment (Core Animation)
+        .background(alignment: .leading) {
+            LapFlash(color: cellColor(row.lastLap, plain: .white), count: row.laps)
+                .frame(width: Columns.last - 6, height: 24)
+                .offset(x: lastLapX + 4)
+        }
         .background { background }
         .overlay(alignment: .bottom) {
             if !selected { Rectangle().fill(Theme.line.opacity(0.6)).frame(height: 1).padding(.horizontal, 10) }
@@ -180,6 +231,11 @@ private struct TowerRow: View, Equatable {
         .opacity(row.status == .out ? 0.45 : eliminated ? 0.6 : 1)
         .onHover { hover = $0 }
         .animation(.easeOut(duration: 0.12), value: hover)
+    }
+
+    /// Where the last lap column starts
+    private var lastLapX: CGFloat {
+        10 + Columns.driver + (cols.interval ? Columns.interval : 0) + (cols.gap ? Columns.gap : 0)
     }
 
     @ViewBuilder private var background: some View {
@@ -199,11 +255,8 @@ private struct TowerRow: View, Equatable {
     /// Position box, team badge, places gained
     private var driverCell: some View {
         HStack(spacing: 6) {
-            Text("\(row.position)")
-                .font(.f1(size: 12.5, weight: .black))
-                .foregroundStyle(positionInk)
-                .contentTransition(.numericText(value: Double(row.position)))
-                .animation(Theme.roll, value: row.position)
+            // Rolls through Core Animation: a SwiftUI roll redraws the text every frame
+            RollingText(text: "\(row.position)", size: 12.5, weight: .black, color: positionInk, alignment: .center)
                 .frame(width: 24, height: 22)
                 .background(positionFill, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
             Text(row.tla)
@@ -277,17 +330,18 @@ private struct TowerRow: View, Equatable {
         c.ob ? Theme.purple : c.pb ? Theme.green : plain
     }
 
-    /// Lap times roll to their new value. Gaps change every second or two for every car, so they
-    /// just change: rolling them would keep the tower animating, and redrawing, all the time.
+    /// Lap times roll up to their new value, with Core Animation doing the roll (see RollingText).
+    /// Gaps change every second or two for every car, so they just change.
     @ViewBuilder private func timeText(_ s: String, color: Color, weight: Font.Weight = .semibold, rolls: Bool = false) -> some View {
-        let text = Text(s)
-            .font(.timing(13, weight: weight))
-            .foregroundStyle(color)
-            .lineLimit(1)
         if rolls {
-            text.contentTransition(.numericText()).animation(Theme.roll, value: s).padding(.trailing, 8)
+            RollingText(text: s, size: 13, weight: weight, color: color)
+                .padding(.trailing, 8)
         } else {
-            text.padding(.trailing, 8)
+            Text(s)
+                .font(.timing(13, weight: weight))
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .padding(.trailing, 8)
         }
     }
 
@@ -299,12 +353,12 @@ private struct TowerRow: View, Equatable {
                 .opacity(t.isNew ? 1 : 0.7)
                 .id(t.compound)
                 .transition(.scale(scale: 0.5).combined(with: .opacity))
+                // Goes up every lap for every car, so it just changes
                 Text("\(t.age)")
                     .font(.timing(12))
                     .foregroundStyle(Theme.muted)
-                    .contentTransition(.numericText(value: Double(t.age)))
             }
-            .animation(Theme.roll, value: t)
+            .animation(Theme.roll, value: t.compound)
         }
     }
 

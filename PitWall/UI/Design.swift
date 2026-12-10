@@ -414,7 +414,7 @@ final class LightSweepView: NSView {
 /// A wash of colour that fades out each time `count` goes up by one (a lap finished), run by
 /// Core Animation so the fade never redraws the SwiftUI views around it. A jump (a seek, the
 /// first value) doesn't flash.
-struct FlashBackground: NSViewRepresentable {
+struct LapFlash: NSViewRepresentable {
     var color: Color
     var count: Int
     var cornerRadius: CGFloat = 5
@@ -461,13 +461,7 @@ final class FlashLayerView: NSView {
 /// lays out and redraws only the panel: in one tree, every frame of a lap time rolling would
 /// lay out the whole board. The board's gutters still size and slide it.
 struct Isolated<Content: View>: NSViewRepresentable {
-    var name = ""
     @ViewBuilder var content: () -> Content
-
-    init(_ name: String = "", @ViewBuilder content: @escaping () -> Content) {
-        self.name = name
-        self.content = content
-    }
 
     func makeNSView(context: Context) -> NSHostingView<AnyView> {
         let host = NSHostingView(rootView: wrapped())
@@ -484,7 +478,205 @@ struct Isolated<Content: View>: NSViewRepresentable {
     }
 
     private func wrapped() -> AnyView {
-        let off = (ProcessInfo.processInfo.environment["PITWALL_NOANIM"] ?? "").split(separator: ",").contains { $0 == name || $0 == "all" }
-        return AnyView(content().font(.f1(size: 13)).environment(\.colorScheme, .dark).transaction { if off { $0.animation = nil; $0.disablesAnimations = true } })
+        // A panel's host has the window's title bar safe area of its own (the header sits under
+        // the window buttons): the panels lay themselves out, so they ignore it
+        AnyView(content().font(.f1(size: 13)).environment(\.colorScheme, .dark).ignoresSafeArea())
+    }
+}
+
+/// Text whose new value rolls up into place, with Core Animation doing the roll, so it costs
+/// no SwiftUI frames. For values that change on their own many times a minute (lap and sector
+/// times): a SwiftUI roll redraws the whole panel on every frame of it.
+struct RollingText: NSViewRepresentable {
+    var text: String
+    var size: CGFloat
+    var weight: Font.Weight = .semibold
+    var color: Color
+    var alignment: CATextLayerAlignmentMode = .right
+
+    func makeNSView(context: Context) -> RollingTextView { RollingTextView() }
+
+    func updateNSView(_ view: RollingTextView, context: Context) {
+        view.update(text: text, font: F1Font.ns(size, weight), color: NSColor(color), alignment: alignment)
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: RollingTextView, context: Context) -> CGSize? {
+        let font = F1Font.ns(size, weight)
+        let width = ceil((text as NSString).size(withAttributes: [.font: font]).width) + 1
+        // Its text's own size, like a label's: a frame around it places it
+        return CGSize(width: width, height: ceil(font.ascender - font.descender))
+    }
+}
+
+final class RollingTextView: NSView {
+    private let textLayer = CATextLayer()
+    private var shown: String?
+    private var style: (NSFont, CGColor, CATextLayerAlignmentMode)?
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        layer?.masksToBounds = true
+        textLayer.isWrapped = false
+        textLayer.truncationMode = .none
+        textLayer.actions = ["contents": NSNull(), "bounds": NSNull(), "position": NSNull(), "foregroundColor": NSNull()]
+        layer?.addSublayer(textLayer)
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    func update(text: String, font: NSFont, color: NSColor, alignment: CATextLayerAlignmentMode) {
+        // By value: a colour from SwiftUI comes as a new object every time
+        let ink = color.cgColor
+        if style == nil || style!.0 != font || style!.1 != ink || style!.2 != alignment {
+            style = (font, ink, alignment)
+            textLayer.font = font
+            textLayer.fontSize = font.pointSize
+            textLayer.foregroundColor = ink
+            textLayer.alignmentMode = alignment
+            needsLayout = true
+        }
+        guard text != shown else { return }
+        if let shown, !shown.isEmpty, !text.isEmpty, window != nil {
+            let roll = CATransition()
+            roll.type = .push
+            // A number going down (a place gained, a faster lap) comes down from above
+            let down = Self.number(text).flatMap { new in Self.number(shown).map { new < $0 } } ?? false
+            roll.subtype = down ? .fromTop : .fromBottom
+            roll.duration = 0.3
+            roll.timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 0.8, 0.2, 1)
+            textLayer.add(roll, forKey: "roll")
+        }
+        textLayer.string = text
+        shown = text
+    }
+
+    override func layout() {
+        super.layout()
+        textLayer.frame = bounds
+    }
+
+    /// A time or a count as a number ("1:32.418", "+4.2", "12")
+    private static func number(_ s: String) -> Double? {
+        let parts = s.trimmingCharacters(in: CharacterSet(charactersIn: "+ ")).split(separator: ":")
+        guard (1...2).contains(parts.count), let last = Double(parts.last!) else { return nil }
+        return parts.count == 2 ? (Double(parts[0]) ?? 0) * 60 + last : last
+    }
+
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        textLayer.contentsScale = window?.backingScaleFactor ?? 2
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        textLayer.contentsScale = window?.backingScaleFactor ?? 2
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+}
+
+/// A column of rows that slide to their new places when the order changes, with Core Animation
+/// doing the slide on the render server. Each row is a SwiftUI host of its own, so a row's own
+/// change redraws just that row. Animated in SwiftUI instead, every frame of a reorder lays out
+/// and redraws the whole list's text on the CPU, and timing lists reorder every few seconds.
+final class SlidingStack<Row: Equatable>: NSView {
+    let rowHeight: CGFloat
+    let inset: CGFloat
+    private var hosts: [String: NSHostingView<AnyView>] = [:]
+    private var shown: [String: Row] = [:]
+    private var order: [String] = []
+    private var resync: Int?
+
+    /// The slide: the extension's reorder curve
+    static var duration: Double { 0.42 }
+
+    init(rowHeight: CGFloat, inset: CGFloat = 0) {
+        self.rowHeight = rowHeight
+        self.inset = inset
+        super.init(frame: .zero)
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    override var isFlipped: Bool { true }
+
+    static func height(rows: Int, rowHeight: CGFloat, inset: CGFloat = 0) -> CGFloat {
+        inset * 2 + CGFloat(rows) * rowHeight
+    }
+
+    var contentHeight: CGFloat { Self.height(rows: order.count, rowHeight: rowHeight, inset: inset) }
+
+    /// `resync` goes up on a seek: the rows then jump to their places
+    /// `animation` is the change's own (a click), for what changes inside a row
+    func update(_ rows: [Row], id: (Row) -> String, resync: Int, animate: Bool, animation: Animation? = nil, wrap: (Row) -> AnyView) {
+        let ids = rows.map(id)
+        let seek = self.resync.map { $0 != resync } ?? false
+        self.resync = resync
+        let first = order.isEmpty
+        let keep = Set(ids)
+        for (key, host) in hosts where !keep.contains(key) {
+            host.removeFromSuperview()
+            hosts[key] = nil
+            shown[key] = nil
+        }
+        var added = Set<String>()
+        for (row, key) in zip(rows, ids) {
+            if let host = hosts[key] {
+                // Only a row that changed draws again
+                if shown[key] != row {
+                    if let animation, animate { withAnimation(animation) { host.rootView = wrap(row) } } else { host.rootView = wrap(row) }
+                }
+            } else {
+                let host = NSHostingView(rootView: wrap(row))
+                host.sizingOptions = []
+                host.wantsLayer = true
+                addSubview(host)
+                hosts[key] = host
+                added.insert(key)
+            }
+            shown[key] = row
+        }
+        let moving = animate && !seek && !first
+        let reordered = order != ids
+        order = ids
+        place(slide: moving && reordered, skip: added)
+        guard moving else { return }
+        // A new row fades in where it lands
+        for key in added {
+            let fade = CABasicAnimation(keyPath: "opacity")
+            fade.fromValue = 0
+            fade.toValue = 1
+            fade.duration = 0.25
+            hosts[key]?.layer?.add(fade, forKey: "in")
+        }
+    }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        place(slide: false, skip: [])
+    }
+
+    private func place(slide: Bool, skip: Set<String>) {
+        let width = bounds.width
+        for (i, key) in order.enumerated() {
+            guard let host = hosts[key] else { continue }
+            let frame = CGRect(x: 0, y: inset + CGFloat(i) * rowHeight, width: width, height: rowHeight)
+            guard host.frame != frame else { continue }
+            let from = host.layer?.position
+            let sameSize = host.frame.size == frame.size
+            host.frame = frame
+            guard slide, sameSize, !skip.contains(key), let layer = host.layer, let from else { continue }
+            let dy = from.y - layer.position.y
+            guard dy != 0 else { continue }
+            // Additive, so a reorder in the middle of another carries on from where the row is
+            let glide = CABasicAnimation(keyPath: "position.y")
+            glide.fromValue = dy
+            glide.toValue = 0
+            glide.isAdditive = true
+            glide.duration = Self.duration
+            glide.timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 0.8, 0.2, 1)
+            layer.add(glide, forKey: nil)
+        }
     }
 }

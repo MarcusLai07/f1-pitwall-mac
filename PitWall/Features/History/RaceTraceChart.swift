@@ -23,7 +23,7 @@ struct RaceTraceChart: View {
         } else {
             let domain = TraceDomain(series: series, isRace: isRace)
             TraceCanvas(series: series, isRace: isRace, domain: domain, reveal: reveal)
-                .animation(reduceMotion ? nil : Theme.glide, value: domain)
+                .animation(reduceMotion ? nil : Theme.reorder, value: domain)
                 .onAppear {
                     guard reveal < 1 else { return }
                     if reduceMotion { reveal = 1 } else { withAnimation(.easeOut(duration: 0.8)) { reveal = 1 } }

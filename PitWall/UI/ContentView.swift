@@ -24,7 +24,7 @@ struct ContentView: View {
                 }
                 .frame(minWidth: 360, idealWidth: 620, maxWidth: 980)
 
-                // Right: the map over telemetry and the sector leaderboard
+                // Right: the map over telemetry, the sector leaderboard and team radio
                 VSplitView {
                     Panel("Track") {
                         TrackMapView(store: store)
@@ -38,11 +38,17 @@ struct ContentView: View {
                         TelemetryPanel(store: store)
                             .frame(minWidth: 300, maxWidth: .infinity)
                             .padding(6)
-                        SectorLeaderboard(store: store)
-                            .frame(minWidth: 240, idealWidth: 340, maxWidth: 560)
-                            .padding(6)
+                        VSplitView {
+                            SectorLeaderboard(store: store)
+                                .frame(minHeight: 110, idealHeight: 150, maxHeight: .infinity)
+                                .padding(6)
+                            TeamRadioPanel(store: store)
+                                .frame(minHeight: 110, idealHeight: 200, maxHeight: .infinity)
+                                .padding(6)
+                        }
+                        .frame(minWidth: 240, idealWidth: 340, maxWidth: 560)
                     }
-                    .frame(minHeight: 170, idealHeight: 270, maxHeight: 560)
+                    .frame(minHeight: 230, idealHeight: 360, maxHeight: 640)
                 }
                 .frame(minWidth: 480)
             }

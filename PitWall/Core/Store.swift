@@ -83,6 +83,11 @@ final class PitwallStore {
     }
 
     let account = F1Account()
+    let history = SessionHistory()
+
+    init() {
+        onStateChange { store, jump in store.history.stateChanged(store, jump: jump) }
+    }
 
     @ObservationIgnored let buffers = TelemetryBuffers()
     /// "Now" in the source's wall-clock domain: real time when live, the playhead in replay

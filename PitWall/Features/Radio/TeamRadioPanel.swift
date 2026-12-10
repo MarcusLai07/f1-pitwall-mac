@@ -218,16 +218,7 @@ private struct PlayButtonStyle: ButtonStyle {
     let cantPlay: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        PlayBody(configuration: configuration, isPlaying: isPlaying, cantPlay: cantPlay)
-    }
-
-    private struct PlayBody: View {
-        let configuration: Configuration
-        let isPlaying: Bool
-        let cantPlay: Bool
-        @State private var hover = false
-
-        var body: some View {
+        Hoverable(configuration, pressed: 0.9, shape: Circle()) { hover in
             let fill: Color = cantPlay ? Color(hex: "18181b") : isPlaying ? Theme.red : hover ? Theme.faint : Theme.border
             configuration.label
                 .foregroundStyle(cantPlay ? Color(hex: "52525b") : isPlaying || hover ? Color.white : Color(hex: "e4e4e7"))
@@ -235,12 +226,7 @@ private struct PlayButtonStyle: ButtonStyle {
                 .background(Circle().fill(fill))
                 .overlay(Circle().strokeBorder(Color.white.opacity(isPlaying || cantPlay ? 0 : 0.06), lineWidth: 1))
                 .shadow(color: isPlaying ? Theme.red.opacity(0.45) : .clear, radius: 6)
-                .scaleEffect(configuration.isPressed ? 0.9 : 1)
-                .contentShape(Circle())
-                .onHover { hover = $0 }
-                .animation(Theme.fade, value: hover)
                 .animation(Theme.fade, value: isPlaying)
-                .animation(Theme.snappy, value: configuration.isPressed)
         }
     }
 }
@@ -322,26 +308,13 @@ private struct SwitchButtonStyle: ButtonStyle {
     let on: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        SwitchBody(configuration: configuration, on: on)
-    }
-
-    private struct SwitchBody: View {
-        let configuration: Configuration
-        let on: Bool
-        @State private var hover = false
-
-        var body: some View {
+        Hoverable(configuration) { hover in
             configuration.label
                 .foregroundStyle(on || hover ? Theme.text : Theme.muted)
                 .padding(.leading, 8)
                 .padding(.trailing, 3)
                 .frame(height: 22)
                 .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(hover ? Theme.hover : .clear))
-                .scaleEffect(configuration.isPressed ? 0.96 : 1)
-                .contentShape(Rectangle())
-                .onHover { hover = $0 }
-                .animation(Theme.fade, value: hover)
-                .animation(Theme.snappy, value: configuration.isPressed)
         }
     }
 }

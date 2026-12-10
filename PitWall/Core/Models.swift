@@ -107,3 +107,13 @@ extension Color {
         self.init(.sRGB, red: Double((v >> 16) & 0xff) / 255, green: Double((v >> 8) & 0xff) / 255, blue: Double(v & 0xff) / 255, opacity: 1)
     }
 }
+
+/// Pit Wall's folder `name` in the user's Caches, made if need be
+enum AppCaches {
+    static func folder(_ name: String) -> URL? {
+        guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
+        let folder = caches.appendingPathComponent("com.marcuslai.PitWall/\(name)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }
+}

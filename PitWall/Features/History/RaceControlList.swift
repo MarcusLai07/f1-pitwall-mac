@@ -77,16 +77,7 @@ struct ChipToggleStyle: ButtonStyle {
     var tint: Color = Theme.text
 
     func makeBody(configuration: Configuration) -> some View {
-        ChipBody(configuration: configuration, on: on, tint: tint)
-    }
-
-    private struct ChipBody: View {
-        let configuration: Configuration
-        let on: Bool
-        let tint: Color
-        @State private var hover = false
-
-        var body: some View {
+        Hoverable(configuration) { hover in
             configuration.label
                 .font(.f1(size: 10.5, weight: .semibold))
                 .foregroundStyle(on ? tint : hover ? Theme.text : Theme.muted)
@@ -100,12 +91,7 @@ struct ChipToggleStyle: ButtonStyle {
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
                         .strokeBorder(on ? tint.opacity(0.45) : hover ? Color.white.opacity(0.16) : Theme.border, lineWidth: 1)
                 )
-                .scaleEffect(configuration.isPressed ? 0.96 : 1)
-                .contentShape(Rectangle())
-                .onHover { hover = $0 }
-                .animation(Theme.fade, value: hover)
                 .animation(Theme.fade, value: on)
-                .animation(Theme.snappy, value: configuration.isPressed)
         }
     }
 }

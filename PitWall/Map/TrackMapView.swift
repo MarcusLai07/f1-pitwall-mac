@@ -351,56 +351,42 @@ private struct MapButton: View {
 private struct MapButtonStyle: ButtonStyle {
     let active: Bool
     let ring: Namespace.ID?
+    @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
-        MapButtonBody(configuration: configuration, active: active, ring: ring)
-    }
-
-    private struct MapButtonBody: View {
-        let configuration: Configuration
-        let active: Bool
-        let ring: Namespace.ID?
-        @State private var hover = false
-        @Environment(\.isEnabled) private var enabled
-
-        var body: some View {
-            let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
+        return Hoverable(configuration, pressed: 0.94) { hover in
             configuration.label
                 .font(.f1(size: 10.5, weight: .bold))
                 .tracking(1.1)
                 .textCase(.uppercase)
-                .foregroundStyle(active ? Color.white : hover && enabled ? Theme.text : Theme.muted)
+                .foregroundStyle(active ? Color.white : hover ? Theme.text : Theme.muted)
                 .frame(minWidth: 12)
                 .padding(.horizontal, 9)
                 .frame(height: 28)
                 .background {
                     shape.fill(Theme.background.opacity(0.86))
-                        .overlay(shape.fill(configuration.isPressed ? Theme.pressed : hover && enabled ? Theme.hover : .clear))
-                        .overlay(shape.strokeBorder(hover && enabled ? Color.white.opacity(0.18) : Theme.border, lineWidth: 1))
+                        .overlay(shape.fill(configuration.isPressed ? Theme.pressed : hover ? Theme.hover : .clear))
+                        .overlay(shape.strokeBorder(hover ? Color.white.opacity(0.18) : Theme.border, lineWidth: 1))
                         .shadow(color: .black.opacity(0.45), radius: 4, y: 1)
                 }
                 .overlay {
                     if active { activeRing(shape) }
                 }
-                .scaleEffect(configuration.isPressed ? 0.94 : 1)
                 .opacity(enabled ? 1 : 0.4)
-                .contentShape(Rectangle())
-                .onHover { hover = $0 }
-                .animation(Theme.fade, value: hover)
-                .animation(Theme.snappy, value: configuration.isPressed)
         }
+    }
 
-        @ViewBuilder
-        private func activeRing(_ shape: RoundedRectangle) -> some View {
-            let lit = shape.fill(Theme.red.opacity(0.14))
-                .overlay(shape.strokeBorder(Theme.red, lineWidth: 1.25))
-                .shadow(color: Theme.red.opacity(0.45), radius: 5)
-                .allowsHitTesting(false)
-            if let ring {
-                lit.matchedGeometryEffect(id: "ring", in: ring)
-            } else {
-                lit.transition(.opacity)
-            }
+    @ViewBuilder
+    private func activeRing(_ shape: RoundedRectangle) -> some View {
+        let lit = shape.fill(Theme.red.opacity(0.14))
+            .overlay(shape.strokeBorder(Theme.red, lineWidth: 1.25))
+            .shadow(color: Theme.red.opacity(0.45), radius: 5)
+            .allowsHitTesting(false)
+        if let ring {
+            lit.matchedGeometryEffect(id: "ring", in: ring)
+        } else {
+            lit.transition(.opacity)
         }
     }
 }

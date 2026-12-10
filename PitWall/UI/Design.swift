@@ -95,22 +95,41 @@ struct CapsLabel: View {
 
 // MARK: - Buttons
 
+/// The hover and press behaviour the button styles share: `content` draws the button, told
+/// whether the pointer is over it (never while it's disabled), and this adds a little press-in
+/// and animates both.
+struct Hoverable<Content: View>: View {
+    let configuration: ButtonStyleConfiguration
+    let pressed: CGFloat
+    let shape: AnyShape
+    let content: (Bool) -> Content
+    @State private var hover = false
+    @Environment(\.isEnabled) private var enabled
+
+    init(_ configuration: ButtonStyleConfiguration, pressed: CGFloat = 0.96, shape: some Shape = Rectangle(), @ViewBuilder content: @escaping (_ hover: Bool) -> Content) {
+        self.configuration = configuration
+        self.pressed = pressed
+        self.shape = AnyShape(shape)
+        self.content = content
+    }
+
+    var body: some View {
+        content(hover && enabled)
+            .scaleEffect(configuration.isPressed ? pressed : 1)
+            .contentShape(shape)
+            .onHover { hover = $0 }
+            .animation(Theme.fade, value: hover)
+            .animation(Theme.snappy, value: configuration.isPressed)
+    }
+}
+
 /// A quiet square icon button that lights up under the pointer
 struct IconButtonStyle: ButtonStyle {
     var active = false
     var size: CGFloat = 28
 
     func makeBody(configuration: Configuration) -> some View {
-        IconButtonBody(configuration: configuration, active: active, size: size)
-    }
-
-    private struct IconButtonBody: View {
-        let configuration: Configuration
-        let active: Bool
-        let size: CGFloat
-        @State private var hover = false
-
-        var body: some View {
+        Hoverable(configuration, pressed: 0.94) { hover in
             configuration.label
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(active ? Color.white : hover ? Theme.text : Theme.muted)
@@ -123,11 +142,6 @@ struct IconButtonStyle: ButtonStyle {
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
                         .strokeBorder(active ? Color.clear : Theme.line, lineWidth: 1)
                 )
-                .scaleEffect(configuration.isPressed ? 0.94 : 1)
-                .contentShape(Rectangle())
-                .onHover { hover = $0 }
-                .animation(Theme.fade, value: hover)
-                .animation(Theme.snappy, value: configuration.isPressed)
                 .animation(Theme.fade, value: active)
         }
     }
@@ -139,16 +153,7 @@ struct PillButtonStyle: ButtonStyle {
     var height: CGFloat = 28
 
     func makeBody(configuration: Configuration) -> some View {
-        PillBody(configuration: configuration, prominent: prominent, height: height)
-    }
-
-    private struct PillBody: View {
-        let configuration: Configuration
-        let prominent: Bool
-        let height: CGFloat
-        @State private var hover = false
-
-        var body: some View {
+        Hoverable(configuration) { hover in
             configuration.label
                 .font(.f1(size: height > 30 ? 13.5 : 12, weight: .bold))
                 .tracking(0.4)
@@ -161,11 +166,6 @@ struct PillButtonStyle: ButtonStyle {
                 )
                 .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(Theme.line, lineWidth: 1))
                 .shadow(color: prominent ? Theme.red.opacity(hover ? 0.45 : 0.2) : .clear, radius: 10)
-                .scaleEffect(configuration.isPressed ? 0.96 : 1)
-                .contentShape(Rectangle())
-                .onHover { hover = $0 }
-                .animation(Theme.fade, value: hover)
-                .animation(Theme.snappy, value: configuration.isPressed)
         }
     }
 }
@@ -411,23 +411,23 @@ final class LightSweepView: NSView {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
 
-/// A wash of colour that fades out each time `count` goes up by one (a lap finished), run by
-/// Core Animation so the fade never redraws the SwiftUI views around it. A jump (a seek, the
-/// first value) doesn't flash.
-struct LapFlash: NSViewRepresentable {
+/// A wash of colour that lights up and fades each time `count` goes up by one (a lap finished, a
+/// faster sector), run by Core Animation so it never redraws the SwiftUI views around it. A jump
+/// (a seek, the first value) doesn't flash.
+struct Flash: NSViewRepresentable {
     var color: Color
     var count: Int
-    var cornerRadius: CGFloat = 5
-    var duration: Double = 1.4
+    var cornerRadius: CGFloat = 0
+    var duration: Double = 1.3
 
-    func makeNSView(context: Context) -> FlashLayerView { FlashLayerView() }
+    func makeNSView(context: Context) -> FlashView { FlashView() }
 
-    func updateNSView(_ view: FlashLayerView, context: Context) {
+    func updateNSView(_ view: FlashView, context: Context) {
         view.update(color: NSColor(color), count: count, cornerRadius: cornerRadius, duration: duration)
     }
 }
 
-final class FlashLayerView: NSView {
+final class FlashView: NSView {
     private var last: Int?
 
     override init(frame: NSRect) {
@@ -441,16 +441,14 @@ final class FlashLayerView: NSView {
     func update(color: NSColor, count: Int, cornerRadius: CGFloat, duration: Double) {
         defer { last = count }
         guard let last, count == last + 1, let layer else { return }
-        layer.backgroundColor = color.cgColor
+        layer.backgroundColor = color.withAlphaComponent(0.3).cgColor
         layer.cornerRadius = cornerRadius
-        let fade = CABasicAnimation(keyPath: "opacity")
-        fade.fromValue = 0.3
-        fade.toValue = 0
+        // Lights up quickly, holds a moment, fades
+        let fade = CAKeyframeAnimation(keyPath: "opacity")
+        fade.values = [0, 1, 1, 0]
+        fade.keyTimes = [0, 0.08, 0.22, 1]
+        fade.timingFunctions = [CAMediaTimingFunction(name: .easeOut), CAMediaTimingFunction(name: .linear), CAMediaTimingFunction(name: .easeIn)]
         fade.duration = duration
-        fade.beginTime = CACurrentMediaTime() + 0.2
-        fade.fillMode = .backwards
-        fade.timingFunction = CAMediaTimingFunction(name: .easeOut)
-        layer.opacity = 0
         layer.add(fade, forKey: "flash")
     }
 
@@ -678,5 +676,71 @@ final class SlidingStack<Row: Equatable>: NSView {
             glide.timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 0.8, 0.2, 1)
             layer.add(glide, forKey: nil)
         }
+    }
+}
+
+/// A SlidingStack in SwiftUI: `rows` in order, each known by `id`. With `scrolls` it scrolls in
+/// the room it's given; without, it's as tall as its rows. `wrap` adds what a row's own host
+/// needs (its environment, a tap).
+struct SlidingRows<Row: View & Equatable>: NSViewRepresentable {
+    let rows: [Row]
+    let id: (Row) -> String
+    let rowHeight: CGFloat
+    var inset: CGFloat = 0
+    var scrolls = false
+    /// Goes up on a seek: the rows then jump to their places
+    let resync: Int
+    var wrap: (Row) -> AnyView = { AnyView($0) }
+
+    func makeNSView(context: Context) -> NSView {
+        let stack = SlidingStack<Row>(rowHeight: rowHeight, inset: inset)
+        return scrolls ? SlidingScroll(stack) : stack
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        guard let stack = (view as? SlidingScroll)?.documentView as? SlidingStack<Row> ?? view as? SlidingStack<Row> else { return }
+        let animate = !context.environment.accessibilityReduceMotion && !context.transaction.disablesAnimations
+        stack.update(rows, id: id, resync: resync, animate: animate, animation: context.transaction.animation) { row in
+            AnyView(wrap(row).font(.f1(size: 13)).environment(\.colorScheme, .dark).ignoresSafeArea())
+        }
+        (view as? SlidingScroll)?.fit()
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSView, context: Context) -> CGSize? {
+        scrolls ? nil : CGSize(width: proposal.width ?? 120, height: SlidingStack<Row>.height(rows: rows.count, rowHeight: rowHeight, inset: inset))
+    }
+}
+
+/// What SlidingScroll sizes its list by
+@MainActor protocol SlidingList: NSView {
+    var contentHeight: CGFloat { get }
+}
+
+extension SlidingStack: SlidingList {}
+
+/// A plain scroll view around a SlidingStack, the list as wide as the view
+final class SlidingScroll: NSScrollView {
+    init(_ list: NSView) {
+        super.init(frame: .zero)
+        drawsBackground = false
+        contentView.drawsBackground = false
+        hasVerticalScroller = false
+        hasHorizontalScroller = false
+        horizontalScrollElasticity = .none
+        automaticallyAdjustsContentInsets = false
+        documentView = list
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func layout() {
+        super.layout()
+        fit()
+    }
+
+    func fit() {
+        guard let list = documentView as? SlidingList else { return }
+        let size = CGSize(width: contentView.bounds.width, height: list.contentHeight)
+        if list.frame.size != size { list.setFrameSize(size) }
     }
 }

@@ -680,28 +680,15 @@ private struct Tile: View {
         let tone: Tint?
 
         func makeBody(configuration: Configuration) -> some View {
-            TileBody(configuration: configuration, tone: tone)
-        }
-    }
-
-    private struct TileBody: View {
-        let configuration: ButtonStyleConfiguration
-        let tone: Tint?
-        @State private var hover = false
-
-        var body: some View {
             let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
-            configuration.label
-                .background(
-                    shape.fill(tone == .amber ? Tone.amber950.opacity(hover ? 0.5 : 0.35) : Tone.card.opacity(hover ? 1 : 0.75))
-                )
-                .overlay(shape.fill(configuration.isPressed ? Theme.pressed : hover ? Theme.hover : .clear))
-                .overlay(shape.strokeBorder(tone == .amber ? Tone.amber900 : Color.white.opacity(hover ? 0.16 : 0.08), lineWidth: 1))
-                .scaleEffect(configuration.isPressed ? 0.98 : 1)
-                .contentShape(shape)
-                .onHover { hover = $0 }
-                .animation(Theme.fade, value: hover)
-                .animation(Theme.snappy, value: configuration.isPressed)
+            return Hoverable(configuration, pressed: 0.98, shape: shape) { hover in
+                configuration.label
+                    .background(
+                        shape.fill(tone == .amber ? Tone.amber950.opacity(hover ? 0.5 : 0.35) : Tone.card.opacity(hover ? 1 : 0.75))
+                    )
+                    .overlay(shape.fill(configuration.isPressed ? Theme.pressed : hover ? Theme.hover : .clear))
+                    .overlay(shape.strokeBorder(tone == .amber ? Tone.amber900 : Color.white.opacity(hover ? 0.16 : 0.08), lineWidth: 1))
+            }
         }
     }
 }

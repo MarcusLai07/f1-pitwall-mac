@@ -27,7 +27,9 @@ struct TimingTower: View {
                 } else {
                     VStack(spacing: 0) {
                         TowerHeader(cols: cols, part: kind == .qualifying ? part : 0)
-                        TowerRows(
+                        // Each row in a host of its own, sliding to its new place through Core
+                        // Animation when the order changes (see SlidingStack)
+                        SlidingRows(
                             rows: rows.map { row in
                                 TowerRow(
                                     row: row,
@@ -38,75 +40,19 @@ struct TimingTower: View {
                                     eliminated: zones.map { row.knockedOut || row.position >= $0.knockout } ?? false
                                 )
                             },
-                            resync: store.resync,
-                            store: store
-                        )
+                            id: \.row.num, rowHeight: 32, inset: 3, scrolls: true, resync: store.resync
+                        ) { row in
+                            AnyView(
+                                row.equatable()
+                                    .contentShape(Rectangle())
+                                    .onTapGesture { withAnimation(Theme.snappy) { store.toggleSelected(row.row.num) } }
+                                    .environment(store.history)
+                            )
+                        }
                     }
                 }
             }
         }
-    }
-}
-
-/// The tower's rows, each in a SwiftUI host of its own inside an AppKit scroll view. When the
-/// order changes the hosts slide to their new places with Core Animation, which the render
-/// server runs. Animated in SwiftUI, every frame of a reorder laid out and redrew the whole
-/// tower's text on the CPU, and in a race the order changes every few seconds. A row's own
-/// changes (a gap, a hover) redraw just that row.
-private struct TowerRows: NSViewRepresentable {
-    let rows: [TowerRow]
-    /// Goes up on a seek: the rows then jump to their places
-    let resync: Int
-    let store: PitwallStore
-
-    func makeNSView(context: Context) -> TowerRowsView { TowerRowsView() }
-
-    func updateNSView(_ view: TowerRowsView, context: Context) {
-        let store = store
-        let animate = !context.environment.accessibilityReduceMotion && !context.transaction.disablesAnimations
-        view.update(rows, resync: resync, animate: animate, animation: context.transaction.animation) { row in
-            AnyView(
-                row.equatable()
-                    .contentShape(Rectangle())
-                    .onTapGesture { withAnimation(Theme.snappy) { store.toggleSelected(row.row.num) } }
-                    .environment(store.history)
-                    .font(.f1(size: 13))
-                    .environment(\.colorScheme, .dark)
-                    .ignoresSafeArea()
-            )
-        }
-    }
-}
-
-private final class TowerRowsView: NSScrollView {
-    private let stack = SlidingStack<TowerRow>(rowHeight: 32, inset: 3)
-
-    init() {
-        super.init(frame: .zero)
-        drawsBackground = false
-        contentView.drawsBackground = false
-        hasVerticalScroller = false
-        hasHorizontalScroller = false
-        horizontalScrollElasticity = .none
-        automaticallyAdjustsContentInsets = false
-        documentView = stack
-    }
-
-    required init?(coder: NSCoder) { fatalError() }
-
-    func update(_ rows: [TowerRow], resync: Int, animate: Bool, animation: Animation?, wrap: (TowerRow) -> AnyView) {
-        stack.update(rows, id: \.row.num, resync: resync, animate: animate, animation: animation, wrap: wrap)
-        fit()
-    }
-
-    override func layout() {
-        super.layout()
-        fit()
-    }
-
-    private func fit() {
-        let size = CGSize(width: contentView.bounds.width, height: stack.contentHeight)
-        if stack.frame.size != size { stack.setFrameSize(size) }
     }
 }
 
@@ -220,7 +166,7 @@ private struct TowerRow: View, Equatable {
         .frame(height: 32)
         // A finished lap lights the time up for a moment (Core Animation)
         .background(alignment: .leading) {
-            LapFlash(color: cellColor(row.lastLap, plain: .white), count: row.laps)
+            Flash(color: cellColor(row.lastLap, plain: .white), count: row.laps, cornerRadius: 5, duration: 1.4)
                 .frame(width: Columns.last - 6, height: 24)
                 .offset(x: lastLapX + 4)
         }

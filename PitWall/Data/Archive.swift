@@ -448,12 +448,6 @@ final class Recording: @unchecked Sendable {
         }
         return out
     }
-
-    /// Bytes held for Position/CarData (for checking memory use)
-    var packedBytes: Int {
-        pos.data.count * MemoryLayout<Int32>.size + car.data.count * MemoryLayout<Int16>.size + (pos.times.count + car.times.count + times.count) * 8
-            + msgs.count * MemoryLayout<Msg>.stride + bodies.reduce(0) { $0 + $1.count }
-    }
 }
 
 /// Downloads with byte progress (URLSession's async API has none, and reading its byte stream

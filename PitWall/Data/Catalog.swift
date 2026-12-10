@@ -173,10 +173,7 @@ enum Catalog {
     // MARK: The copy saved last time
 
     private static func cacheURL(_ year: Int, _ kind: String) -> URL? {
-        guard let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
-        let folder = dir.appendingPathComponent("com.marcuslai.PitWall/schedule", isDirectory: true)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return folder.appendingPathComponent("\(year)-\(kind).json")
+        AppCaches.folder("schedule")?.appendingPathComponent("\(year)-\(kind).json")
     }
 
     private static func save(year: Int, meetings: Data, sessions: Data) {

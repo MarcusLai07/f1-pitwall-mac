@@ -21,9 +21,7 @@ actor BriefCache {
     }()
 
     init() {
-        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
-        folder = caches?.appendingPathComponent("com.marcuslai.PitWall/brief", isDirectory: true)
-        if let folder { try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
+        folder = AppCaches.folder("brief")
     }
 
     /// The JSON at `url`: kept on disk if younger than `maxAge` seconds, else fetched (and kept),

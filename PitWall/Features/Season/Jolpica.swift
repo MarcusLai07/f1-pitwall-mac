@@ -155,9 +155,7 @@ enum Jolpica {
     }
 
     private static let folder: URL? = {
-        guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
-        let folder = caches.appendingPathComponent("com.marcuslai.PitWall/jolpica", isDirectory: true)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        guard let folder = AppCaches.folder("jolpica") else { return nil }
         // Drop copies too old to use (one per driver, so they'd pile up over the seasons)
         let keys: Set<URLResourceKey> = [.contentModificationDateKey]
         for url in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: Array(keys))) ?? [] {

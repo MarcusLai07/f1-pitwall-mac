@@ -135,8 +135,6 @@ final class MapRenderer {
         setScene(TrackScene())
     }
 
-    var hasScene: Bool { flatBuffer != nil }
-
     func setPitLane(_ segs: [LineSegment]) {
         pitBuffer = segs.isEmpty ? nil : segs.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) }
         pitCount = segs.count

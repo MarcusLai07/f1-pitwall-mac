@@ -191,8 +191,7 @@ enum TranscriptFile {
     }
 
     private static var file: URL? {
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
-            .appendingPathComponent("com.marcuslai.PitWall/radio/transcripts.json")
+        AppCaches.folder("radio")?.appendingPathComponent("transcripts.json")
     }
 
     static func load() -> [Entry] {
@@ -202,7 +201,6 @@ enum TranscriptFile {
 
     static func save(_ entries: [Entry]) {
         guard let file, let data = try? JSONEncoder().encode(entries) else { return }
-        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? data.write(to: file, options: .atomic)
     }
 }

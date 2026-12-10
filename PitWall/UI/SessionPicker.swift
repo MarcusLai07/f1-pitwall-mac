@@ -192,19 +192,10 @@ private struct MeetingRow: View {
 private struct SessionChipStyle: ButtonStyle {
     var current = false
     var live = false
+    @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
-        ChipBody(configuration: configuration, current: current, live: live)
-    }
-
-    private struct ChipBody: View {
-        let configuration: Configuration
-        let current: Bool
-        let live: Bool
-        @State private var hover = false
-        @Environment(\.isEnabled) private var enabled
-
-        var body: some View {
+        Hoverable(configuration, pressed: 0.95) { hover in
             let fill: AnyShapeStyle = current ? AnyShapeStyle(Theme.red.opacity(hover ? 1 : 0.9).gradient)
                 : live ? AnyShapeStyle(Theme.red.opacity(hover ? 0.26 : 0.16))
                 : !enabled ? AnyShapeStyle(Color.clear)
@@ -219,11 +210,6 @@ private struct SessionChipStyle: ButtonStyle {
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
                         .strokeBorder(live && !current ? Theme.red.opacity(0.55) : !enabled ? Theme.line : Color.white.opacity(hover ? 0.12 : 0.06), lineWidth: 1)
                 )
-                .scaleEffect(configuration.isPressed ? 0.95 : 1)
-                .contentShape(Rectangle())
-                .onHover { hover = $0 && enabled }
-                .animation(Theme.fade, value: hover)
-                .animation(Theme.snappy, value: configuration.isPressed)
         }
     }
 }

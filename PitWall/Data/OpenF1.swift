@@ -215,9 +215,7 @@ actor DiskCache {
     private var pruned = false
 
     init() {
-        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
-        folder = caches?.appendingPathComponent("com.marcuslai.PitWall/openf1", isDirectory: true)
-        if let folder { try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
+        folder = AppCaches.folder("openf1")
     }
 
     private func file(_ key: String) -> URL? {

@@ -45,7 +45,7 @@ struct ReplayBar: View {
                     .background(Circle().fill(Theme.text))
                     .shadow(color: .white.opacity(0.12), radius: 6)
             }
-            .buttonStyle(PressScale())
+            .buttonStyle(SoftPressStyle(scale: 0.9))
             .help("Play or pause (space)")
             Button { store.skip(by: 10) } label: { Image(systemName: "goforward.10") }
                 .buttonStyle(IconButtonStyle(size: 30))
@@ -64,15 +64,6 @@ struct ReplayBar: View {
         Button("Go live") { store.startLive() }
             .buttonStyle(PillButtonStyle())
             .help("Leave the replay and follow the live session")
-    }
-}
-
-/// Presses in a little
-private struct PressScale: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.9 : 1)
-            .animation(Theme.snappy, value: configuration.isPressed)
     }
 }
 

@@ -96,27 +96,9 @@ private struct SectorColumn: View {
     let fit: SectorFit
 
     var body: some View {
-        SectorStack(rows: bests.map { SectorRow(best: $0, driver: store.driver($0.num), resync: resync, fit: fit) }, resync: resync)
+        // Rows glide to their new places through Core Animation (see SlidingStack)
+        SlidingRows(rows: bests.map { SectorRow(best: $0, driver: store.driver($0.num), resync: resync, fit: fit) }, id: \.best.num, rowHeight: SectorRow.height, resync: resync)
             .frame(maxWidth: .infinity, alignment: .top)
-    }
-}
-
-/// A sector's rows, gliding to their new places through Core Animation (see SlidingStack)
-private struct SectorStack: NSViewRepresentable {
-    let rows: [SectorRow]
-    let resync: Int
-
-    func makeNSView(context: Context) -> SlidingStack<SectorRow> { SlidingStack(rowHeight: SectorRow.height) }
-
-    func updateNSView(_ view: SlidingStack<SectorRow>, context: Context) {
-        let animate = !context.environment.accessibilityReduceMotion && !context.transaction.disablesAnimations
-        view.update(rows, id: \.best.num, resync: resync, animate: animate) { row in
-            AnyView(row.font(.f1(size: 13)).environment(\.colorScheme, .dark).ignoresSafeArea())
-        }
-    }
-
-    func sizeThatFits(_ proposal: ProposedViewSize, nsView: SlidingStack<SectorRow>, context: Context) -> CGSize? {
-        CGSize(width: proposal.width ?? 120, height: SlidingStack<SectorRow>.height(rows: rows.count, rowHeight: SectorRow.height))
     }
 }
 
@@ -157,7 +139,7 @@ private struct SectorRow: View, Equatable {
         .padding(.horizontal, fit.padding)
         .frame(height: Self.height)
         .background {
-            if flashes > 0 { FlashBackground(trigger: flashes, color: flashBest ? Theme.purple : Theme.green) }
+            Flash(color: flashBest ? Theme.purple : Theme.green, count: flashes)
         }
         .overlay(alignment: .bottom) { Theme.line.frame(height: 1) }
         .onChange(of: Watch(value: best.value, resync: resync)) { old, new in

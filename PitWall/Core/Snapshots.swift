@@ -62,3 +62,10 @@ struct HeaderSnapshot: Equatable {
         }
     }
 }
+
+/// One driver's best time in a sector, and its place in that sector's ranking
+struct SectorBest: Equatable {
+    var num: String
+    var value: String
+    var position: Int
+}

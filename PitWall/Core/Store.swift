@@ -37,6 +37,15 @@ final class PitwallStore {
     private(set) var leader: String?
     /// Whether any car data (telemetry) has come in since the source started
     private(set) var hasCarData = false
+    /// Each sector's personal bests, fastest first (the sector leaderboard)
+    private(set) var sectorBests: [[SectorBest]] = [[], [], []]
+
+    /// Fastest-lap and new-leader banners for the map
+    let banners = BannerFeed()
+
+    init() {
+        onStateChange { store, jump in store.banners.update(store, jump: jump) }
+    }
 
     /// Sources call this as car data goes into `buffers`
     func carDataArrived() {
@@ -58,6 +67,10 @@ final class PitwallStore {
             if next != timing { timing = next }
             let first = next.rows.first?.num
             if first != leader { leader = first }
+        }
+        if changed("TimingStats") {
+            let next = TimingModel.sectorBests(state)
+            if next != sectorBests { sectorBests = next }
         }
         if changed("RaceControlMessages") {
             let next = TimingModel.raceControl(state)

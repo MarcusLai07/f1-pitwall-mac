@@ -13,13 +13,23 @@ struct ContentView: View {
             TopBar(store: store, showSessions: $showSessions)
 
             HSplitView {
-                TimingTower(store: store)
-                    .frame(minWidth: 360, idealWidth: 620, maxWidth: 980)
-                    .padding(6)
+                // Left: the tower over the drawer (race control and the session's records)
+                VSplitView {
+                    TimingTower(store: store)
+                        .frame(minHeight: 260, maxHeight: .infinity)
+                        .padding(6)
+                    RaceControlPanel(store: store)
+                        .frame(minHeight: 140, idealHeight: 240, maxHeight: 560)
+                        .padding(6)
+                }
+                .frame(minWidth: 360, idealWidth: 620, maxWidth: 980)
 
+                // Right: the map over telemetry and the sector leaderboard
                 VSplitView {
                     Panel("Track") {
                         TrackMapView(store: store)
+                            .overlay(alignment: .top) { MapBannerView(store: store) }
+                            .animation(.easeOut(duration: 0.25), value: store.banners.current)
                     }
                     .frame(minHeight: 240, maxHeight: .infinity)
                     .padding(6)
@@ -28,11 +38,11 @@ struct ContentView: View {
                         TelemetryPanel(store: store)
                             .frame(minWidth: 300, maxWidth: .infinity)
                             .padding(6)
-                        RaceControlPanel(store: store)
-                            .frame(minWidth: 220, idealWidth: 320, maxWidth: 520)
+                        SectorLeaderboard(store: store)
+                            .frame(minWidth: 240, idealWidth: 340, maxWidth: 560)
                             .padding(6)
                     }
-                    .frame(minHeight: 170, idealHeight: 270, maxHeight: 520)
+                    .frame(minHeight: 170, idealHeight: 270, maxHeight: 560)
                 }
                 .frame(minWidth: 480)
             }

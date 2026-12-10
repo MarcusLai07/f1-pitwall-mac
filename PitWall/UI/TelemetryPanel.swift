@@ -28,18 +28,29 @@ struct TelemetryPanel: View {
                     .foregroundStyle(Theme.muted)
                     .padding()
             } else {
-                HStack(spacing: 8) {
-                    ForEach(nums.prefix(3), id: \.self) { num in
-                        TelemetryCard(store: store, num: num, driver: store.driver(num), isLeaderFallback: store.selected.isEmpty)
+                // Up to five cards, in as many columns as fit (at least 230 pt each), wrapping into rows
+                GeometryReader { geo in
+                    let columns = max(1, min(nums.count, Int((geo.size.width - 16 + 8) / 238)))
+                    let rows = stride(from: 0, to: nums.count, by: columns).map { Array(nums[$0..<min($0 + columns, nums.count)]) }
+                    VStack(spacing: 8) {
+                        ForEach(rows, id: \.self) { row in
+                            HStack(spacing: 8) {
+                                ForEach(row, id: \.self) { num in
+                                    TelemetryCard(store: store, num: num, driver: store.driver(num), isLeaderFallback: store.selected.isEmpty)
+                                }
+                                // Keep a short last row's cards the same width as the rest
+                                ForEach(0..<(columns - row.count), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity) }
+                            }
+                        }
                     }
+                    .padding(8)
                 }
-                .padding(8)
             }
         }
     }
 
     private var shown: [String] {
-        if !store.selected.isEmpty { return store.selected }
+        if !store.selected.isEmpty { return Array(store.selected.prefix(PitwallStore.maxSelected)) }
         return store.leader.map { [$0] } ?? []
     }
 }
@@ -69,7 +80,7 @@ private struct TelemetryCard: View {
             }
 
             Gauges(store: store, num: num, color: driver?.colorHex ?? "ffffff")
-                .frame(minHeight: 96)
+                .frame(minHeight: 60)
         }
         .padding(10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

@@ -154,6 +154,19 @@ enum TimingModel {
         var flag: String?
     }
 
+    /// Every driver's best time in each sector, ranked per sector (src/data/derive.ts sectorLeaders)
+    static func sectorBests(_ live: LiveState) -> [[SectorBest]] {
+        let stats = live["TimingStats"]?["Lines"]?.object ?? [:]
+        return (0..<3).map { i in
+            stats.compactMap { num, s -> SectorBest? in
+                let b = s["BestSectors"]?[i]
+                guard let value = b?["Value"]?.string, !value.isEmpty, let pos = b?["Position"]?.int, pos > 0 else { return nil }
+                return SectorBest(num: num, value: value, position: pos)
+            }
+            .sorted { $0.position < $1.position }
+        }
+    }
+
     /// Newest first
     static func raceControl(_ live: LiveState) -> [RaceControlMessage] {
         let list = live["RaceControlMessages"]?["Messages"]?.list ?? []

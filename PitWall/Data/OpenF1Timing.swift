@@ -472,6 +472,8 @@ private struct Builder {
         results.sort { $0.at < $1.at }
         var bestSector: [String: [Double]] = [:]
         var sessionSector = [Double](repeating: .infinity, count: 3)
+        // Each driver's place in each sector's ranking of personal bests (TimingStats BestSectors)
+        var sectorRank = [[String: Int]](repeating: [:], count: 3)
         var bestLap: [String: Double] = [:]
         var sessionLap = Double.infinity
         var holder: String?
@@ -485,6 +487,16 @@ private struct Builder {
                 if pb { mine[k] = r.seconds; bestSector[r.num] = mine }
                 if ob { sessionSector[k] = r.seconds }
                 line(at(r.at), r.num, ["Sectors": ["\(k)": ["Value": String(format: "%.3f", r.seconds), "PersonalFastest": pb, "OverallFastest": ob]]])
+                if pb {
+                    // Re-rank the sector: send the new best, and every place that moved
+                    let ranked = bestSector.filter { $0.value[k].isFinite }.sorted { $0.value[k] < $1.value[k] }
+                    var s: [String: Any] = [:]
+                    for (i, (n, times)) in ranked.enumerated() where n == r.num || sectorRank[k][n] != i + 1 {
+                        sectorRank[k][n] = i + 1
+                        s[n] = ["BestSectors": ["\(k)": ["Value": String(format: "%.3f", times[k]), "Position": i + 1]]]
+                    }
+                    emit(at(r.at), "TimingStats", ["Lines": s])
+                }
             case .lap:
                 let text = Self.lapText(r.seconds)
                 let valid = !deleted.contains("\(r.num)|\(text)")
@@ -504,7 +516,7 @@ private struct Builder {
                 line(at(r.at), r.num, f)
                 if ob {
                     sessionLap = r.seconds
-                    var s: [String: Any] = [r.num: ["PersonalBestLapTime": ["Position": 1]]]
+                    var s: [String: Any] = [r.num: ["PersonalBestLapTime": ["Position": 1, "Value": text, "Lap": r.lap]]]
                     if let h = holder, h != r.num { s[h] = ["PersonalBestLapTime": ["Position": 2]] }
                     holder = r.num
                     emit(at(r.at), "TimingStats", ["Lines": s])

@@ -69,6 +69,8 @@ struct ReplayInfo: Equatable, Sendable {
     var playing: Bool
     var speed: Double
     var loadProgress: Double? // 0...1 while loading
+    var origin = "F1 archive" // or "OpenF1"
+    var note: String? // e.g. "loading cars"
 }
 
 /// Live from F1: the topics it has actually sent, and whether the F1 TV token went with the request

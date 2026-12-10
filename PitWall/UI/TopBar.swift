@@ -164,7 +164,8 @@ private struct SourceChip: View {
             }
         case .replay:
             if let p = store.replay?.loadProgress { return "Loading · \(Int(p * 100))%" }
-            return store.status == .error ? "Replay · error" : "Replay · F1 archive"
+            guard store.status != .error, let r = store.replay else { return "Replay · error" }
+            return (["Replay", r.origin] + [r.note].compactMap { $0 }).joined(separator: " · ")
         }
     }
 

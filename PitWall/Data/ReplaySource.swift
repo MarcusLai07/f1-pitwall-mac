@@ -1,9 +1,60 @@
 import Foundation
 import QuartzCore
 
-// Replay: downloads a session from F1's archive (Archive.load, off the main actor), then plays it
-// through the same store and buffers as live mode. A port of src/data/replay.ts (startReplay)
-// and the loading half of App.tsx's openReplay.
+// Replay: downloads a session, then plays it through the same store and buffers as live mode.
+// Signed in to F1 TV, it comes from F1's archive (Archive.load); otherwise from OpenF1, which needs
+// no account (OpenF1Timing for the timing, OpenF1Stream for the cars as playback goes). A port of
+// src/data/replay.ts (startReplay) and the loading half of App.tsx's openReplay.
+
+/// What a replay plays: a session from F1's archive, or one rebuilt from OpenF1
+@MainActor
+protocol ReplayData: AnyObject {
+    var name: String { get }
+    /// Frame times (track time, epoch ms)
+    var times: [Double] { get }
+    var startAt: Double? { get }
+    var positionTimes: [Double] { get }
+    var carTimes: [Double] { get }
+    /// Where it comes from, for the source chip
+    var origin: String { get }
+    func state(at i: Int) -> LiveState
+    func positions(from: Int, to: Int) -> [PositionFrame]
+    func carData(from: Int, to: Int) -> [CarDataFrame]
+    /// The playhead, so data that streams in can load from there first
+    func focus(at t: Double)
+    /// A note for the source chip, e.g. that cars are still loading
+    func note(at t: Double) -> String?
+}
+
+extension Recording: ReplayData {
+    var origin: String { "F1 archive" }
+    func focus(at t: Double) {}
+    func note(at t: Double) -> String? { nil }
+}
+
+/// An OpenF1 session: timing built up front, cars streamed by OpenF1Stream
+@MainActor
+final class OpenF1Replay: ReplayData {
+    private let rec: Recording
+    let stream: OpenF1Stream
+
+    init(rec: Recording, stream: OpenF1Stream) {
+        self.rec = rec
+        self.stream = stream
+    }
+
+    var name: String { rec.name }
+    var times: [Double] { rec.times }
+    var startAt: Double? { rec.startAt }
+    var positionTimes: [Double] { stream.times }
+    var carTimes: [Double] { stream.times }
+    var origin: String { "OpenF1" }
+    func state(at i: Int) -> LiveState { rec.state(at: i) }
+    func positions(from: Int, to: Int) -> [PositionFrame] { stream.positions(from: from, to: to) }
+    func carData(from: Int, to: Int) -> [CarDataFrame] { stream.carData(from: from, to: to) }
+    func focus(at t: Double) { stream.focus(at: t) }
+    func note(at t: Double) -> String? { stream.hasPositions(at: t) ? nil : "loading cars" }
+}
 
 @MainActor
 final class ReplaySource: FeedSource {
@@ -17,7 +68,7 @@ final class ReplaySource: FeedSource {
     private let session: SessionRef
     private var loadTask: Task<Void, Never>?
     private var timer: Timer?
-    private var rec: Recording?
+    private var rec: ReplayData?
     private var stopped = false
 
     // Playback
@@ -51,6 +102,7 @@ final class ReplaySource: FeedSource {
         loadTask = nil
         timer?.invalidate()
         timer = nil
+        (rec as? OpenF1Replay)?.stream.stop()
         rec = nil
     }
 
@@ -58,26 +110,62 @@ final class ReplaySource: FeedSource {
 
     private func load() async {
         guard let store else { return }
-        let token = store.account.validToken
+        let me = WeakRef(self)
+        let report: @Sendable (Double) -> Void = { fraction in
+            Task { @MainActor in me.value?.loaded(fraction) }
+        }
         do {
-            guard let path = try await Catalog.archivePath(for: session, token: token) else {
-                throw ArchiveError.failed("This session isn't in F1's archive (yet)")
-            }
-            let me = WeakRef(self)
-            let rec = try await Task.detached(priority: .userInitiated) {
-                try await Archive.load(path: path, token: token) { fraction in
-                    Task { @MainActor in me.value?.loaded(fraction) }
+            // Signed in: F1's own archive, the fuller of the two. Refused, or not signed in: OpenF1.
+            if let token = store.account.validToken {
+                do {
+                    guard let path = try await Catalog.archivePath(for: session, token: token) else {
+                        throw ArchiveError.failed("This session isn't in F1's archive (yet)")
+                    }
+                    let rec = try await Task.detached(priority: .userInitiated) {
+                        try await Archive.load(path: path, token: token, progress: report)
+                    }.value
+                    guard !stopped, !Task.isCancelled else { return }
+                    begin(rec)
+                    return
+                } catch ArchiveError.auth {
+                    store.account.reportRefused(token)
                 }
+            }
+            setOrigin("OpenF1")
+            let session = session
+            let built = try await Task.detached(priority: .userInitiated) {
+                try await OpenF1Timing.load(session: session, progress: report)
             }.value
             guard !stopped, !Task.isCancelled else { return }
-            begin(rec)
+            let stream = OpenF1Stream(plan: built.plan)
+            stream.onLoaded = { [weak self] range in self?.landed(range) }
+            begin(OpenF1Replay(rec: built.rec, stream: stream))
         } catch {
             guard !stopped, !(error is CancellationError) else { return }
-            if case ArchiveError.auth = error, let token { store.account.reportRefused(token) }
             store.status = .error
             store.error = error.localizedDescription
             store.replay = nil
         }
+    }
+
+    private func setOrigin(_ origin: String) {
+        guard let store, var r = store.replay else { return }
+        r.origin = origin
+        store.replay = r
+    }
+
+    /// Car data landed for track times that playback may already have passed: read them again
+    private func landed(_ range: ClosedRange<Double>) {
+        guard let rec, let store, rec.positionTimes.count > 0 else { return }
+        let tn = store.trackNow()
+        guard range.lowerBound <= tn + Self.lookaheadMs, range.upperBound >= tn - 150_000 else { return }
+        store.buffers.reset()
+        posPtr = Self.lowerBound(rec.positionTimes, tn - 150_000)
+        carPtr = Self.lowerBound(rec.carTimes, tn - 60_000)
+        step()
+        // Wakes the map when paused
+        store.resync += 1
+        publish(force: true)
     }
 
     private func loaded(_ fraction: Double) {
@@ -95,7 +183,7 @@ final class ReplaySource: FeedSource {
         playing ? min(end, anchorAt + (uptimeMs - anchorUptime) * speed) : anchorAt
     }
 
-    private func begin(_ rec: Recording) {
+    private func begin(_ rec: ReplayData) {
         guard let store else { return }
         self.rec = rec
         start = rec.times.first ?? 0
@@ -108,8 +196,10 @@ final class ReplaySource: FeedSource {
         store.buffers.reset()
         store.status = .ready
         store.error = nil
-        store.replay = ReplayInfo(name: rec.name, start: start, end: end, at: anchorAt, playing: playing, speed: speed, loadProgress: nil)
+        store.replay = ReplayInfo(name: rec.name, start: start, end: end, at: anchorAt, playing: playing, speed: speed, loadProgress: nil, origin: rec.origin)
         step(seeking: true)
+        // Loading parsed tens of MB of JSON that's freed now: hand the empty pages back
+        malloc_zone_pressure_relief(nil, 0)
         let t = Timer(timeInterval: Self.stepInterval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.step() }
         }
@@ -127,6 +217,7 @@ final class ReplaySource: FeedSource {
         r.at = now()
         r.playing = playing
         r.speed = speed
+        r.note = rec?.note(at: r.at)
         if r != store.replay { store.replay = r }
     }
 
@@ -143,6 +234,7 @@ final class ReplaySource: FeedSource {
             store.replace(rec.state(at: i), clock: nil, jump: seeking)
         }
         let tn = store.trackNow()
+        rec.focus(at: tn)
         if seeking {
             store.buffers.reset()
             // A few minutes back: enough on-track trace for a live-built track shape

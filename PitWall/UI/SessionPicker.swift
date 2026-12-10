@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Every session of a season from F1's archive, with Replay for each, Follow live, and the
-/// F1 TV sign-in.
+/// Every session of a season, with Replay for each (from F1's archive when signed in, otherwise
+/// from OpenF1), Follow live, and the F1 TV sign-in.
 struct SessionPicker: View {
     let store: PitwallStore
     @Binding var isPresented: Bool
@@ -197,7 +197,7 @@ private struct SignInSection: View {
                     if let problem = account.problem {
                         Text(problem).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Theme.amber)
                     }
-                    Text("Sign in to F1 TV for replays, cars on the map, telemetry and team radio. Your password goes only to F1.")
+                    Text("Replays work without signing in, from OpenF1. Sign in to F1 TV for cars and telemetry live, and F1's fuller archive for replays. Your password goes only to F1.")
                         .font(.system(size: 11.5)).foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 8) {

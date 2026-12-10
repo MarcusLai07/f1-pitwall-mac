@@ -9,23 +9,39 @@ A Swift port of the [Pit Wall browser extension](https://github.com/MarcusLai07/
 
 </div>
 
-> **Early port.** The core board works: sign in to F1 TV, follow a live session or replay one from F1's archive, with the timing tower, the 3D track map, telemetry and race control. The extension's championship, calendar, race brief, team radio, lap times and race trace aren't ported yet.
+> **Early port.** The core board works: follow a live session, or replay any session since 2023 with no account (from [OpenF1](https://openf1.org)) or from F1's own archive with your F1 TV sign-in. It has the timing tower, the 3D track map, telemetry and race control. The extension's championship, calendar, race brief, team radio, lap times and race trace aren't ported yet.
 
 ## Why a native app
 
 Measured on the extension in a Chromium browser while replaying a session, Pit Wall cost about **510 MB** of memory (its own page, the browser's graphics process and its main process) and kept about **0.9 of a CPU core** busy, mostly from the 3D map redrawing on every display frame.
 
-This app does the same work natively:
+This app does the same work natively. Measured the same way (Release build, Apple M5):
+
+| | Memory | CPU |
+|---|---|---|
+| Open, nothing loaded | 45 MB | 0% |
+| Live board: timing, map and race control | 81 MB | under 1% |
+| Replaying a race from OpenF1 at 1×, cars moving | about 215 MB | about 25% of one core |
+| The extension, replaying a race | about 510 MB | about 90% of one core |
+
+How:
 
 - **SwiftUI** for the board, with native split views you can drag.
 - **Metal** for the track map. It redraws at most 30 times a second, and only while something moves. A paused replay draws nothing.
 - **Packed numeric buffers** for car positions and telemetry, parsed off the main thread. The downloaded text isn't kept.
 - **The Keychain** for the F1 TV token. Your password goes only to F1 and is never stored.
 
+## Replays without an account
+
+Without an F1 TV sign-in, **Sessions → Replay** rebuilds the session from [OpenF1](https://openf1.org)'s free data: laps with sector and mini-sector results, positions, gaps, tyres, pit stops, race control, weather, car positions and telemetry. The timing loads in 5 to 30 seconds. Car positions and telemetry then load in 2.5-minute windows from wherever you are in the replay, up to 20 minutes ahead, because OpenF1 allows 30 requests a minute and sends its biggest tables slowly. The source chip says **loading cars** while the window you're watching is still on its way.
+
+It's a little coarser than F1's archive: gaps update every few seconds, mini-sectors fill in evenly through each sector, pit stops are timed from their lane time, and there's no team radio. Signed in to F1 TV, replays come from F1's archive instead.
+
 ## Requirements
 
 - macOS 15 or later
-- An F1 account with F1 TV for replays, telemetry and team radio. Without one, live mode shows F1's free feed: timing, positions and race control.
+- Nothing else for replays: without an account they come from OpenF1.
+- Optionally, an F1 account with F1 TV: live car positions, telemetry and team radio, and F1's fuller archive for replays. Without one, live mode shows F1's free feed: timing, sectors and race control.
 
 ## Build
 
@@ -44,7 +60,7 @@ Then run the **PitWall** scheme. The project is generated from [`project.yml`](p
 | Folder | What's in it |
 |---|---|
 | `PitWall/Core` | The store, F1's JSON topics and how their patches merge, the car sample buffers |
-| `PitWall/Data` | F1 TV sign-in, the season catalog, the live feed (SignalR over server-sent events) and archive replay |
+| `PitWall/Data` | F1 TV sign-in, the season catalog, the live feed (SignalR over server-sent events), archive replay and OpenF1 replay |
 | `PitWall/Map` | The Metal track map: circuits, the coordinate fit, cars, labels and camera |
 | `PitWall/UI` | The window: header, timing tower, telemetry, race control, replay bar and session picker |
 | `PitWall/Resources/Circuits` | Track outlines and 3D geometry, shared with the extension |

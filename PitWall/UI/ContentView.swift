@@ -109,7 +109,7 @@ private struct StartCard: View {
             }
             .controlSize(.large)
             if !store.account.isSignedIn {
-                Text("Replays, car positions and telemetry need your F1 TV sign-in (in Sessions).")
+                Text("Replays work without an account, from OpenF1. Sign in to F1 TV (in Sessions) for cars and telemetry live.")
                     .font(.system(size: 11.5)).foregroundStyle(Theme.dim)
             }
         }

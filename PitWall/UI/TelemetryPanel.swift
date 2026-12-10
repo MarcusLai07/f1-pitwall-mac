@@ -20,6 +20,11 @@ struct TelemetryPanel: View {
                     .foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)
                     .padding()
+            } else if !hasCarData && store.source == .replay && store.replay?.origin == "OpenF1" {
+                Text("Loading telemetry from OpenF1…")
+                    .font(.system(size: 12.5))
+                    .foregroundStyle(Theme.muted)
+                    .padding()
             } else {
                 // Ticks only while the clock runs and there's car data: otherwise it costs nothing
                 TimelineView(.animation(minimumInterval: 0.125, paused: !store.isClockRunning || !hasCarData)) { _ in

@@ -22,39 +22,52 @@ private struct RadioList: View {
     let player: RadioPlayer
     let transcripts: RadioTranscripts
 
+    /// The newest clip when the list last changed: new clips slide in over it
+    @State private var top: URL?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         // The clips are the source's that's showing, and none while a replay loads
         let current = TeamRadioModel.Origin(source: store.source, session: store.session?.key)
         let clips = model.origin == current && store.status != .loading ? model.clips : []
-        if clips.isEmpty {
-            Text(emptyText)
-                .font(.f1(size: 13))
-                .foregroundStyle(Theme.muted)
-                .multilineTextAlignment(.center)
-                .padding()
-        } else {
-            let playing = player.playing
-            let queued = transcripts.enabled ? Set(transcripts.queue) : []
-            ScrollView {
-                LazyVStack(spacing: 0) {
-                    ForEach(clips) { clip in
-                        let isPlaying = playing == clip.url
-                        ClipRow(
-                            clip: clip,
-                            length: model.lengths[clip.url],
-                            isPlaying: isPlaying,
-                            cantPlay: player.failed.contains(clip.url),
-                            line: transcripts.enabled ? line(clip.url, queued: queued) : nil,
-                            progress: isPlaying ? player.progress : nil,
-                            toggle: { player.toggle(clip.url) }
-                        )
-                        .equatable()
-                        .onAppear { model.wantLength(clip.url) }
+        // A clip or two arriving on top slides in; a seek or a new session swaps the list at once
+        let arriving = top != nil && clips.first?.url != top && clips.prefix(4).contains { $0.url == top }
+        Group {
+            if clips.isEmpty {
+                Text(emptyText)
+                    .font(.f1(size: 13))
+                    .foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+                    .padding()
+                    .transition(.opacity)
+            } else {
+                let playing = player.playing
+                let queued = transcripts.enabled ? Set(transcripts.queue) : []
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(clips) { clip in
+                            let isPlaying = playing == clip.url
+                            ClipRow(
+                                clip: clip,
+                                length: model.lengths[clip.url],
+                                isPlaying: isPlaying,
+                                cantPlay: player.failed.contains(clip.url),
+                                line: transcripts.enabled ? line(clip.url, queued: queued) : nil,
+                                progress: isPlaying ? player.progress : nil,
+                                toggle: { player.toggle(clip.url) }
+                            )
+                            .equatable()
+                            .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
+                            .onAppear { model.wantLength(clip.url) }
+                        }
                     }
+                    .animation(arriving && !reduceMotion ? Theme.glide : nil, value: clips.first?.url)
                 }
+                .scrollIndicators(.never)
             }
-            .scrollIndicators(.never)
         }
+        .onAppear { top = clips.first?.url }
+        .onChange(of: clips.first?.url) { _, first in top = first }
     }
 
     private var emptyText: String {
@@ -87,6 +100,11 @@ private enum TranscriptLine: Equatable {
         case .waiting: "Waiting to transcribe"
         }
     }
+
+    var isText: Bool {
+        if case .text = self { return true }
+        return false
+    }
 }
 
 private struct ClipRow: View, Equatable {
@@ -107,56 +125,65 @@ private struct ClipRow: View, Equatable {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                Button(action: toggle) {
-                    Image(systemName: cantPlay ? "xmark" : isPlaying ? "pause.fill" : "play.fill")
-                        .font(.f1(size: 9, weight: .bold))
-                        .foregroundStyle(cantPlay ? Color(hex: "52525b") : isPlaying ? .white : Color(hex: "e4e4e7"))
-                        .frame(width: 24, height: 24)
-                        .background(Circle().fill(cantPlay ? Color(hex: "18181b") : isPlaying ? Theme.red : Theme.border))
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .disabled(cantPlay)
-                .help(cantPlay ? "Couldn't load this clip" : isPlaying ? "Pause radio" : "Play radio")
-
-                DriverBadge(tla: clip.tla, colorHex: clip.colorHex, size: 11)
-                    .frame(width: 40, alignment: .leading)
+            HStack(spacing: 10) {
+                PlayButton(isPlaying: isPlaying, cantPlay: cantPlay, toggle: toggle)
+                ListBadge(tla: clip.tla, colorHex: clip.colorHex)
                 Text(clip.time)
-                    .font(.timing(12, weight: .regular))
-                    .foregroundStyle(Theme.muted)
+                    .font(.timing(12.5, weight: .semibold))
+                    .foregroundStyle(isPlaying ? Theme.text : Theme.muted)
                 if let length {
                     Text(Self.length(length))
                         .font(.timing(11, weight: .regular))
                         .foregroundStyle(Theme.dim)
                         .help("Length")
+                        .transition(.opacity)
+                }
+                if isPlaying {
+                    RadioLevelMeter(running: progress?.running == true)
+                        .frame(width: 15, height: 12)
+                        .transition(.opacity)
                 }
                 Spacer(minLength: 0)
                 if clip.isNew {
-                    Circle().fill(Self.new).frame(width: 8, height: 8).help("New")
+                    Circle()
+                        .fill(Self.new)
+                        .frame(width: 7, height: 7)
+                        .shadow(color: Self.new.opacity(0.7), radius: 3)
+                        .help("New")
+                        .transition(.opacity)
                 }
             }
-            if let label = line?.label {
-                let quoted: Bool = { if case .text = line { return true } else { return false } }()
-                Text(label)
-                    .font(.f1(size: 12.5))
-                    .italic(!quoted)
-                    .foregroundStyle(quoted ? Color(hex: "f4f4f5") : Theme.dim)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.leading, 32)
+            .frame(minHeight: 26)
+            if let line, let label = line.label {
+                HStack(spacing: 6) {
+                    if line == .working { PulseDot(color: Theme.muted, size: 4) }
+                    Text(label)
+                        .font(.f1(size: 12.5, weight: line.isText ? .regular : .medium))
+                        .foregroundStyle(line.isText ? Theme.text : Theme.dim)
+                        .lineSpacing(1)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.leading, 36)
+                .transition(.opacity)
             }
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 6)
+        .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(isPlaying ? Theme.border.opacity(0.6) : .clear)
+        .background(isPlaying ? Theme.red.opacity(0.07) : .clear)
+        .overlay(alignment: .leading) {
+            if isPlaying { Theme.red.frame(width: 2).transition(.opacity) }
+        }
         .overlay(alignment: .bottom) {
             if let progress {
                 ClipProgressBar(progress: progress).frame(height: 2)
             } else {
-                Theme.border.opacity(0.5).frame(height: 1)
+                Theme.line.frame(height: 1)
             }
         }
+        .animation(Theme.fade, value: isPlaying)
+        .animation(Theme.fade, value: line)
+        .animation(Theme.fade, value: length)
     }
 
     /// 14.2 → "0:14"
@@ -166,12 +193,65 @@ private struct ClipRow: View, Equatable {
     }
 }
 
+/// The round play / pause button
+private struct PlayButton: View {
+    let isPlaying: Bool
+    let cantPlay: Bool
+    let toggle: () -> Void
+
+    var body: some View {
+        Button(action: toggle) {
+            Image(systemName: cantPlay ? "xmark" : isPlaying ? "pause.fill" : "play.fill")
+                .font(.system(size: 9, weight: .bold))
+                // The triangle's weight sits left of its box
+                .offset(x: cantPlay || isPlaying ? 0 : 0.5)
+                .contentTransition(.symbolEffect(.replace))
+        }
+        .buttonStyle(PlayButtonStyle(isPlaying: isPlaying, cantPlay: cantPlay))
+        .disabled(cantPlay)
+        .help(cantPlay ? "Couldn't load this clip" : isPlaying ? "Pause radio" : "Play radio")
+    }
+}
+
+private struct PlayButtonStyle: ButtonStyle {
+    let isPlaying: Bool
+    let cantPlay: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        PlayBody(configuration: configuration, isPlaying: isPlaying, cantPlay: cantPlay)
+    }
+
+    private struct PlayBody: View {
+        let configuration: Configuration
+        let isPlaying: Bool
+        let cantPlay: Bool
+        @State private var hover = false
+
+        var body: some View {
+            let fill: Color = cantPlay ? Color(hex: "18181b") : isPlaying ? Theme.red : hover ? Theme.faint : Theme.border
+            configuration.label
+                .foregroundStyle(cantPlay ? Color(hex: "52525b") : isPlaying || hover ? Color.white : Color(hex: "e4e4e7"))
+                .frame(width: 26, height: 26)
+                .background(Circle().fill(fill))
+                .overlay(Circle().strokeBorder(Color.white.opacity(isPlaying || cantPlay ? 0 : 0.06), lineWidth: 1))
+                .shadow(color: isPlaying ? Theme.red.opacity(0.45) : .clear, radius: 6)
+                .scaleEffect(configuration.isPressed ? 0.9 : 1)
+                .contentShape(Circle())
+                .onHover { hover = $0 }
+                .animation(Theme.fade, value: hover)
+                .animation(Theme.fade, value: isPlaying)
+                .animation(Theme.snappy, value: configuration.isPressed)
+        }
+    }
+}
+
 /// The transcripts switch and what transcription is up to, in the panel's header
 private struct TranscriptSwitch: View {
     let transcripts: RadioTranscripts
 
     var body: some View {
-        HStack(spacing: 8) {
+        let on = transcripts.enabled
+        HStack(spacing: 10) {
             if let status {
                 Text(status.text)
                     .font(.f1(size: 10.5))
@@ -179,14 +259,23 @@ private struct TranscriptSwitch: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .help(status.tip)
+                    .transition(.opacity)
             }
-            Toggle("Transcripts", isOn: Binding(get: { transcripts.enabled }, set: { transcripts.setEnabled($0) }))
-                .toggleStyle(.switch)
-                .controlSize(.mini)
-                .font(.f1(size: 10.5))
-                .foregroundStyle(Theme.muted)
-                .help("Transcribes radio on this Mac with Apple's speech recognition. The speech model downloads once.")
+            Button { transcripts.setEnabled(!on) } label: {
+                HStack(spacing: 7) {
+                    Text("Transcripts".uppercased())
+                        .font(.caps(9.5))
+                        .tracking(0.9)
+                    SwitchTrack(on: on)
+                }
+            }
+            .buttonStyle(SwitchButtonStyle(on: on))
+            .help("Transcribes radio on this Mac with Apple's speech recognition. The speech model downloads once.")
+            .accessibilityLabel("Transcripts")
+            .accessibilityValue(on ? "On" : "Off")
+            .accessibilityAddTraits(.isToggle)
         }
+        .animation(Theme.fade, value: status?.text)
     }
 
     private var status: (text: String, tip: String, isError: Bool)? {
@@ -206,6 +295,147 @@ private struct TranscriptSwitch: View {
         case .failed(let error):
             return ("Speech model failed to load", error, true)
         }
+    }
+}
+
+/// A small switch in the board's colours: red when on, the knob sliding across
+private struct SwitchTrack: View {
+    let on: Bool
+
+    var body: some View {
+        ZStack(alignment: on ? .trailing : .leading) {
+            Capsule()
+                .fill(on ? Theme.red : Theme.secondary)
+                .overlay(Capsule().strokeBorder(on ? Color.clear : Color.white.opacity(0.1), lineWidth: 1))
+            Circle()
+                .fill(on ? Color.white : Theme.muted)
+                .frame(width: 11, height: 11)
+                .shadow(color: .black.opacity(0.35), radius: 1, y: 0.5)
+                .padding(2)
+        }
+        .frame(width: 26, height: 15)
+        .animation(Theme.snappy, value: on)
+    }
+}
+
+private struct SwitchButtonStyle: ButtonStyle {
+    let on: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        SwitchBody(configuration: configuration, on: on)
+    }
+
+    private struct SwitchBody: View {
+        let configuration: Configuration
+        let on: Bool
+        @State private var hover = false
+
+        var body: some View {
+            configuration.label
+                .foregroundStyle(on || hover ? Theme.text : Theme.muted)
+                .padding(.leading, 8)
+                .padding(.trailing, 3)
+                .frame(height: 22)
+                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(hover ? Theme.hover : .clear))
+                .scaleEffect(configuration.isPressed ? 0.96 : 1)
+                .contentShape(Rectangle())
+                .onHover { hover = $0 }
+                .animation(Theme.fade, value: hover)
+                .animation(Theme.snappy, value: configuration.isPressed)
+        }
+    }
+}
+
+// MARK: - Core Animation
+
+/// A little level meter while a clip plays: four bars that bounce, run by Core Animation so playback
+/// never redraws SwiftUI. While the clip loads or stalls, the bars rest low and breathe.
+private struct RadioLevelMeter: NSViewRepresentable {
+    let running: Bool
+
+    func makeNSView(context: Context) -> LevelMeterView { LevelMeterView() }
+
+    func updateNSView(_ view: LevelMeterView, context: Context) {
+        view.running = running
+    }
+}
+
+private final class LevelMeterView: NSView {
+    private static let count = 4
+    private static let periods: [CFTimeInterval] = [0.42, 0.31, 0.53, 0.37]
+    private static let peaks: [CGFloat] = [0.9, 1, 0.7, 0.85]
+    private static let rest: CGFloat = 0.28
+
+    var running = false {
+        didSet { if running != oldValue { restart() } }
+    }
+    private var bars: [CALayer] = []
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        for _ in 0..<Self.count {
+            let bar = CALayer()
+            bar.backgroundColor = NSColor(Theme.red).cgColor
+            bar.anchorPoint = CGPoint(x: 0.5, y: 0)
+            layer?.addSublayer(bar)
+            bars.append(bar)
+        }
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override var isFlipped: Bool { false }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override func layout() {
+        super.layout()
+        let n = CGFloat(Self.count)
+        let gap: CGFloat = 1.5
+        let w = max(1.5, (bounds.width - gap * (n - 1)) / n)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for (i, bar) in bars.enumerated() {
+            bar.bounds = CGRect(x: 0, y: 0, width: w, height: bounds.height)
+            bar.position = CGPoint(x: CGFloat(i) * (w + gap) + w / 2, y: 0)
+            bar.cornerRadius = w / 2
+        }
+        CATransaction.commit()
+        restart()
+    }
+
+    private func restart() {
+        let now = CACurrentMediaTime()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for (i, bar) in bars.enumerated() {
+            bar.removeAllAnimations()
+            bar.transform = CATransform3DMakeScale(1, Self.rest, 1)
+            if running {
+                let bounce = CABasicAnimation(keyPath: "transform.scale.y")
+                bounce.fromValue = Self.rest
+                bounce.toValue = Self.peaks[i]
+                bounce.duration = Self.periods[i]
+                bounce.autoreverses = true
+                bounce.repeatCount = .infinity
+                bounce.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                // Out of step with each other
+                bounce.beginTime = now - Double(i) * 0.13
+                bounce.preferredFrameRateRange = CAFrameRateRange(minimum: 20, maximum: 30, preferred: 30)
+                bar.add(bounce, forKey: "level")
+            } else {
+                let breathe = CABasicAnimation(keyPath: "opacity")
+                breathe.fromValue = 1
+                breathe.toValue = 0.35
+                breathe.duration = 0.7
+                breathe.autoreverses = true
+                breathe.repeatCount = .infinity
+                breathe.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                breathe.preferredFrameRateRange = CAFrameRateRange(minimum: 20, maximum: 30, preferred: 30)
+                bar.add(breathe, forKey: "level")
+            }
+        }
+        CATransaction.commit()
     }
 }
 
@@ -231,13 +461,19 @@ private final class ProgressLineView: NSView {
     init() {
         super.init(frame: .zero)
         wantsLayer = true
-        layer?.backgroundColor = NSColor(Theme.border).cgColor
+        layer?.backgroundColor = NSColor(white: 1, alpha: 0.07).cgColor
         fill.backgroundColor = NSColor(Theme.red).cgColor
         fill.anchorPoint = .zero
+        fill.shadowColor = NSColor(Theme.red).cgColor
+        fill.shadowOpacity = 0.6
+        fill.shadowRadius = 2
+        fill.shadowOffset = .zero
         layer?.addSublayer(fill)
     }
 
     required init?(coder: NSCoder) { nil }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
     override func layout() {
         super.layout()

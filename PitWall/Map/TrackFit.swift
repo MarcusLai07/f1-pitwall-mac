@@ -24,6 +24,14 @@ struct Similarity: Codable, Equatable, Sendable {
         return Pt(a * x - b * yy + tx, b * x + a * yy + ty)
     }
 
+    /// The raw coordinates that `apply` takes to (x, y)
+    func inverse(_ x: Double, _ y: Double) -> Pt {
+        let u = x - tx, v = y - ty
+        let det = a * a + b * b
+        let yy = (-b * u + a * v) / det
+        return Pt((a * u + b * v) / det, mirror ? -yy : yy)
+    }
+
     /// The baked transform in Similarity form
     static func baked(_ t: GpsTransform) -> Similarity {
         let r = t.rotationDeg * .pi / 180

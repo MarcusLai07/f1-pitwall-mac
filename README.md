@@ -62,7 +62,7 @@ A session more than six hours over doesn't change, so its OpenF1 data is kept in
 
 - macOS 15 or later
 - Nothing else for replays: without an account they come from OpenF1.
-- Optionally, an F1 account with F1 TV: live car positions, telemetry and team radio, and F1's fuller archive for replays. Without one, live mode shows F1's free feed: timing, sectors and race control.
+- Optionally, an F1 account with F1 TV: live car positions, telemetry and team radio, and F1's fuller archive for replays. Without one, live mode shows F1's free feed: timing, sectors and race control, with each car placed on the map from its mini-sector times (usually within 50 m or so, and marked as estimated).
 
 ## Build
 

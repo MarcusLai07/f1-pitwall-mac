@@ -39,6 +39,7 @@
 		6973526FD89863D1C9292CE5 /* TeamRadioModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CD46B6329221190EE9CBE71 /* TeamRadioModel.swift */; };
 		6A203DAF1960FCF23D6BC5FC /* UpdateButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB907066A468C50DA85F49D8 /* UpdateButton.swift */; };
 		6BF02794680E996EE255FC91 /* OpenF1Stream.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A58E1C9EF4417AF84589E2 /* OpenF1Stream.swift */; };
+		7922D4D3B506F2BE2252DD31 /* CarProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8403E106BD2A209C562D0082 /* CarProgress.swift */; };
 		7A12DF63C128C24CF8FA8C07 /* LiveSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98521C58FD17356D45B17570 /* LiveSource.swift */; };
 		7DCB5B2054A7DF14750B5F3E /* RadioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962E9CF41DE34E9028BE9EBF /* RadioPlayer.swift */; };
 		7F5875F56E23EB7477A3E8BC /* Jolpica.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A70E6F2E2E680C8D63E2DBF /* Jolpica.swift */; };
@@ -123,6 +124,7 @@
 		7BF56A092D30FBB5F9526310 /* Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account.swift; sourceTree = "<group>"; };
 		7D8E1C64651D301A76667509 /* TeamRadioPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamRadioPanel.swift; sourceTree = "<group>"; };
 		835FFE4863B34389C08F5FA0 /* RaceTraceChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceTraceChart.swift; sourceTree = "<group>"; };
+		8403E106BD2A209C562D0082 /* CarProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarProgress.swift; sourceTree = "<group>"; };
 		86D925BCC65EA4FAC0C729B3 /* RaceControlToasts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceControlToasts.swift; sourceTree = "<group>"; };
 		88E0CCE7A210E55D09F5D62B /* Decode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Decode.swift; sourceTree = "<group>"; };
 		8B441B96B6A4A7AB4A5C47BC /* BriefSources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BriefSources.swift; sourceTree = "<group>"; };
@@ -372,6 +374,7 @@
 			isa = PBXGroup;
 			children = (
 				D3D9446B4854D5DC52267778 /* Buffers.swift */,
+				8403E106BD2A209C562D0082 /* CarProgress.swift */,
 				C78BB780944FCF272DEFD5DB /* JSON.swift */,
 				D79F3F65A62F200C857D467A /* Models.swift */,
 				98BB997323E505BD77366C02 /* Snapshots.swift */,
@@ -468,6 +471,7 @@
 				2543D0590A48FAB4A43C2BAA /* BriefWeekend.swift in Sources */,
 				8D8258E9852311F3E3659F7D /* Buffers.swift in Sources */,
 				260C4B4B7325040B0586057D /* CalendarPanel.swift in Sources */,
+				7922D4D3B506F2BE2252DD31 /* CarProgress.swift in Sources */,
 				E4829F02AA7895A0BD031EF7 /* Catalog.swift in Sources */,
 				AE9B96ACDECFC9BF44B9F3E1 /* Championship.swift in Sources */,
 				F891CDBAF84FCF145E97676C /* ChampionshipPanel.swift in Sources */,

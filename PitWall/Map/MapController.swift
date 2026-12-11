@@ -21,6 +21,8 @@ final class MapOverlay {
     /// Race control's last word on 2026 Overtake Mode (nil = it hasn't said)
     var overtakeEnabled: Bool?
     var isRace = false
+    /// Cars placed from the timing, F1 sending no positions (signed out of F1 TV)
+    var estimated = false
     var unavailable = false // no Metal
 }
 
@@ -65,6 +67,17 @@ final class MapController: NSObject, MTKViewDelegate {
     private var labels: [LabelInstance] = []
     private var hints: [String: Int] = [:]
     private var lastSignature: SIMD4<Double> = SIMD4(repeating: .nan)
+
+    // Placing cars from the timing when there are no positions (see CarProgress)
+    private var layout: MiniSectorLayout?
+    private var layoutFor: (key: String, source: MapOverlay.ShapeSource, counts: [Int])?
+    /// The circuit's bundled geometry, which starts at the line and has the sector boundaries
+    private var storedGeometry: CircuitGeometry?
+    /// Ignore F1's positions and place every car from the timing (for trying the estimate on a replay)
+    private static let estimateOnly = ProcessInfo.processInfo.environment["PITWALL_ESTIMATE_ONLY"] == "1"
+    /// A car's nearest position further than this from the board's time is out of date (live
+    /// positions trail the timing by a few seconds)
+    private static let staleMs = 10_000.0
 
     // The pit lane, learned from cars driving through it
     private var pitRun: [String: [Pt]] = [:]
@@ -277,6 +290,7 @@ final class MapController: NSObject, MTKViewDelegate {
         }
         let info = circuit.id.flatMap(Circuits.info)
         let stored = circuit.id.flatMap(Circuits.geometry)
+        storedGeometry = stored
         switch TrackFix.load(circuit.key) {
         case .live(let g)?:
             setShape(makeShape(key: circuit.key, geometry: g, sim: nil), info: nil)
@@ -471,29 +485,46 @@ final class MapController: NSObject, MTKViewDelegate {
     /// Places every car at the current track time. Returns true if anything moved since last frame.
     private func buildCars(learning: Bool) -> Bool {
         looks.removeAll(keepingCapacity: true)
-        if let shape, let sim = shape.sim, overlay.status != .building {
+        var estimated = false
+        if let shape, overlay.status != .building {
             let at = store.trackNow()
             let names = overlay.names
+            let layout = estimateLayout(shape)
             for d in store.drivers {
-                guard let p = store.buffers.position(of: d.num, at: at), p.x != 0 || p.y != 0 else { continue }
-                let n = sim.apply(Double(p.x) / 10, Double(p.y) / 10)
-                let x = Float(n.x), z = Float(-n.y)
-                var hint = hints[d.num] ?? -1
-                let y = shape.elevation.elevation(x: x, z: z, hint: &hint) + 0.0015
-                hints[d.num] = hint
-                let inPit = pitSet.contains(d.num)
-                if learning { learnPitLane(d.num, inPit: inPit, at: n) }
+                var real = Self.estimateOnly ? nil : store.buffers.position(of: d.num, at: at)
+                if let p = real, p.x == 0 && p.y == 0 { real = nil }
+                var world: SIMD3<Float>?
+                var inPit = pitSet.contains(d.num)
+                // No position from F1 for this moment (signed out, a replay's still loading, a gap
+                // in the feed): placed from the mini-sector times instead
+                if real.map({ abs($0.t - at) > Self.staleMs }) ?? true, let layout,
+                   let e = store.progress.place(d.num, at: at, layout), let w = estimatedWorld(e.fraction, shape, d.num) {
+                    world = w
+                    inPit = inPit || e.inPit
+                    estimated = true
+                } else if let p = real, let sim = shape.sim {
+                    let n = sim.apply(Double(p.x) / 10, Double(p.y) / 10)
+                    let x = Float(n.x), z = Float(-n.y)
+                    var hint = hints[d.num] ?? -1
+                    let y = shape.elevation.elevation(x: x, z: z, hint: &hint) + 0.0015
+                    hints[d.num] = hint
+                    if learning { learnPitLane(d.num, inPit: inPit, at: n) }
+                    world = SIMD3(x, y, z)
+                    inPit = inPit || !p.onTrack
+                }
+                guard let world else { continue }
                 let o = order[d.num]
                 looks.append(CarLook(
-                    num: d.num, tla: d.tla, rgb: d.rgb, world: SIMD3(x, y, z),
+                    num: d.num, tla: d.tla, rgb: d.rgb, world: world,
                     position: o?.position ?? 99,
-                    inPit: inPit || !p.onTrack,
+                    inPit: inPit,
                     selected: store.selected.contains(d.num),
                     overtake: overtakeOn && o?.inRange == true,
                     named: names
                 ))
             }
         }
+        if overlay.estimated != estimated { overlay.estimated = estimated }
         // Painted in order: unselected under selected, the leader on top of each group
         for i in 1..<max(1, looks.count) {
             var j = i
@@ -531,6 +562,40 @@ final class MapController: NSObject, MTKViewDelegate {
         let moved = !(sig == lastSignature)
         lastSignature = sig
         return moved
+    }
+
+    /// Where the mini-sectors are, as lap fractions of the bundled geometry, when cars can be
+    /// placed from the timing
+    private func estimateLayout(_ shape: Shape) -> MiniSectorLayout? {
+        // A shape built from a live lap starts wherever that lap did: go by the bundled one
+        guard let g = overlay.source == .live ? storedGeometry : shape.geometry else { return nil }
+        let counts = store.progress.counts
+        if let f = layoutFor, f.key == shape.key, f.source == overlay.source, f.counts == counts { return layout }
+        layoutFor = (shape.key, overlay.source, counts)
+        layout = MiniSectorLayout(counts: counts, sectors: g.sectors, lapMeters: g.len * 1000)
+        return layout
+    }
+
+    /// A lap fraction of the bundled geometry on the map. A shape built from a live lap is
+    /// reached through F1's coordinates, as positions are.
+    private func estimatedWorld(_ f: Double, _ shape: Shape, _ num: String) -> SIMD3<Float>? {
+        guard overlay.source == .live else {
+            let p = shape.path.point(at: f)
+            return SIMD3(p.x, p.y + 0.0015, p.z)
+        }
+        guard let g = storedGeometry, let sim = shape.sim, g.pts.count > 1 else { return nil }
+        let u = (f - f.rounded(.down)) * Double(g.pts.count)
+        let i = Int(u) % g.pts.count, j = (i + 1) % g.pts.count, w = u - u.rounded(.down)
+        let raw = Similarity.baked(g.transform).inverse(
+            g.pts[i][0] + (g.pts[j][0] - g.pts[i][0]) * w,
+            g.pts[i][1] + (g.pts[j][1] - g.pts[i][1]) * w
+        )
+        let n = sim.apply(raw.x, raw.y)
+        let x = Float(n.x), z = Float(-n.y)
+        var hint = hints[num] ?? -1
+        let y = shape.elevation.elevation(x: x, z: z, hint: &hint) + 0.0015
+        hints[num] = hint
+        return SIMD3(x, y, z)
     }
 
     private static func drawsAfter(_ a: CarLook, _ b: CarLook) -> Bool {

@@ -47,6 +47,7 @@ final class PitwallStore {
     init() {
         onStateChange { store, jump in store.history.stateChanged(store, jump: jump) }
         onStateChange { store, jump in store.banners.update(store, jump: jump) }
+        onStateChange { store, jump in store.progress.update(store, jump: jump) }
         radio.attach(to: self)
     }
 
@@ -105,6 +106,8 @@ final class PitwallStore {
     let history = SessionHistory()
 
     @ObservationIgnored let buffers = TelemetryBuffers()
+    /// Where each car is on its lap from the mini-sector times, for the map when F1 sends no positions
+    @ObservationIgnored let progress = CarProgress()
     /// "Now" in the source's wall-clock domain: real time when live, the playhead in replay
     @ObservationIgnored var wallNow: () -> Double = { F1Time.nowMs() }
     @ObservationIgnored private var driver: FeedSource?

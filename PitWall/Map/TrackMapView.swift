@@ -223,6 +223,12 @@ private struct MapOverlayView: View {
                     .foregroundStyle(Self.hint)
                     .transition(.opacity)
             }
+            if overlay.estimated {
+                Text("Cars estimated from timing")
+                    .foregroundStyle(Self.hint)
+                    .help("There are no car positions for this moment: F1 only sends them live to F1 TV subscribers, and a replay loads them a few minutes at a time. Until they come, each car is placed from its mini-sector times, usually within 50 m or so.")
+                    .transition(.opacity)
+            }
         }
         .font(.f1(size: 10, weight: .semibold))
         .tracking(1.4)
@@ -230,6 +236,7 @@ private struct MapOverlayView: View {
         .foregroundStyle(Theme.muted)
         .shadow(color: .black.opacity(0.9), radius: 3)
         .animation(Theme.fade, value: overlay.source)
+        .animation(Theme.fade, value: overlay.estimated)
     }
 
     private var controls: some View {

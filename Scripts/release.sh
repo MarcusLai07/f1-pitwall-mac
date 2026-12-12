@@ -10,7 +10,7 @@ set -euo pipefail
 
 VERSION=${1:?usage: Scripts/release.sh X.Y.Z [notes.md]}
 NOTES=${2:-}
-REPO=MarcusLai07/f1-pitwall-mac
+REPO=MarcusLai07/f1-pitwall
 cd "$(dirname "$0")/.."
 
 [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "The version must look like 1.2.3"; exit 1; }

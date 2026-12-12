@@ -1,14 +1,14 @@
 import Foundation
 
 // "This weekend" for the race brief: Pirelli's prescriptions (compounds, pressures, stint limit),
-// the event's rules, grid drops and the stewards' decisions. The extension's
-// scripts/update-weekend.mjs builds them from the FIA's event documents and a GitHub Action
-// publishes them on the `weekend-data` branch every 15 min over a race weekend. A port of
-// src/drawer/weekendBrief.ts, and of the nominations half of src/drawer/raceWeather.ts.
+// the event's rules, grid drops and the stewards' decisions. Scripts/update-weekend.mjs builds
+// them from the FIA's event documents and a GitHub Action publishes them on this repo's
+// `weekend-data` branch every 15 min over a race weekend. Ported from the browser extension's
+// src/drawer/weekendBrief.ts and the nominations half of its src/drawer/raceWeather.ts.
 
 enum BriefFeed {
     static let url = URL(string: "https://raw.githubusercontent.com/MarcusLai07/f1-pitwall/weekend-data/weekend.json")!
-    /// Pirelli's nominations, a hand-kept file on the extension's main branch
+    /// Pirelli's nominations, kept by hand in this repo (data/nominations.json, Scripts/update-nominations.mjs)
     static let nominationsURL = URL(string: "https://raw.githubusercontent.com/MarcusLai07/f1-pitwall/main/data/nominations.json")!
     /// How often the weekend data is read again while the brief is open
     static let refresh: TimeInterval = 10 * 60

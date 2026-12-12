@@ -121,18 +121,29 @@ struct ContentView: View {
         }
     }
 
-    /// For profiling: launched with `-PitWallReplay '<SessionRef as JSON>'`, load that replay and play it
+    /// For profiling and screenshots: launched with `-PitWallReplay '<SessionRef as JSON>'`, load
+    /// that replay and play it. `-PitWallReplayAt <minutes>` starts that far in and
+    /// `-PitWallSelect 1,4` picks those drivers.
     private func autoplay() {
         // Read raw: as a launch default, JSON would be parsed as a property list
         let args = CommandLine.arguments
+        func value(_ flag: String) -> String? {
+            args.firstIndex(of: flag).flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }
+        }
         guard store.source == .none,
-              let i = args.firstIndex(of: "-PitWallReplay"), i + 1 < args.count,
-              let session = try? JSONDecoder().decode(SessionRef.self, from: Data(args[i + 1].utf8))
+              let json = value("-PitWallReplay"),
+              let session = try? JSONDecoder().decode(SessionRef.self, from: Data(json.utf8))
         else { return }
         store.startReplay(session)
         Task { @MainActor in
             while store.source == .replay, store.replay?.loadProgress != nil || store.status == .loading {
                 try? await Task.sleep(for: .milliseconds(250))
+            }
+            if let minutes = value("-PitWallReplayAt").flatMap(Double.init), let r = store.replay {
+                store.seek(to: r.start + minutes * 60_000)
+            }
+            for num in value("-PitWallSelect")?.split(separator: ",") ?? [] where !store.selected.contains(String(num)) {
+                store.toggleSelected(String(num))
             }
             if store.replay?.playing == false { store.togglePlaying() }
         }
